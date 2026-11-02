@@ -206,9 +206,26 @@ export const SettingsModal: React.FC = () => {
           padding: '16px 24px',
           borderTop: '1px solid rgba(255, 255, 255, 0.1)',
           display: 'flex',
-          justifyContent: 'flex-end',
+          justifyContent: 'space-between',
+          alignItems: 'center',
           background: 'rgba(0, 0, 0, 0.4)',
         }}>
+          <button
+            onClick={() => setScreen('LOADING')}
+            style={{
+              background: 'rgba(234, 179, 8, 0.15)',
+              border: '1px solid rgba(234, 179, 8, 0.4)',
+              borderRadius: '8px',
+              padding: '10px 16px',
+              color: '#fef08a',
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+            }}
+          >
+            🎬 Replay Opening Loading Screen
+          </button>
+
           <button
             onClick={() => setScreen('MAIN_MENU')}
             style={{

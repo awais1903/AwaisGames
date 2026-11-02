@@ -1,6 +1,7 @@
 export type FactionType = 'MODERN_HUMAN' | 'FANTASY_CIVILIZATION';
 
 export type GameScreenMode =
+  | 'LOADING'
   | 'MAIN_MENU'
   | 'CAMPAIGN_SELECT'
   | 'RTS_BATTLE'

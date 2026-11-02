@@ -48,7 +48,7 @@ interface RealmsAtWarState {
 }
 
 export const useRealmsAtWarStore = create<RealmsAtWarState>((set, get) => ({
-  screen: 'MAIN_MENU',
+  screen: 'LOADING',
   playerFaction: 'MODERN_HUMAN',
   difficulty: 'NORMAL',
   customDifficulty: { ...DEFAULT_CUSTOM_DIFF },

@@ -3,6 +3,7 @@ import { useRealmsAtWarStore } from './state/useRealmsAtWarStore';
 import { useGameStore } from './state/useGameStore';
 
 // Realms at War RTS Core Screens & Modals
+import { CinematicLoadingScreen } from './components/raw/CinematicLoadingScreen';
 import { MainMenuScreen } from './components/raw/MainMenuScreen';
 import { CampaignSelectModal } from './components/raw/CampaignSelectModal';
 import { RTSBattleScreen } from './components/raw/RTSBattleScreen';
@@ -26,7 +27,7 @@ import { CharacterCustomizerModal } from './components/CharacterCustomizerModal'
 import { WarOracleModal } from './components/WarOracleModal';
 
 export const App: React.FC = () => {
-  const { screen: realmsScreen } = useRealmsAtWarStore();
+  const { screen: realmsScreen, setScreen } = useRealmsAtWarStore();
   const { currentScreen: lobbyScreen, initializeFromStorage } = useGameStore();
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export const App: React.FC = () => {
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
       {/* 1. Realms at War - Strategic RTS War & Split Menu System */}
-      {realmsScreen === 'MAIN_MENU' && <MainMenuScreen />}
+      {(realmsScreen === 'MAIN_MENU' || realmsScreen === 'LOADING') && <MainMenuScreen />}
       {realmsScreen === 'CAMPAIGN_SELECT' && <CampaignSelectModal />}
       {realmsScreen === 'RTS_BATTLE' && <RTSBattleScreen />}
       {realmsScreen === 'FREE_BATTLE_SETUP' && <FreeBattleModal />}
@@ -60,6 +61,11 @@ export const App: React.FC = () => {
           {lobbyScreen === 'CUSTOMIZE' && <CharacterCustomizerModal />}
           {lobbyScreen === 'ORACLE' && <WarOracleModal />}
         </>
+      )}
+
+      {/* 3. Startup High-Quality Loading Screen Overlay (Circular Progress Bar & Smooth Fade-Out) */}
+      {realmsScreen === 'LOADING' && (
+        <CinematicLoadingScreen onComplete={() => setScreen('MAIN_MENU')} />
       )}
     </div>
   );

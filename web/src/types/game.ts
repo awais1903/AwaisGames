@@ -95,10 +95,25 @@ export interface CustomHudLayout {
   command: HudElementConfig;
 }
 
+export type CharacterModelType =
+  | 'RIFLEMAN'
+  | 'SNIPER'
+  | 'TERMINATOR'
+  | 'HEAVY_TROOPER'
+  | 'PILOT'
+  | 'PALADIN'
+  | 'MAGE'
+  | 'ELF_ARCHER'
+  | 'ORC_WARRIOR'
+  | 'DEMON_LORD'
+  | 'DRAGON';
+
 export interface HeroCharacter {
   id: string;
   name: string;
   title: string;
+  faction?: 'MODERN_HUMAN' | 'FANTASY_CIVILIZATION';
+  modelType?: CharacterModelType;
   classType: 'CYBER_PALADIN' | 'WARLOCK_COMMANDER' | 'DIMENSIONAL_RANGER';
   skillName: string;
   skillDesc: string;
@@ -110,7 +125,7 @@ export interface HeroCharacter {
   unlockCostCoins?: number;
   unlockCostGems?: number;
   armorColor: string;
-  weaponType: 'PLASMA_SWORD' | 'VOID_BLASTER' | 'RUNIC_STAFF';
+  weaponType: 'PLASMA_SWORD' | 'VOID_BLASTER' | 'RUNIC_STAFF' | 'ASSAULT_RIFLE' | 'SNIPER_RIFLE' | 'TWIN_AXES' | 'ELVEN_BOW' | 'DEMON_SCYTHE' | 'ROCKET_LAUNCHER';
   bonusHp: number;
   bonusAttack: number;
   bonusSpeed: number;

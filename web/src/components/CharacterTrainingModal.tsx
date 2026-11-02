@@ -186,9 +186,14 @@ export const CharacterTrainingModal: React.FC = () => {
             {/* Header Title */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#f8fafc' }}>
-                  {selectedHero.name}
-                </h3>
+                <div>
+                  <h3 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#f8fafc', margin: 0 }}>
+                    {selectedHero.name}
+                  </h3>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 800, color: selectedHero.faction === 'MODERN_HUMAN' ? '#38bdf8' : '#c084fc', marginTop: '2px' }}>
+                    {selectedHero.faction === 'MODERN_HUMAN' ? '🛡️ Modern Human Civilization' : '🌳 Fantasy Civilization'} • 3D Poly: {selectedHero.modelType}
+                  </div>
+                </div>
                 <span style={{
                   fontSize: '0.8rem',
                   fontWeight: 800,
@@ -196,6 +201,7 @@ export const CharacterTrainingModal: React.FC = () => {
                   background: 'rgba(255,255,255,0.08)',
                   padding: '4px 12px',
                   borderRadius: '999px',
+                  border: `1px solid ${selectedHero.armorColor}55`,
                 }}>
                   {selectedHero.title}
                 </span>

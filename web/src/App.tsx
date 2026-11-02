@@ -12,6 +12,7 @@ import { EncyclopediaModal } from './components/raw/EncyclopediaModal';
 import { TechTreeModal } from './components/raw/TechTreeModal';
 import { SettingsModal } from './components/raw/SettingsModal';
 import { SaveLoadModal } from './components/raw/SaveLoadModal';
+import { ProgressionArmoryModal } from './components/raw/ProgressionArmoryModal';
 
 // Free Fire 3D Commander Showcase & Custom HUD Modals
 import { FreeFireLobby } from './components/FreeFireLobby';
@@ -44,6 +45,7 @@ export const App: React.FC = () => {
       {realmsScreen === 'TECH_TREES' && <TechTreeModal />}
       {realmsScreen === 'SETTINGS' && <SettingsModal />}
       {realmsScreen === 'SAVE_LOAD' && <SaveLoadModal />}
+      {realmsScreen === 'PROGRESSION_ARMORY' && <ProgressionArmoryModal />}
 
       {/* 2. Free Fire 3D Commander Lobby, Custom HUD & Events Arena */}
       {realmsScreen === 'LOBBY_3D' && (

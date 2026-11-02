@@ -186,6 +186,21 @@ export const MainMenuScreen: React.FC = () => {
             <span>Technology & Magic Trees</span>
           </button>
 
+          {/* Progression & Equipment System (Earn. Discover. Evolve.) */}
+          <button
+            onClick={() => setScreen('PROGRESSION_ARMORY')}
+            onMouseEnter={() => rtsAudio.playUiClick()}
+            style={{
+              ...menuButtonStyle,
+              background: 'linear-gradient(135deg, rgba(234, 179, 8, 0.88), rgba(180, 83, 9, 0.95))',
+              border: '1px solid #facc15',
+              boxShadow: '0 0 16px rgba(250, 204, 21, 0.4)',
+            }}
+          >
+            <Trophy size={18} color="#fef08a" />
+            <span style={{ color: '#ffffff', fontWeight: 900 }}>Progression & Equipment</span>
+          </button>
+
           {/* Settings */}
           <button
             onClick={() => setScreen('SETTINGS')}

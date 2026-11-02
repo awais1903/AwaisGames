@@ -20,6 +20,7 @@ import {
   AlertOctagon,
 } from 'lucide-react';
 import { useRealmsAtWarStore } from '../../state/useRealmsAtWarStore';
+import { useProgressionStore } from '../../state/useProgressionStore';
 import { RTSBattleEngine } from '../../game/rts/RTSBattleEngine';
 import { LiveUnit } from '../../types/realmsAtWar';
 import { UNIT_DATABASE } from '../../game/rts/unitDatabase';
@@ -89,6 +90,15 @@ export const RTSBattleScreen: React.FC = () => {
         setWinner(engine.winner);
         if (engine.winner === playerFaction) {
           completeCurrentMission();
+          useProgressionStore.getState().addCommanderXp(450);
+          useProgressionStore.getState().addResources(250, 200);
+          useProgressionStore.getState().addChronicleEntry({
+            date: `Battle Epoch ${Date.now().toString().slice(-4)}`,
+            title: `${playerFaction === 'MODERN_HUMAN' ? 'Modern Vanguard' : 'Fantasy Guardians'} Battlefield Triumph`,
+            faction: playerFaction,
+            category: 'VICTORY',
+            details: `Decisive victory achieved against opposing forces on ${difficulty} difficulty. Frontline salvage recovered (+250 Salvage, +200 Mana) and veteran honors tallied.`,
+          });
         }
       }
     };
@@ -551,21 +561,44 @@ export const RTSBattleScreen: React.FC = () => {
               </>
             )}
 
-            <button
-              onClick={() => setScreen('MAIN_MENU')}
-              style={{
-                background: 'linear-gradient(135deg, #0284c7, #2563eb)',
-                border: 'none',
-                color: '#ffffff',
-                padding: '12px 32px',
-                borderRadius: '12px',
-                fontWeight: 900,
-                fontSize: '1rem',
-                cursor: 'pointer',
-              }}
-            >
-              RETURN TO COMMAND MENU
-            </button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <button
+                onClick={() => setScreen('PROGRESSION_ARMORY')}
+                style={{
+                  background: 'linear-gradient(135deg, rgba(234, 179, 8, 0.95), rgba(180, 83, 9, 0.95))',
+                  border: '1px solid #facc15',
+                  color: '#ffffff',
+                  padding: '12px 28px',
+                  borderRadius: '12px',
+                  fontWeight: 900,
+                  fontSize: '0.95rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  boxShadow: '0 0 15px rgba(250, 204, 21, 0.4)',
+                }}
+              >
+                <span>🏆 VIEW PROGRESSION & ARMORY</span>
+              </button>
+
+              <button
+                onClick={() => setScreen('MAIN_MENU')}
+                style={{
+                  background: 'linear-gradient(135deg, #0284c7, #2563eb)',
+                  border: 'none',
+                  color: '#ffffff',
+                  padding: '10px 24px',
+                  borderRadius: '12px',
+                  fontWeight: 900,
+                  fontSize: '0.9rem',
+                  cursor: 'pointer',
+                }}
+              >
+                RETURN TO COMMAND MENU
+              </button>
+            </div>
           </div>
         </div>
       )}

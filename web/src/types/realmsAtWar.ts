@@ -10,6 +10,7 @@ export type GameScreenMode =
   | 'TECH_TREES'
   | 'SETTINGS'
   | 'SAVE_LOAD'
+  | 'PROGRESSION_ARMORY'
   | 'LOBBY_3D';
 
 export type DifficultyLevel =

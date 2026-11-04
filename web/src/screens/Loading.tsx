@@ -18,7 +18,7 @@ const TIPS = [
   'Combine technology and magic with Equipment Fusion.',
 ];
 
-const MIN_MS = 3800;
+const MIN_MS = 2000;
 
 /** Loading screen: art + progress bar + tips (real image preloading + minimum time). */
 export const Loading: React.FC<{ onDone: () => void }> = ({ onDone }) => {
@@ -47,7 +47,7 @@ export const Loading: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       if (target >= 1 && !finished) {
         finished = true;
         clearInterval(id);
-        setTimeout(onDone, 350);
+        setTimeout(onDone, 250);
       }
     }, 60);
     return () => clearInterval(id);
@@ -60,6 +60,29 @@ export const Loading: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     <div className="screen loading">
       <div className="loading-bg" />
       <div className="loading-shade" />
+
+      {/* Quick Skip button */}
+      <button
+        onClick={onDone}
+        style={{
+          position: 'absolute',
+          top: 20,
+          right: 24,
+          zIndex: 30,
+          padding: '6px 16px',
+          background: 'rgba(8,12,32,0.85)',
+          border: '1.5px solid #ffd37a',
+          borderRadius: 20,
+          color: '#ffd37a',
+          fontSize: 13,
+          fontWeight: 700,
+          cursor: 'pointer',
+          letterSpacing: '0.05em',
+        }}
+      >
+        Skip Loading &gt;&gt;
+      </button>
+
       <div className="loading-bottom">
         <div className="loading-tip">TIP: {tip}</div>
         <div className="loading-row">

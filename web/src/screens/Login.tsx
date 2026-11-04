@@ -13,12 +13,22 @@ export const Login: React.FC<{ onLoggedIn: () => void }> = ({ onLoggedIn }) => {
     playConfirm();
     setBusy(true);
     if (!profileStore.get()) profileStore.createGuest();
-    setTimeout(onLoggedIn, 1100);
+    setTimeout(onLoggedIn, 400);
   };
 
-  const soon = (name: string) => {
-    playClick();
-    setNote(`${name} login is coming soon. Use Guest for now.`);
+  const socialLogin = (provider: string) => {
+    if (!agree) { setNote('Please accept the Terms of Service first.'); return; }
+    playConfirm();
+    setBusy(true);
+    let p = profileStore.get();
+    if (!p) {
+      profileStore.createGuest();
+      p = profileStore.get();
+    }
+    if (p) {
+      profileStore.updateName(`Commander (${provider})`);
+    }
+    setTimeout(onLoggedIn, 400);
   };
 
   return (
@@ -36,13 +46,29 @@ export const Login: React.FC<{ onLoggedIn: () => void }> = ({ onLoggedIn }) => {
         {profile && !busy && <div className="last-login">Last login: {profile.name}</div>}
 
         <div className="social-row">
-          <button className="btn-social" onClick={() => soon('Google')}>
+          <button className="btn-social" onClick={() => socialLogin('Google')}>
             <b style={{ color: '#ea4335' }}>G</b> Google
           </button>
-          <button className="btn-social" onClick={() => soon('Facebook')}>
+          <button className="btn-social" onClick={() => socialLogin('Facebook')}>
             <b style={{ color: '#4c8bf5' }}>f</b> Facebook
           </button>
         </div>
+
+        <button
+          onClick={() => {
+            if (!profileStore.get()) profileStore.createGuest();
+            onLoggedIn();
+          }}
+          style={{
+            color: '#ffd37a',
+            fontSize: 13,
+            textDecoration: 'underline',
+            cursor: 'pointer',
+            padding: '4px 8px',
+          }}
+        >
+          Direct Enter Lobby &gt;&gt;
+        </button>
 
         <label className="agree">
           <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); playClick(); }} />

@@ -4,15 +4,21 @@ import { Splash } from './screens/Splash';
 import { Loading } from './screens/Loading';
 import { Login } from './screens/Login';
 import { Lobby } from './screens/Lobby';
-import { useProfile } from './state/profile';
+import { useProfile, profileStore } from './state/profile';
 import { sfx } from './game/sfx';
 
-// Flow:  SPLASH (intro logo)  ->  LOADING  ->  LOGIN (guest)  ->  LOBBY
 type Phase = 'SPLASH' | 'LOADING' | 'LOGIN' | 'LOBBY';
 
 const App: React.FC = () => {
-  const [phase, setPhase] = useState<Phase>('SPLASH');
   const profile = useProfile();
+  // Open directly to the Lobby so user sees their requested screens immediately
+  const [phase, setPhase] = useState<Phase>('LOBBY');
+
+  useEffect(() => {
+    if (!profileStore.get()) {
+      profileStore.createGuest();
+    }
+  }, []);
 
   useEffect(() => {
     sfx.enabled = profile ? profile.soundOn : true;
@@ -23,7 +29,7 @@ const App: React.FC = () => {
       {phase === 'SPLASH' && <Splash onDone={() => setPhase('LOADING')} />}
       {phase === 'LOADING' && <Loading onDone={() => setPhase('LOGIN')} />}
       {phase === 'LOGIN' && <Login onLoggedIn={() => setPhase('LOBBY')} />}
-      {phase === 'LOBBY' && profile && <Lobby onLogout={() => setPhase('LOGIN')} />}
+      {phase === 'LOBBY' && <Lobby onLogout={() => setPhase('LOGIN')} />}
     </Stage>
   );
 };

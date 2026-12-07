@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Desert Runner — Play Free on AwaisGames</title>
+<meta name="description" content="Desert Runner: jump the cacti, duck the birds, and run as far as you can. An original AwaisGames build.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+.top{width:100%;max-width:520px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
+.top h1{font-size:1.25rem;flex:1;text-align:center}
+.btn{background:#d97706;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+canvas{width:min(94vw,500px);height:auto;border-radius:14px;border:3px solid #f59e0b;touch-action:none;cursor:pointer}
+#msg{margin-top:10px;font-weight:700;min-height:1.3em;text-align:center}
+.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Desert Runner</h1><button class="btn" id="restart">Restart</button></div>
+<canvas id="cv" width="500" height="220"></canvas>
+<div id="msg">Space / tap to jump · ↓ to duck</div>
+<p class="credit">Original build by AwaisGames · endless-runner mechanics.</p>
+<script>
+"use strict";
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),W=500,H=220,GROUND=178;
+let dino,obs,speed,score,state,frame,best=+(localStorage.getItem("desert-best")||0),spawnIn;
+function reset(){dino={y:GROUND,vy:0,duck:false};obs=[];speed=5.2;score=0;frame=0;state="play";spawnIn=70;
+  document.getElementById("msg").textContent="Space / tap to jump · ↓ to duck";}
+function jump(){if(state==="over"){reset();return;}if(dino.y>=GROUND)dino.vy=-12.4;}
+function tick(){
+  if(state==="play"){
+    frame++;score+=speed*.09;speed=5.2+score/260;
+    dino.vy+=0.62;dino.y+=dino.vy;if(dino.y>GROUND){dino.y=GROUND;dino.vy=0;}
+    if(--spawnIn<=0){spawnIn=52+Math.random()*66-speed*2;
+      if(Math.random()<.24)obs.push({t:"bird",x:W+30,y:GROUND-52-Math.random()*26,w:34,h:20});
+      else{const n=Math.random()<.4?2:1;obs.push({t:"cactus",x:W+20,y:GROUND,w:16*n+6,h:34+Math.random()*14,n});}}
+    obs.forEach(o=>o.x-=speed);obs=obs.filter(o=>o.x>-60);
+    const db=dino.duck?{x:56,y:dino.y-20,w:52,h:22}:{x:60,y:dino.y-46,w:38,h:48};
+    for(const o of obs){const ob=o.t==="bird"?{x:o.x+3,y:o.y,w:o.w-6,h:o.h}:{x:o.x+3,y:o.y-o.h,w:o.w-6,h:o.h};
+      if(db.x<ob.x+ob.w&&db.x+db.w>ob.x&&db.y<ob.y+ob.h&&db.y+db.h>ob.y){state="over";
+        const s=Math.floor(score);if(s>best){best=s;localStorage.setItem("desert-best",best);}
+        document.getElementById("msg").textContent="Game over — score "+s+" · Best "+best+". Tap to run again.";break;}}
+  }
+  draw();requestAnimationFrame(tick);
+}
+function draw(){
+  ctx.fillStyle="#fde68a";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.arc(452,34,19,0,7);ctx.fill();
+  ctx.fillStyle="#fff7ed";[[70,36],[210,24],[330,52]].forEach(c=>{ctx.beginPath();ctx.arc(c[0]-((frame*speed*.25)%560)+40,c[1],13,0,7);ctx.arc(c[0]-((frame*speed*.25)%560)+54,c[1]+2,9,0,7);ctx.fill();});
+  ctx.fillStyle="#d97706";ctx.fillRect(0,GROUND+2,W,3);
+  ctx.fillStyle="#b45309";for(let i=0;i<14;i++){const x=((i*47-frame*speed)%(W+40)+W+40)%(W+40)-20;ctx.fillRect(x,GROUND+12+(i%3)*8,16,3);}
+  obs.forEach(o=>{if(o.t==="cactus"){ctx.fillStyle="#15803d";for(let i=0;i<o.n;i++){const x=o.x+i*16;ctx.beginPath();ctx.roundRect(x,o.y-o.h,13,o.h,6);ctx.fill();ctx.beginPath();ctx.roundRect(x-6,o.y-o.h+12,6,14,3);ctx.fill();ctx.beginPath();ctx.roundRect(x+13,o.y-o.h+8,6,14,3);ctx.fill();}}
+    else{ctx.fillStyle="#44403c";ctx.beginPath();ctx.ellipse(o.x+17,o.y+10,17,8,0,0,7);ctx.fill();
+      ctx.fillStyle="#57534e";const f=Math.sin(frame*.6)*6;ctx.beginPath();ctx.moveTo(o.x+14,o.y+8);ctx.lineTo(o.x+2,o.y+2+f);ctx.lineTo(o.x+16,o.y+4);ctx.fill();
+      ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.moveTo(o.x+32,o.y+8);ctx.lineTo(o.x+39,o.y+11);ctx.lineTo(o.x+32,o.y+13);ctx.fill();}});
+  // dino
+  ctx.fillStyle="#57534e";
+  if(dino.duck&&dino.y>=GROUND){ctx.beginPath();ctx.roundRect(52,dino.y-20,56,18,8);ctx.fill();ctx.beginPath();ctx.arc(106,dino.y-16,9,0,7);ctx.fill();}
+  else{ctx.beginPath();ctx.roundRect(58,dino.y-40,34,26,7);ctx.fill();
+    ctx.beginPath();ctx.arc(94,dino.y-38,10,0,7);ctx.fill();
+    ctx.fillStyle="#fde68a";ctx.beginPath();ctx.arc(97,dino.y-39,2.6,0,7);ctx.fill();ctx.fillStyle="#57534e";
+    const lp=dino.y<GROUND?0:Math.sin(frame*.5)*4;
+    ctx.fillRect(62,dino.y-14,7,14+lp);ctx.fillRect(80,dino.y-14,7,14-lp);
+    ctx.beginPath();ctx.moveTo(58,dino.y-34);ctx.lineTo(44,dino.y-24);ctx.lineTo(58,dino.y-20);ctx.fill();}
+  ctx.fillStyle="#78350f";ctx.font="900 21px system-ui";ctx.textAlign="right";
+  ctx.fillText(String(Math.floor(score)).padStart(5,"0"),W-14,30);
+  ctx.font="700 12px system-ui";ctx.fillText("HI "+String(best).padStart(5,"0"),W-14,48);
+}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();jump();});
+document.addEventListener("keydown",e=>{if(e.code==="Space"||e.key==="ArrowUp"){e.preventDefault();jump();}
+  if(e.key==="ArrowDown"){dino.duck=true;if(dino.y<GROUND)dino.vy+=1.4;}});
+document.addEventListener("keyup",e=>{if(e.key==="ArrowDown")dino.duck=false;});
+cv.addEventListener("touchstart",e=>{const y=e.touches[0].clientY;if(e.target===cv&&y>cv.getBoundingClientRect().bottom-40)dino.duck=true;},{passive:true});
+document.getElementById("restart").addEventListener("click",reset);
+reset();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

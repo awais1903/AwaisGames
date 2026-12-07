@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AwaisGames — Play Free Online Games | Snake, 2048, Racing, Puzzle & More</title>
+<meta name="description" content="AwaisGames is a free game portal with 15 instant-play games: 2048, Snake, Block Stack, Neon Racer, Flappy Wing, Minesweeper, Connect Four and more. No downloads, no sign-up — just tap and play on phone or desktop.">
+<meta name="keywords" content="free online games, play games online, 2048, snake game, tetris, racing games, puzzle games, 2 player games, AwaisGames">
+<meta property="og:title" content="AwaisGames — Play Free Online Games">
+<meta property="og:description" content="15 instant-play games: puzzles, racing, arcade classics and 2-player duels. No downloads — tap and play.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c3aed'/%3E%3Ccircle cx='24' cy='32' r='6' fill='%23fff'/%3E%3Cpath d='M42 24v16M34 32h16' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"AwaisGames","description":"Free instant-play online games portal","potentialAction":{"@type":"SearchAction","target":"?q={query}","query-input":"required name=query"}}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="./" aria-label="AwaisGames home">
+    <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#7c3aed"/><circle cx="23" cy="34" r="6.5" fill="#fff"/><path d="M43 23v18M34 32h18" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><circle cx="47" cy="24" r="3" fill="#fde68a"/><circle cx="52" cy="38" r="3" fill="#6ee7b7"/></svg>
+    <span class="logo-text">Awais<em>Games</em></span>
+  </a>
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <input id="search" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
+  </div>
+  <span class="game-count" id="gameCount"></span>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Tap a tile. <span>Play instantly.</span></h1>
+    <p>Free games that run right in your browser — no downloads, no sign-up. Puzzles, racers, arcade classics and same-device 2-player duels.</p>
+  </section>
+
+  <nav class="chips" id="chips" aria-label="Game categories"></nav>
+
+  <div id="sections"></div>
+  <p class="no-results" id="noResults" hidden>No games match that search yet — try “snake”, “car” or “puzzle”.</p>
+</main>
+
+<footer class="footer">
+  <p><strong>AwaisGames</strong> — a small, free game portal. Every game here is an original or openly-licensed build that runs fully offline in your browser. See <a href="CREDITS.md">CREDITS.md</a> for sources and licences.</p>
+</footer>
+
+<!-- Player overlay -->
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="Game player">
+  <div class="player-bar">
+    <button class="pbtn back" id="btnBack" aria-label="Back to games">
+      <svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Games</span>
+    </button>
+    <div class="player-meta">
+      <h2 id="playerTitle"></h2>
+      <p id="playerHow"></p>
+    </div>
+    <span class="player-credit" id="playerCredit"></span>
+    <button class="pbtn" id="btnRestart" aria-label="Restart game">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="pbtn" id="btnFull" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="player-frame-wrap">
+    <iframe id="playerFrame" title="Game" allow="fullscreen" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

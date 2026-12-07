@@ -9,9 +9,10 @@ plain HTML/CSS/JS, deployed as static files (e.g. Netlify publish directory
 - `index.html` + `assets/` — the portal: live search, category chips,
   Trending / 3D Games / Puzzle / Racing & Cars / Classic Arcade / Board Games / 2 Player sections,
   and a full-screen in-page player (games load only when a tile is tapped).
-- `games/<slug>/index.html` — 29 self-contained games. 18 are AwaisGames'
-  own builds (15 original implementations of classic concepts + 3
-  originals: Stack Tower, Color Rush, Rapid Reflex); 11 more are a curated
+- `games/<slug>/index.html` — 34 self-contained games. 23 are AwaisGames'
+  own builds (15 original implementations of classic concepts + 8
+  originals: Stack Tower, Color Rush, Rapid Reflex, Grapple Bot,
+  Wobble Wheels, Trap Dash, Color Territory, Block Fit Puzzle); 11 more are a curated
   selection from the MIT-licensed
   [sausi-7/games](https://github.com/sausi-7/games) collection, including
   three real-3D titles. Each works standalone, on touch and keyboard.

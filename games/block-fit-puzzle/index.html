@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Block Fit Puzzle — Play Free on AwaisGames</title>
+<meta name="description" content="Play Block Fit Puzzle free: drag chunky blocks onto the 8x8 board, blast full rows and columns and chase combo clears. An original AwaisGames game.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { background:#131c2e; color:#eef4ff; font-family:'Segoe UI',system-ui,Arial,sans-serif; }
+  body { display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:10px; }
+  .bar { width:100%; max-width:720px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 4px; flex-wrap:wrap; }
+  .bar h1 { font-size:22px; letter-spacing:.5px; color:#38bdf8; }
+  .bar h1 span { color:#fb7185; }
+  .stats { display:flex; gap:14px; font-size:15px; font-weight:600; align-items:center; }
+  .stats b { color:#ffd94d; }
+  .mini-btn { background:#1e293b; color:#cbd5e1; border:1px solid #475569; font-size:13.5px; font-weight:700; padding:6px 14px; border-radius:999px; cursor:pointer; }
+  .wrap { position:relative; width:100%; max-width:720px; }
+  canvas { width:100%; display:block; border-radius:14px; background:#1a2740; box-shadow:0 10px 40px rgba(0,0,0,.5); touch-action:none; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(9,14,26,.88); border-radius:14px; padding:20px; z-index:5; }
+  .overlay h2 { font-size:37px; color:#38bdf8; margin-bottom:10px; }
+  .overlay p { font-size:16px; line-height:1.55; max-width:520px; color:#d3e2ff; }
+  .overlay .big { font-size:20px; color:#ffd94d; font-weight:700; margin-top:8px; }
+  .btn { margin-top:18px; background:#0284c7; color:#fff; border:none; font-size:19px; font-weight:700; padding:13px 38px; border-radius:999px; cursor:pointer; box-shadow:0 5px 0 #075985; }
+  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #075985; }
+  .hidden { display:none !important; }
+  .hint { margin-top:10px; font-size:13.5px; color:#7e93b8; text-align:center; max-width:720px; line-height:1.5; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>BLOCK FIT <span>PUZZLE</span></h1>
+    <div class="stats">
+      <div>Score <b id="uiScore">0</b></div>
+      <div>Lines <b id="uiLines">0</b></div>
+      <div>Best <b id="uiBest">0</b></div>
+      <button class="mini-btn" id="btnNew">↻ New Game</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <canvas id="cv" width="720" height="800"></canvas>
+    <div class="overlay" id="ovStart">
+      <h2>🧩 Block Fit Puzzle</h2>
+      <p>Drag the chunky blocks onto the 8×8 board. Fill a whole <b>row or column</b> to blast it away and score. Plan ahead — when none of your three blocks fit anywhere, it's game over!</p>
+      <p>🖱️ Drag with mouse or finger • Clearing 2+ lines at once earns bonus points</p>
+      <button class="btn" id="btnStart">▶ Start Puzzling</button>
+    </div>
+    <div class="overlay hidden" id="ovOver">
+      <h2>🧱 No More Moves!</h2>
+      <p id="overText"></p>
+      <p class="big" id="overScore"></p>
+      <button class="btn" id="btnAgain">↻ Play Again</button>
+    </div>
+  </div>
+  <p class="hint">Tip: keep the middle open and save the big 3×3 square for emergencies</p>
+
+<script>
+'use strict';
+const W = 720, H = 800, N = 8, CELL = 62;
+const BX = (W - N * CELL) / 2, BY = 66;              // board origin
+const TRAY_Y = 612, MINI = 27;                        // tray
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = W * DPR; cv.height = H * DPR; ctx.scale(DPR, DPR);
+
+const BEST_KEY = 'awg-block-fit-puzzle-best';
+let best = +(localStorage.getItem(BEST_KEY) || 0);
+document.getElementById('uiBest').textContent = best;
+
+const COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#a855f7','#ec4899'];
+const SHAPES = [
+  [[0,0]],
+  [[0,0],[1,0]], [[0,0],[0,1]],
+  [[0,0],[1,0],[2,0]], [[0,0],[0,1],[0,2]],
+  [[0,0],[1,0],[2,0],[3,0]], [[0,0],[0,1],[0,2],[0,3]],
+  [[0,0],[1,0],[2,0],[3,0],[4,0]],
+  [[0,0],[1,0],[0,1],[1,1]],
+  [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+  [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
+  [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+  [[0,0],[0,1],[1,1]], [[0,0],[1,0],[0,1]], [[0,0],[1,0],[1,1]], [[1,0],[0,1],[1,1]],
+  [[0,0],[0,1],[0,2],[1,2]], [[0,0],[1,0],[2,0],[2,1]], [[0,0],[1,0],[1,1],[1,2]], [[0,0],[0,1],[1,0],[2,0]],
+  [[0,0],[1,0],[2,0],[1,1]], [[1,0],[0,1],[1,1],[1,2]], [[0,0],[1,0],[2,0],[1,-1]],
+  [[1,0],[2,0],[0,1],[1,1]], [[0,0],[1,0],[1,1],[2,1]],
+  [[0,0],[0,1],[0,2],[1,0],[2,0]], [[0,0],[1,0],[2,0],[0,1],[0,2]],
+  [[0,0],[0,1],[1,1],[1,2]], [[1,0],[1,1],[0,1],[0,2]]
+];
+// normalise shapes so min x/y = 0
+for (const s of SHAPES){
+  const mx = Math.min(...s.map(c => c[0])), my = Math.min(...s.map(c => c[1]));
+  for (const c of s){ c[0] -= mx; c[1] -= my; }
+}
+function shapeDims(s){ return { w: Math.max(...s.map(c => c[0])) + 1, h: Math.max(...s.map(c => c[1])) + 1 }; }
+function randomPiece(){
+  const cells = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+  return { cells, color: COLORS[Math.floor(Math.random() * COLORS.length)] };
+}
+
+let state = 'start';
+let grid, tray, score, lines, drag = null, particles = [], popups = [], flashCells = [];
+
+function reset(){
+  grid = Array.from({ length: N }, () => Array(N).fill(null));
+  tray = [randomPiece(), randomPiece(), randomPiece()];
+  score = 0; lines = 0; drag = null; particles = []; popups = []; flashCells = [];
+  updateHUD();
+}
+function updateHUD(){
+  document.getElementById('uiScore').textContent = score;
+  document.getElementById('uiLines').textContent = lines;
+  if (score > best){ best = score; localStorage.setItem(BEST_KEY, best); }
+  document.getElementById('uiBest').textContent = best;
+}
+function canPlace(cells, gx, gy){
+  for (const [cx, cy] of cells){
+    const x = gx + cx, y = gy + cy;
+    if (x < 0 || y < 0 || x >= N || y >= N || grid[y][x]) return false;
+  }
+  return true;
+}
+function anyFit(piece){
+  const d = shapeDims(piece.cells);
+  for (let y = 0; y <= N - d.h; y++) for (let x = 0; x <= N - d.w; x++) if (canPlace(piece.cells, x, y)) return true;
+  return false;
+}
+function placePiece(piece, gx, gy){
+  for (const [cx, cy] of piece.cells) grid[gy + cy][gx + cx] = piece.color;
+  score += piece.cells.length;
+  burst((gx + 1) * CELL + BX, (gy + 1) * CELL + BY, piece.color, 6, 120);
+  // line clears
+  const rows = [], cols = [];
+  for (let y = 0; y < N; y++) if (grid[y].every(v => v)) rows.push(y);
+  for (let x = 0; x < N; x++){ let full = true; for (let y = 0; y < N; y++) if (!grid[y][x]){ full = false; break; } if (full) cols.push(x); }
+  const total = rows.length + cols.length;
+  if (total > 0){
+    const pts = total * 10 + (total - 1) * 15;
+    score += pts; lines += total;
+    const cleared = new Set();
+    for (const y of rows) for (let x = 0; x < N; x++) cleared.add(x + ',' + y);
+    for (const x of cols) for (let y = 0; y < N; y++) cleared.add(x + ',' + y);
+    for (const k of cleared){
+      const [x, y] = k.split(',').map(Number);
+      flashCells.push({ x, y, t: 0 });
+      burst(BX + x * CELL + CELL/2, BY + y * CELL + CELL/2, '#ffffff', 3, 130);
+      grid[y][x] = null;
+    }
+    popups.push({ x: W/2, y: BY + N * CELL / 2, text: '+' + pts + (total > 1 ? '  COMBO ×' + total : ''), t: 0, color: '#ffd94d' });
+  }
+  updateHUD();
+}
+function checkGameOver(){
+  const remaining = tray.filter(Boolean);
+  if (remaining.length && remaining.every(p => !anyFit(p))){
+    state = 'over';
+    document.getElementById('overText').textContent = 'The board is jammed after ' + lines + ' line' + (lines === 1 ? '' : 's') + ' cleared. Every great puzzler gets stuck eventually!';
+    document.getElementById('overScore').textContent = 'Final Score: ' + score + '  •  Best: ' + best;
+    setTimeout(() => document.getElementById('ovOver').classList.remove('hidden'), 450);
+  }
+}
+function burst(x, y, color, n, spd){
+  for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, s = (0.3 + Math.random() * 0.7) * spd;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0.45 + Math.random() * 0.3, t: 0, color, r: 2 + Math.random() * 2.5 }); }
+}
+
+// ---------- Drag & drop ----------
+function toLocal(e){
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+}
+function trayPieceRect(i){
+  const p = tray[i]; if (!p) return null;
+  const d = shapeDims(p.cells);
+  const slotCx = 130 + i * 230, slotCy = TRAY_Y + 78;
+  return { x: slotCx - d.w * MINI / 2, y: slotCy - d.h * MINI / 2, w: d.w * MINI, h: d.h * MINI, slotCx, slotCy };
+}
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'play') return;
+  const m = toLocal(e);
+  for (let i = 0; i < 3; i++){
+    const r = trayPieceRect(i);
+    if (r && m.x >= r.x - 14 && m.x <= r.x + r.w + 14 && m.y >= r.y - 14 && m.y <= r.y + r.h + 14){
+      const gx = Math.max(0, Math.min(shapeDims(tray[i].cells).w - 1, Math.floor((m.x - r.x) / MINI)));
+      const gy = Math.max(0, Math.min(shapeDims(tray[i].cells).h - 1, Math.floor((m.y - r.y) / MINI)));
+      drag = { slot: i, piece: tray[i], gx, gy, x: m.x, y: m.y };
+      cv.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
+  }
+});
+cv.addEventListener('pointermove', e => { if (drag){ const m = toLocal(e); drag.x = m.x; drag.y = m.y; } });
+cv.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const anchor = dragAnchor();
+  if (anchor && canPlace(drag.piece.cells, anchor.x, anchor.y)){
+    placePiece(drag.piece, anchor.x, anchor.y);
+    tray[drag.slot] = null;
+    if (tray.every(t => !t)) tray = [randomPiece(), randomPiece(), randomPiece()];
+    checkGameOver();
+  }
+  drag = null;
+});
+cv.addEventListener('pointercancel', () => drag = null);
+function dragAnchor(){
+  if (!drag) return null;
+  // board cell under the pointer, minus the cell of the piece the player grabbed
+  const gx = Math.floor((drag.x - BX) / CELL) - drag.gx;
+  const gy = Math.floor((drag.y - BY) / CELL) - drag.gy;
+  return { x: gx, y: gy };
+}
+
+document.getElementById('btnStart').onclick = () => { document.getElementById('ovStart').classList.add('hidden'); reset(); state = 'play'; };
+document.getElementById('btnAgain').onclick = () => { document.getElementById('ovOver').classList.add('hidden'); reset(); state = 'play'; };
+document.getElementById('btnNew').onclick = () => { document.getElementById('ovOver').classList.add('hidden'); document.getElementById('ovStart').classList.add('hidden'); reset(); state = 'play'; };
+
+// ---------- Draw ----------
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function drawCell(x, y, size, color, alpha){
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color; rr(x + 2, y + 2, size - 4, size - 4, size * 0.18); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(x + 5, y + 5, size - 10, (size - 10) * 0.36, size * 0.12); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function draw(){
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a2740'; ctx.fillRect(0, 0, W, H);
+  // board frame
+  ctx.fillStyle = '#0f172a'; rr(BX - 10, BY - 10, N * CELL + 20, N * CELL + 20, 14); ctx.fill();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){
+    ctx.fillStyle = (x + y) % 2 ? '#243354' : '#273a5e';
+    rr(BX + x * CELL + 2, BY + y * CELL + 2, CELL - 4, CELL - 4, 8); ctx.fill();
+    if (grid && grid[y][x]) drawCell(BX + x * CELL, BY + y * CELL, CELL, grid[y][x], 1);
+  }
+  // flash cells (just-cleared)
+  for (const f of flashCells){ ctx.globalAlpha = Math.max(0, 0.8 - f.t * 2.4); ctx.fillStyle = '#fff'; rr(BX + f.x * CELL + 2, BY + f.y * CELL + 2, CELL - 4, CELL - 4, 8); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // ghost preview
+  if (drag){
+    const a = dragAnchor();
+    if (a){
+      const ok = canPlace(drag.piece.cells, a.x, a.y);
+      for (const [cx, cy] of drag.piece.cells){
+        const x = a.x + cx, y = a.y + cy;
+        if (x >= 0 && y >= 0 && x < N && y < N){
+          ctx.globalAlpha = 0.45; ctx.fillStyle = ok ? '#4ade80' : '#f87171';
+          rr(BX + x * CELL + 2, BY + y * CELL + 2, CELL - 4, CELL - 4, 8); ctx.fill(); ctx.globalAlpha = 1;
+        }
+      }
+      // would-clear highlight
+      if (ok){
+        const test = grid.map(row => row.slice());
+        for (const [cx, cy] of drag.piece.cells) test[a.y + cy][a.x + cx] = drag.piece.color;
+        ctx.fillStyle = 'rgba(255,255,255,.35)';
+        for (let y = 0; y < N; y++) if (test[y].every(v => v)) ctx.fillRect(BX, BY + y * CELL + CELL/2 - 2, N * CELL, 4);
+        for (let x = 0; x < N; x++){ let full = true; for (let y = 0; y < N; y++) if (!test[y][x]) full = false; if (full) ctx.fillRect(BX + x * CELL + CELL/2 - 2, BY, 4, N * CELL); }
+      }
+    }
+  }
+  // tray
+  ctx.fillStyle = '#0f172a'; rr(46, TRAY_Y, W - 92, 168, 14); ctx.fill();
+  ctx.fillStyle = '#64748b'; ctx.font = '700 14px Segoe UI, Arial'; ctx.textAlign = 'center';
+  ctx.fillText('YOUR BLOCKS', W/2, TRAY_Y + 24);
+  if (tray) for (let i = 0; i < 3; i++){
+    const p = tray[i]; if (!p || (drag && drag.slot === i)) continue;
+    const r = trayPieceRect(i);
+    const dim = !anyFit(p);
+    for (const [cx, cy] of p.cells) drawCell(r.x + cx * MINI, r.y + cy * MINI, MINI, p.color, dim ? 0.35 : 1);
+  }
+  // dragged piece (full size, follows pointer, anchored on grabbed cell)
+  if (drag){
+    const px = drag.x - (drag.gx + 0.5) * CELL, py = drag.y - (drag.gy + 0.5) * CELL;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+    for (const [cx, cy] of drag.piece.cells) drawCell(px + cx * CELL, py + cy * CELL, CELL, drag.piece.color, 0.96);
+    ctx.restore();
+  }
+  // particles + popups
+  for (const pt of particles){ ctx.globalAlpha = 1 - pt.t / pt.life; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  for (const p of popups){
+    ctx.globalAlpha = Math.max(0, 1 - p.t / 1.1);
+    ctx.fillStyle = p.color; ctx.font = '800 30px Segoe UI, Arial'; ctx.textAlign = 'center';
+    ctx.fillText(p.text, p.x, p.y - p.t * 44);
+  }
+  ctx.globalAlpha = 1;
+}
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state === 'play' || state === 'over'){
+    for (const pt of particles){ pt.t += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 380 * dt; }
+    particles = particles.filter(pt => pt.t < pt.life);
+    for (const p of popups) p.t += dt;
+    popups = popups.filter(p => p.t < 1.1);
+    for (const f of flashCells) f.t += dt;
+    flashCells = flashCells.filter(f => f.t < 0.35);
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+reset();
+state = 'start';
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

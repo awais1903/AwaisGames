@@ -17,6 +17,11 @@ author. All implementations below are original code by AwaisGames.
 | Stack Tower | `games/stack-tower/` | Original timing/stacking game: trimmed overhangs, perfect-drop combos, rising speed. © AwaisGames. |
 | Color Rush | `games/color-rush/` | Original Stroop-effect rush game: ink-vs-word rounds, draining timer, streak bonuses. © AwaisGames. |
 | Rapid Reflex | `games/rapid-reflex/` | Original 30-second reflex game: gold/star targets, bomb traps, combo multiplier. © AwaisGames. |
+| Grapple Bot | `games/grapple-bot/` | Original grapple-swing game: pendulum hook physics, bounce pads, gold bolts, 4 hand-designed levels. Mechanic inspired by popular swing platformers; all code, art and levels original. © AwaisGames. |
+| Wobble Wheels | `games/wobble-wheels/` | Original physics driving game: endless procedural hills, air control, coins, suspension bounce. Mechanic inspired by popular hill-balance drivers; all code and art original. © AwaisGames. |
+| Trap Dash | `games/trap-dash/` | Original trick platformer: 5 castle halls with vanishing bridges, pop-up spikes and a runaway exit door. Mechanic inspired by popular "troll" platformers; all code, art and levels original. © AwaisGames. |
+| Color Territory | `games/color-territory/` | Original territory-capture arena vs 3 AI bots: trail loops, flood-fill claiming, trail knockouts. Mechanic inspired by popular paper-style arena games; all code and art original. © AwaisGames. |
+| Block Fit Puzzle | `games/block-fit-puzzle/` | Original drag-and-drop block puzzle: 8×8 board, line clears, ghost preview, combo bonuses. Mechanic inspired by popular block-drag puzzles; all code and art original. © AwaisGames. |
 
 ## Original implementations of classic concepts — code by AwaisGames
 | Game | Folder | Concept origin |

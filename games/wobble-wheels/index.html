@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wobble Wheels — Play Free on AwaisGames</title>
+<meta name="description" content="Play Wobble Wheels free: balance a wobbly truck over endless hills, grab coins and never land on the roof. An original AwaisGames game.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { background:#0e2233; color:#eef7ff; font-family:'Segoe UI',system-ui,Arial,sans-serif; }
+  body { display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:10px; }
+  .bar { width:100%; max-width:960px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 4px; flex-wrap:wrap; }
+  .bar h1 { font-size:22px; letter-spacing:.5px; color:#4ade80; }
+  .bar h1 span { color:#fbbf24; }
+  .stats { display:flex; gap:14px; font-size:15px; font-weight:600; }
+  .stats b { color:#ffd94d; }
+  .wrap { position:relative; width:100%; max-width:960px; }
+  canvas { width:100%; display:block; border-radius:14px; background:#7dd3fc; box-shadow:0 10px 40px rgba(0,0,0,.5); touch-action:none; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(8,25,40,.87); border-radius:14px; padding:20px; z-index:5; }
+  .overlay h2 { font-size:38px; color:#4ade80; margin-bottom:10px; }
+  .overlay p { font-size:16px; line-height:1.55; max-width:520px; color:#d6ecff; }
+  .overlay .big { font-size:20px; color:#ffd94d; font-weight:700; margin-top:8px; }
+  .btn { margin-top:18px; background:#22c55e; color:#fff; border:none; font-size:19px; font-weight:700; padding:13px 38px; border-radius:999px; cursor:pointer; box-shadow:0 5px 0 #15803d; }
+  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #15803d; }
+  .hidden { display:none !important; }
+  .hint { margin-top:10px; font-size:13.5px; color:#7fa8c9; text-align:center; max-width:960px; line-height:1.5; }
+  .pedal { position:absolute; bottom:14px; width:76px; height:76px; border-radius:50%; background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.4); color:#fff; font-size:15px; font-weight:800; z-index:4; display:none; align-items:center; justify-content:center; user-select:none; text-align:center; }
+  #pedalBrake { left:14px; } #pedalGas { right:14px; background:rgba(74,222,128,.3); }
+  @media (pointer:coarse) { .pedal { display:flex; } }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>WOBBLE <span>WHEELS</span></h1>
+    <div class="stats">
+      <div>Distance <b id="uiDist">0m</b></div>
+      <div>Coins <b id="uiCoins">0</b></div>
+      <div>Score <b id="uiScore">0</b></div>
+      <div>Best <b id="uiBest">0</b></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div class="pedal" id="pedalBrake">BRAKE</div>
+    <div class="pedal" id="pedalGas">GAS</div>
+    <div class="overlay" id="ovStart">
+      <h2>🚚 Wobble Wheels</h2>
+      <p>Drive your chunky little truck over endless bumpy hills. <b>GAS</b> to climb, <b>BRAKE</b> to slow down — and in the air, GAS tips your nose up, BRAKE tips it down. Land on your wheels, grab the coins… and whatever you do, <b>don't land on your roof!</b></p>
+      <p>⌨️ ▶ / D = Gas &nbsp;•&nbsp; ◀ / A = Brake &nbsp;•&nbsp; On touch screens use the pedals.</p>
+      <button class="btn" id="btnStart">▶ Start Engine</button>
+    </div>
+    <div class="overlay hidden" id="ovOver">
+      <h2>💥 Flipped!</h2>
+      <p id="overText"></p>
+      <p class="big" id="overScore"></p>
+      <button class="btn" id="btnAgain">↻ Drive Again</button>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <h2>⏸ Paused</h2>
+      <p>Press P or tap below to keep rolling.</p>
+      <button class="btn" id="btnResume">▶ Resume</button>
+    </div>
+  </div>
+  <p class="hint">Balance is everything — ease off the gas on crests, lean back on big jumps • P pauses</p>
+
+<script>
+'use strict';
+const W = 960, H = 540;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = W * DPR; cv.height = H * DPR; ctx.scale(DPR, DPR);
+
+const BEST_KEY = 'awg-wobble-wheels-best';
+let best = +(localStorage.getItem(BEST_KEY) || 0);
+document.getElementById('uiBest').textContent = best;
+
+// rolling hills: layered sines, smooth forever
+function groundY(x){
+  return 415
+    - Math.sin(x * 0.0042) * 58
+    - Math.sin(x * 0.0107 + 1.7) * 34
+    - Math.sin(x * 0.026 + 0.4) * 11;
+}
+
+let state = 'start';
+const T = { x:120, y:300, vx:0, vy:0, ang:0, angV:0, grounded:false };
+let coins = [], coinCount = 0, nextCoinX = 500, score = 0, shake = 0, dead = false;
+let particles = [], dustT = 0;
+const input = { gas:false, brake:false };
+
+function reset(){
+  T.x = 120; T.y = groundY(120) - 60; T.vx = 0; T.vy = 0; T.ang = 0; T.angV = 0; T.grounded = false;
+  coins = []; coinCount = 0; nextCoinX = 520; score = 0; shake = 0; dead = false; particles = [];
+  updateHUD();
+}
+function updateHUD(){
+  document.getElementById('uiDist').textContent = Math.max(0, Math.floor((T.x - 120) / 20)) + 'm';
+  document.getElementById('uiCoins').textContent = coinCount;
+  document.getElementById('uiScore').textContent = score;
+  if (score > best){ best = score; localStorage.setItem(BEST_KEY, best); }
+  document.getElementById('uiBest').textContent = best;
+}
+function burst(x, y, color, n, spd){
+  for (let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, s = (0.3+Math.random()*0.7)*spd;
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,life:0.45+Math.random()*0.35,t:0,color,r:2+Math.random()*3}); }
+}
+function wrapA(a){ while (a > Math.PI) a -= Math.PI*2; while (a < -Math.PI) a += Math.PI*2; return a; }
+
+function crash(){
+  if (dead) return; dead = true; state = 'over'; shake = 14;
+  burst(T.x, T.y, '#f97316', 34, 340); burst(T.x, T.y, '#facc15', 18, 240);
+  document.getElementById('overText').textContent =
+    'You travelled ' + Math.max(0, Math.floor((T.x - 120) / 20)) + 'm and collected ' + coinCount + ' coin' + (coinCount === 1 ? '' : 's') + '. The hills win this round!';
+  document.getElementById('overScore').textContent = 'Score: ' + score + '  •  Best: ' + best;
+  document.getElementById('ovOver').classList.remove('hidden');
+}
+
+// input
+window.addEventListener('keydown', e => {
+  if (e.code === 'ArrowRight' || e.code === 'KeyD'){ input.gas = true; e.preventDefault(); }
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA'){ input.brake = true; e.preventDefault(); }
+  if (e.code === 'KeyP') togglePause();
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') input.gas = false;
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.brake = false;
+});
+function bindPedal(id, key){
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); input[key] = true; });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => el.addEventListener(ev, () => input[key] = false));
+}
+bindPedal('pedalGas', 'gas'); bindPedal('pedalBrake', 'brake');
+function togglePause(){
+  if (state === 'play'){ state = 'pause'; document.getElementById('ovPause').classList.remove('hidden'); }
+  else if (state === 'pause'){ state = 'play'; document.getElementById('ovPause').classList.add('hidden'); }
+}
+document.getElementById('btnStart').onclick = () => { document.getElementById('ovStart').classList.add('hidden'); reset(); state = 'play'; };
+document.getElementById('btnAgain').onclick = () => { document.getElementById('ovOver').classList.add('hidden'); reset(); state = 'play'; };
+document.getElementById('btnResume').onclick = togglePause;
+
+const WHEEL_DX = 38, WHEEL_R = 17, AXLE_DROP = 14;
+function step(dt){
+  // difficulty: gentle speed growth with distance
+  const maxSpeed = 540 + Math.min(260, (T.x - 120) / 60);
+
+  T.vy += 1550 * dt;
+
+  // wheel contact points
+  const ca = Math.cos(T.ang), sa = Math.sin(T.ang);
+  const fx = T.x + WHEEL_DX * ca, fy = T.y + AXLE_DROP + WHEEL_DX * sa;
+  const rx = T.x - WHEEL_DX * ca, ry = T.y + AXLE_DROP - WHEEL_DX * sa;
+  const penF = (fy + WHEEL_R) - groundY(fx);
+  const penR = (ry + WHEEL_R) - groundY(rx);
+  T.grounded = penF > -2 || penR > -2;
+
+  if (T.grounded){
+    const pen = Math.max(penF, penR, 0);
+    if (pen > 0){
+      if (T.vy > 640){ shake = Math.min(10, (T.vy - 640) / 60); burst(T.x, T.y + 26, '#d6c48f', 10, 160); }
+      T.y -= pen; T.vy = Math.min(T.vy, 0);
+      if (T.vy < -50) T.vy = -50;
+    }
+    const terrainAng = Math.atan2(groundY(fx) - groundY(rx), fx - rx);
+    T.angV += (wrapA(terrainAng - T.ang) * 26 - T.angV * 9) * dt;
+    if (input.gas) T.vx += 600 * dt;
+    if (input.brake) T.vx -= 470 * dt;
+    T.vx *= Math.pow(0.55, dt); // rolling drag
+    // roof check: body upside-down while touching ground
+    if (Math.abs(wrapA(T.ang)) > 2.15 && penF > -2 && penR > -2){ crash(); return; }
+  } else {
+    if (input.gas) T.angV -= 3.4 * dt * 3;   // nose up
+    if (input.brake) T.angV += 3.4 * dt * 3; // nose down
+    T.vx *= Math.pow(0.92, dt);
+  }
+  T.angV *= Math.pow(0.35, dt);
+  T.ang = wrapA(T.ang + T.angV * dt);
+  T.vx = Math.max(-190, Math.min(maxSpeed, T.vx));
+  T.x += T.vx * dt + (T.grounded ? 0 : 0);
+  T.y += T.vy * dt;
+  // failsafe: never sink through the world
+  const gy = groundY(T.x);
+  if (T.y + AXLE_DROP + WHEEL_R > gy + 46){ if (Math.abs(wrapA(T.ang)) > 1.9){ crash(); return; } T.y = gy - AXLE_DROP - WHEEL_R; T.vy = 0; }
+
+  // dust while driving
+  dustT -= dt;
+  if (T.grounded && Math.abs(T.vx) > 120 && dustT <= 0){
+    dustT = 0.05;
+    particles.push({x: T.x - 34 * ca, y: groundY(T.x - 34) - 4, vx: -T.vx * 0.25 + (Math.random()-0.5)*40, vy: -40 - Math.random()*50, life: 0.5, t: 0, color: '#e7d8a8', r: 3 + Math.random()*3});
+  }
+  // coins
+  while (nextCoinX < T.x + 1100){
+    const n = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) coins.push({ x: nextCoinX + i * 46, y: groundY(nextCoinX + i * 46) - 74 - Math.random() * 46, taken:false });
+    nextCoinX += 340 + Math.random() * 420;
+  }
+  for (const c of coins){
+    if (!c.taken && Math.hypot(c.x - T.x, c.y - T.y) < 46){ c.taken = true; coinCount++; score += 25; burst(c.x, c.y, '#ffd94d', 8, 150); }
+  }
+  coins = coins.filter(c => c.x > T.x - 300 && !c.taken);
+  score = Math.max(score, Math.floor((T.x - 120) / 20) + coinCount * 25);
+  updateHUD();
+  for (const pt of particles){ pt.t += dt; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.vy += 420*dt; }
+  particles = particles.filter(pt => pt.t < pt.life);
+  if (shake > 0) shake = Math.max(0, shake - dt * 30);
+}
+
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function draw(){
+  const camX = T.x - 300;
+  ctx.clearRect(0, 0, W, H);
+  // sky + sun + clouds (flat)
+  ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(850, 74, 34, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(850, 74, 27, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 7; i++){
+    const cx = ((i * 260 - camX * 0.3) % (W + 240) + W + 240) % (W + 240) - 120, cy = 52 + (i * 37) % 90;
+    ctx.beginPath(); ctx.arc(cx, cy, 20, 0, 7); ctx.arc(cx + 22, cy + 4, 15, 0, 7); ctx.arc(cx - 22, cy + 5, 14, 0, 7); ctx.fill();
+  }
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
+  // far hill band (flat)
+  ctx.fillStyle = '#86c06c';
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let sx = 0; sx <= W; sx += 16){ const wx = camX * 0.55 + sx; ctx.lineTo(sx, groundY(wx) - 90 + Math.sin(wx * 0.002) * 22); }
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  // ground
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let sx = 0; sx <= W; sx += 8){ const wx = camX + sx; ctx.lineTo(sx, groundY(wx)); }
+  ctx.lineTo(W, H); ctx.closePath();
+  ctx.fillStyle = '#65a30d'; ctx.fill();
+  ctx.strokeStyle = '#3f6212'; ctx.lineWidth = 5;
+  ctx.beginPath();
+  for (let sx = 0; sx <= W; sx += 8){ const wx = camX + sx; const gy = groundY(wx); if (sx === 0) ctx.moveTo(sx, gy); else ctx.lineTo(sx, gy); }
+  ctx.stroke();
+  // dirt speckles
+  ctx.fillStyle = '#4d7c0f';
+  for (let sx = 24; sx < W; sx += 74){ const wx = camX + sx; ctx.fillRect(sx, groundY(wx) + 22 + (wx % 37), 16, 5); }
+
+  // coins
+  const t = performance.now() / 280;
+  for (const c of coins){
+    const sx = c.x - camX; if (sx < -30 || sx > W + 30) continue;
+    ctx.save(); ctx.translate(sx, c.y + Math.sin(t + c.x) * 3);
+    ctx.fillStyle = '#ffd94d'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // truck
+  ctx.save(); ctx.translate(T.x - camX, T.y); ctx.rotate(T.ang);
+  // bed + body
+  ctx.fillStyle = '#ea580c'; rr(-50, -16, 100, 26, 7); ctx.fill();
+  ctx.fillStyle = '#f97316'; rr(-50, -16, 100, 10, 6); ctx.fill();
+  // cab
+  ctx.fillStyle = '#ea580c'; rr(14, -40, 38, 26, 7); ctx.fill();
+  ctx.fillStyle = '#bae6fd'; rr(20, -36, 20, 15, 4); ctx.fill();
+  // driver
+  ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(28, -18, 6.5, 0, 7); ctx.fill();
+  // wheels
+  for (const dx of [-WHEEL_DX, WHEEL_DX]){
+    ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(dx, AXLE_DROP, WHEEL_R, 0, 7); ctx.fill();
+    ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.arc(dx, AXLE_DROP, 7, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 3;
+    const wa = T.x / 26 + dx;
+    ctx.beginPath(); ctx.moveTo(dx - Math.cos(wa) * 6, AXLE_DROP - Math.sin(wa) * 6); ctx.lineTo(dx + Math.cos(wa) * 6, AXLE_DROP + Math.sin(wa) * 6); ctx.stroke();
+  }
+  ctx.restore();
+  // particles
+  for (const pt of particles){ ctx.globalAlpha = 1 - pt.t / pt.life; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x - camX, pt.y, pt.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  // speed lines when flying fast
+  if (!T.grounded && T.vy < -260){ ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++){ const ly = 120 + i * 60; ctx.beginPath(); ctx.moveTo(T.x - camX - 90, ly); ctx.lineTo(T.x - camX - 130, ly); ctx.stroke(); } }
+}
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  if (state === 'play') step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

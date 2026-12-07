@@ -1,7 +1,0 @@
-{
-  "name": "Realms at War",
-  "description": "Modern Civilization vs. Fantasy - An epic strategy warfare game pitting military firepower against ancient magic and dragons.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
-

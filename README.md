@@ -7,12 +7,17 @@ plain HTML/CSS/JS, deployed as static files (e.g. Netlify publish directory
 
 ## What's inside
 - `index.html` + `assets/` — the portal: live search, category chips,
-  Trending / Puzzle / Racing & Cars / Classic Arcade / 2 Player sections,
+  Trending / 3D Games / Puzzle / Racing & Cars / Classic Arcade / Board Games / 2 Player sections,
   and a full-screen in-page player (games load only when a tile is tapped).
-- `games/<slug>/index.html` — 18 self-contained games (15 original
-  implementations of classic concepts + 3 AwaisGames originals:
-  Stack Tower, Color Rush, Rapid Reflex). Each works standalone, on touch
-  and keyboard, with best scores saved in `localStorage`.
+- `games/<slug>/index.html` — 29 self-contained games. 18 are AwaisGames'
+  own builds (15 original implementations of classic concepts + 3
+  originals: Stack Tower, Color Rush, Rapid Reflex); 11 more are a curated
+  selection from the MIT-licensed
+  [sausi-7/games](https://github.com/sausi-7/games) collection, including
+  three real-3D titles. Each works standalone, on touch and keyboard.
+- `lib/` — vendored Phaser (3.55.2 / 3.60.0 / 3.90.0) and Three.js
+  (r99 / r152 / r159) builds used by the sausi-7 games, so nothing loads
+  from a CDN.
 - `CREDITS.md` — sources and licences for every game.
 - `sitemap.xml`, `robots.txt` — SEO basics (update the domain in both if
   the site is deployed somewhere other than awaisgames.netlify.app).

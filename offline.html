@@ -12,7 +12,7 @@
   --ink:#e9eefc; --muted:#9db0d6; --purple:#7c3aed; --cyan:#22d3ee;
   --sky:#38bdf8; --amber:#facc15; --green:#22c55e; --pink:#f472b6;
 }
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{
   font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   background:var(--bg); color:var(--ink); min-height:100vh; overflow-x:hidden;
@@ -31,14 +31,14 @@ button{font-family:inherit}
   margin-left:auto;background:var(--panel);border:2px solid var(--line);color:var(--amber);
   font-size:.78rem;font-weight:800;padding:6px 12px;border-radius:999px;white-space:nowrap;
 }
-h1{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:900;line-height:1.15;margin:22px 0 8px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:900;line-height:1.15;margin:22px 0 8px;overflow-wrap:break-word}
 .sub{color:var(--muted);line-height:1.55;font-size:.98rem}
 .sub b{color:var(--ink)}
 .picker{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 16px}
 @media (max-width:560px){.picker{grid-template-columns:repeat(2,1fr)}}
 .pick{
   background:var(--panel);border:2px solid var(--line);border-radius:14px;color:var(--ink);
-  padding:14px 8px 11px;cursor:pointer;text-align:center;
+  padding:14px 8px 11px;cursor:pointer;text-align:center;touch-action:manipulation;
 }
 .pick:hover{border-color:var(--purple)}
 .pick.active{border-color:var(--cyan);background:var(--panel-2)}
@@ -51,27 +51,34 @@ h1{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:900;line-height:1.15;margin:22
 .hud .score{margin-left:auto;font-weight:800;color:var(--muted);font-size:.95rem}
 .hud .score b{color:var(--cyan);font-size:1.1rem}
 .stage{position:relative;background:#05080f;border-radius:12px;overflow:hidden}
-canvas{display:block;width:100%;height:auto;touch-action:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none}
+canvas[hidden]{display:none}
 .overlay{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:8px;text-align:center;padding:16px;background:rgba(5,8,15,.78);
+  gap:8px;text-align:center;padding:16px;background:rgba(5,8,15,.78);cursor:pointer;touch-action:manipulation;
 }
 .overlay[hidden]{display:none}
 .overlay .big{font-size:1.45rem;font-weight:900}
 .overlay .small{color:var(--muted);font-weight:600;font-size:.92rem;line-height:1.5}
 .overlay .final{color:var(--cyan);font-weight:900;font-size:1.15rem}
+.tapbtn{
+  margin-top:10px;background:var(--purple);color:#fff;border:none;border-radius:999px;
+  min-height:58px;padding:15px 32px;font-size:1.15rem;font-weight:900;letter-spacing:.4px;
+  cursor:pointer;box-shadow:0 6px 18px rgba(2,6,18,.55);touch-action:manipulation;
+}
+.tapbtn:active{transform:scale(.97)}
 .controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
 .cbtn{
-  flex:1;min-width:104px;background:var(--panel-2);color:var(--ink);border:2px solid var(--line);
-  border-radius:12px;padding:11px 10px;font-weight:800;font-size:.95rem;cursor:pointer;
+  flex:1;min-width:104px;min-height:48px;background:var(--panel-2);color:var(--ink);border:2px solid var(--line);
+  border-radius:12px;padding:11px 10px;font-weight:800;font-size:.95rem;cursor:pointer;touch-action:manipulation;
 }
 .cbtn:hover{border-color:var(--purple)}
 .cbtn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
-.dpad{display:none;grid-template-columns:repeat(3,58px);gap:7px;justify-content:center;margin-top:14px}
+.dpad{display:none;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:14px}
 .dpad.on{display:grid}
 .dpad button{
   background:var(--panel-2);color:var(--ink);border:2px solid var(--line);border-radius:12px;
-  font-size:1.15rem;padding:11px 0;cursor:pointer;
+  font-size:1.25rem;min-height:52px;padding:11px 0;cursor:pointer;touch-action:manipulation;
 }
 .dpad .sp{visibility:hidden}
 .hint{color:var(--muted);font-size:.84rem;font-weight:600;margin-top:12px;line-height:1.5;text-align:center}
@@ -114,7 +121,8 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
       <div class="overlay" id="overlay">
         <div class="big" id="ovTitle">Ready?</div>
         <div class="final" id="ovScore" hidden></div>
-        <div class="small" id="ovText">Press Start — or hit Space — to play.</div>
+        <button class="tapbtn" id="ovBtn" type="button">▶ TAP TO START</button>
+        <div class="small" id="ovText">Tap the big button — or hit Space — to play.</div>
       </div>
     </div>
     <div class="controls">
@@ -138,14 +146,57 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 "use strict";
 /* AwaisGames offline mini-games. Fully self-contained: no external requests.
    Four small original canvas games behind one shared shell (picker, HUD,
-   overlay states, start / pause / restart). */
+   overlay states, start / pause / restart). Games run on a fixed logical
+   stage of 480x360; the canvas backing store is scaled by devicePixelRatio
+   so play stays crisp on high-DPI phones without touching game logic. */
 const $ = id => document.getElementById(id);
-const overlay = $("overlay"), ovTitle = $("ovTitle"), ovText = $("ovText"), ovScore = $("ovScore");
+const overlay = $("overlay"), ovTitle = $("ovTitle"), ovText = $("ovText"), ovScore = $("ovScore"), ovBtn = $("ovBtn");
 const scoreEl = $("gScore"), bestEl = $("gBest"), titleEl = $("gTitle"), hintEl = $("gHint");
 const dpad = $("dpad");
+const LW = 480, LH = 360; /* logical stage size every game is written against */
 
 function loadBest(key){ try { return +localStorage.getItem(key) || 0; } catch(e){ return 0; } }
 function saveBest(key, v){ try { localStorage.setItem(key, v); } catch(e){} }
+
+/* Scale a canvas's backing store by devicePixelRatio (capped at 2) and map
+   the context so all drawing keeps using the 480x360 logical coordinates. */
+function fitCanvas(cv){
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(LW * dpr), h = Math.round(LH * dpr);
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function fitAllCanvases(){
+  document.querySelectorAll("canvas").forEach(fitCanvas);
+}
+
+/* Bind one action to pointerdown + touchstart + click, firing exactly once
+   per physical tap: pointerdown is the primary path (fast, no 300ms delay),
+   touchstart is the fallback for browsers without pointer events and is
+   preventDefault-ed so the tap is never read as a scroll or pinch-zoom, and
+   click is kept only for keyboard / assistive activation. Crucially, rapid
+   repeat taps (Flappy!) always fire — only the duplicate events of the SAME
+   tap are suppressed. */
+function onTap(el, fn){
+  let lastPointer = -1e9;
+  el.addEventListener("pointerdown", e => { lastPointer = e.timeStamp || 0; fn(e); });
+  el.addEventListener("touchstart", e => {
+    e.preventDefault();
+    if ((e.timeStamp || 0) - lastPointer < 120) return;
+    lastPointer = e.timeStamp || 0;
+    fn(e);
+  }, { passive: false });
+  el.addEventListener("click", e => {
+    if ((e.timeStamp || 0) - lastPointer < 700) return;
+    fn(e);
+  });
+}
+/* Pointer x from a mouse, pointer or touch event, in client coordinates. */
+function eventClientX(e){
+  if (typeof e.clientX === "number") return e.clientX;
+  const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+  return t ? t.clientX : null;
+}
 
 /* Generic rAF loop driver: step(dtMs) is called while running. */
 function makeLoop(step){
@@ -195,10 +246,10 @@ function createSnake(cv, api){
   }
   const loop = makeLoop(dt => { acc += dt; while (acc >= stepMs){ acc -= stepMs; step(); if (state !== "playing"){ acc = 0; break; } } });
   function draw(){
-    ctx.fillStyle = "#05080f"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle = "#05080f"; ctx.fillRect(0,0,LW,LH);
     ctx.strokeStyle = "rgba(38,53,92,.35)"; ctx.lineWidth = 1;
-    for (let x = 1; x < COLS; x++){ ctx.beginPath(); ctx.moveTo(x*CELL,0); ctx.lineTo(x*CELL,cv.height); ctx.stroke(); }
-    for (let y = 1; y < ROWS; y++){ ctx.beginPath(); ctx.moveTo(0,y*CELL); ctx.lineTo(cv.width,y*CELL); ctx.stroke(); }
+    for (let x = 1; x < COLS; x++){ ctx.beginPath(); ctx.moveTo(x*CELL,0); ctx.lineTo(x*CELL,LH); ctx.stroke(); }
+    for (let y = 1; y < ROWS; y++){ ctx.beginPath(); ctx.moveTo(0,y*CELL); ctx.lineTo(LW,y*CELL); ctx.stroke(); }
     ctx.fillStyle = "#f472b6";
     ctx.beginPath(); ctx.arc(food.x*CELL+12, food.y*CELL+12, 8, 0, 7); ctx.fill();
     snake.forEach((s,i) => {
@@ -216,6 +267,7 @@ function createSnake(cv, api){
   step = function(){ dir = nextDir; rawStep(); };
   return {
     reset,
+    redraw(){ draw(); },
     start(){ if (state === "over") reset(); state = "playing"; loop.start(); },
     pause(){ if (state === "playing"){ state = "paused"; loop.stop(); } },
     resume(){ if (state === "paused"){ state = "playing"; loop.start(); } },
@@ -238,7 +290,7 @@ function createSnake(cv, api){
 /* ============================================================ BREAKOUT */
 function createBreakout(cv, api){
   const ctx = cv.getContext("2d");
-  const W = cv.width, H = cv.height;
+  const W = LW, H = LH;
   const ROWS = 5, COLS = 8, BW = 52, BH = 16, GAP = 6, TOP = 46, LEFT = (W - (COLS*BW + (COLS-1)*GAP)) / 2;
   const COLORS = ["#f472b6","#fb923c","#facc15","#22c55e","#38bdf8"];
   let paddle, ball, bricks, score, lives, state = "ready";
@@ -309,19 +361,23 @@ function createBreakout(cv, api){
     if (ball.stuck && state === "playing"){
       ctx.fillStyle = "#e9eefc"; ctx.textAlign = "center";
       ctx.font = "800 15px system-ui, sans-serif";
-      ctx.fillText("Click or press Space to launch the ball", W/2, H - 60);
+      ctx.fillText("Tap or press Space to launch the ball", W/2, H - 60);
     }
   }
   function movePaddle(clientX){
+    if (clientX === null || clientX === undefined) return;
     const r = cv.getBoundingClientRect();
+    if (!r.width) return;
     const x = (clientX - r.left) * (W / r.width);
     paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w/2));
     if (state !== "playing") draw();
   }
   cv.addEventListener("pointermove", e => movePaddle(e.clientX));
-  cv.addEventListener("pointerdown", e => { movePaddle(e.clientX); if (api.isActive()) launch(); });
+  cv.addEventListener("touchmove", e => { movePaddle(eventClientX(e)); }, { passive: true });
+  onTap(cv, e => { movePaddle(eventClientX(e)); if (api.isActive()) launch(); });
   return {
     reset: () => reset(true),
+    redraw(){ draw(); },
     start(){ if (state === "over" || state === "ready") reset(true); state = "playing"; loop.start(); draw(); },
     pause(){ if (state === "playing"){ state = "paused"; loop.stop(); } },
     resume(){ if (state === "paused"){ state = "playing"; loop.start(); } },
@@ -335,7 +391,7 @@ function createBreakout(cv, api){
 /* ============================================================ FLAPPY FLIGHT (black & white) */
 function createFlappy(cv, api){
   const ctx = cv.getContext("2d");
-  const W = cv.width, H = cv.height, GROUND = 26;
+  const W = LW, H = LH, GROUND = 26;
   const PAPER = "#f7f7f7", INK = "#262626", MID = "#535353", FAINT = "#dcdcdc", SOFT = "#e9e9e9";
   let bird, pipes, score, frame, state = "ready";
   function reset(){
@@ -422,13 +478,14 @@ function createFlappy(cv, api){
     if (state === "ready"){
       ctx.fillStyle = MID; ctx.textAlign = "center";
       ctx.font = "700 15px system-ui, sans-serif";
-      ctx.fillText("Tap, click or press Space to flap", W/2, H - GROUND - 18);
+      ctx.fillText("Tap anywhere to flap", W/2, H - GROUND - 18);
       ctx.textAlign = "left";
     }
   }
-  cv.addEventListener("pointerdown", () => { if (api.isActive()) flap(); });
+  onTap(cv, () => { if (api.isActive()) flap(); });
   return {
     reset,
+    redraw(){ draw(); },
     start(){ if (state === "over" || state === "ready") reset(); state = "playing"; loop.start(); },
     pause(){ if (state === "playing"){ state = "paused"; loop.stop(); } },
     resume(){ if (state === "paused"){ state = "playing"; loop.start(); } },
@@ -442,7 +499,7 @@ function createFlappy(cv, api){
 /* ============================================================ ROBO RUNNER */
 function createRunner(cv, api){
   const ctx = cv.getContext("2d");
-  const W = cv.width, H = cv.height, GY = H - 54;
+  const W = LW, H = LH, GY = H - 54;
   let bot, obs, dist, speed, frame, state = "ready";
   function reset(){
     bot = { x: 74, y: GY, vy: 0, jumping: false, legPhase: 0 };
@@ -506,9 +563,10 @@ function createRunner(cv, api){
     }
     drawBot();
   }
-  cv.addEventListener("pointerdown", () => { if (api.isActive()) jump(); });
+  onTap(cv, () => { if (api.isActive()) jump(); });
   return {
     reset,
+    redraw(){ draw(); },
     start(){ if (state === "over" || state === "ready") reset(); state = "playing"; loop.start(); },
     pause(){ if (state === "playing"){ state = "paused"; loop.stop(); } },
     resume(){ if (state === "paused"){ state = "playing"; loop.start(); } },
@@ -522,11 +580,11 @@ function createRunner(cv, api){
 /* ============================================================ SHELL */
 const GAMES = {
   flappy:  { title: "🐦 Flappy Flight", bestKey: "awaisgames.offline.flappy", make: createFlappy,
-             hint: "The black-and-white one. Tap, click or press Space to flap, and thread the little bird through the pipe gaps." },
+             hint: "The black-and-white one. Tap the game — or press Space — to flap, and thread the little bird through the pipe gaps." },
   snake:   { title: "🐍 Snake",       bestKey: "awaisgames.offline.snake",   make: createSnake,
              hint: "Steer with the arrow keys, WASD, a swipe, or the pad below. Eat the pink dots, grow long, and don't bite yourself." },
   breakout:{ title: "🧱 Breakout",    bestKey: "awaisgames.offline.breakout", make: createBreakout,
-             hint: "Move the paddle with your mouse or finger. Click or press Space to launch the ball. Clear all the bricks — you have 3 lives." },
+             hint: "Move the paddle with your mouse or finger. Tap or press Space to launch the ball. Clear all the bricks — you have 3 lives." },
   runner:  { title: "🤖 Robo Runner", bestKey: "awaisgames.offline.runner",   make: createRunner,
              hint: "Tap, click or press Space to jump. The little robot speeds up the longer you survive — how far can you get?" }
 };
@@ -536,12 +594,13 @@ function showOverlay(mode, score){
   if (mode === "hide"){ overlay.hidden = true; return; }
   overlay.hidden = false;
   ovScore.hidden = mode !== "over";
-  if (mode === "ready"){ ovTitle.textContent = "Ready?"; ovText.textContent = "Press Start — or hit Space — to play."; }
-  if (mode === "paused"){ ovTitle.textContent = "⏸ Paused"; ovText.textContent = "Press Start or Space to keep going."; }
+  if (mode === "ready"){ ovTitle.textContent = "Ready?"; ovBtn.textContent = "▶ TAP TO START"; ovText.textContent = "Tap the big button — or hit Space — to play."; }
+  if (mode === "paused"){ ovTitle.textContent = "⏸ Paused"; ovBtn.textContent = "▶ TAP TO RESUME"; ovText.textContent = "Tap the big button or press Start to keep going."; }
   if (mode === "over"){
     ovTitle.textContent = "💥 Game Over";
+    ovBtn.textContent = "↻ PLAY AGAIN";
     ovScore.textContent = "Score: " + score;
-    ovText.textContent = "Press Restart — or hit Space — to try again.";
+    ovText.textContent = "Tap Play Again — or hit Space — to try again.";
   }
 }
 function selectGame(id){
@@ -570,7 +629,7 @@ function selectGame(id){
   showOverlay("ready");
   $("btnStart").textContent = "▶ Start";
 }
-document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => selectGame(b.dataset.game)));
+document.querySelectorAll(".pick").forEach(b => onTap(b, () => selectGame(b.dataset.game)));
 
 function startCurrent(){
   if (!current) return;
@@ -578,22 +637,32 @@ function startCurrent(){
   else current.start();
   if (current.state === "playing"){ showOverlay("hide"); $("btnStart").textContent = "▶ Playing…"; }
 }
-$("btnStart").addEventListener("click", startCurrent);
-$("btnPause").addEventListener("click", () => {
-  if (!current) return;
-  if (current.state === "playing"){ current.pause(); showOverlay("paused"); $("btnStart").textContent = "▶ Resume"; }
-});
-$("btnRestart").addEventListener("click", () => {
+function restartCurrent(){
   if (!current) return;
   current.stop(); current.reset(); current.start();
   if (current.state === "playing"){ showOverlay("hide"); $("btnStart").textContent = "▶ Playing…"; }
+}
+onTap($("btnStart"), startCurrent);
+onTap($("btnPause"), () => {
+  if (!current) return;
+  if (current.state === "playing"){ current.pause(); showOverlay("paused"); $("btnStart").textContent = "▶ Resume"; }
+});
+onTap($("btnRestart"), restartCurrent);
+/* The whole overlay is the big tap target: it starts, resumes or restarts
+   the current game, and for Flappy the starting tap also gives the first
+   flap so the bird never drops while the player reaches for the canvas. */
+onTap(overlay, () => {
+  if (!current) return;
+  if (current.state === "over") restartCurrent();
+  else startCurrent();
+  if (currentId === "flappy" && current.state === "playing" && current.tap) current.tap();
 });
 document.addEventListener("keydown", e => {
   if (!current) return;
   if (e.key === " "){
     e.preventDefault();
     if (current.state === "playing"){ if (current.tap) current.tap(); }
-    else if (current.state === "over"){ $("btnRestart").click(); }
+    else if (current.state === "over"){ restartCurrent(); }
     else startCurrent();
     return;
   }
@@ -608,11 +677,23 @@ document.addEventListener("visibilitychange", () => {
     current.pause(); showOverlay("paused"); $("btnStart").textContent = "▶ Resume";
   }
 });
-/* Snake touch: swipe on canvas + on-screen pad */
+/* Refit canvases on rotate / resize: backing store follows the new DPR or
+   layout, and a paused or ready game is repainted so nothing goes blank or
+   loses its state. */
+let resizeTimer = null;
+function refit(){
+  fitAllCanvases();
+  if (current && current.redraw && current.state !== "playing"){ try { current.redraw(); } catch(e){} }
+}
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(refit, 120); });
+window.addEventListener("orientationchange", () => { setTimeout(refit, 160); });
+/* Snake touch: swipe on canvas (touchstart is preventDefault-ed so the
+   swipe is never read as a page scroll) + on-screen pad */
 let touchStart = null;
 $("cvSnake").addEventListener("touchstart", e => {
+  e.preventDefault();
   touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-}, { passive: true });
+}, { passive: false });
 $("cvSnake").addEventListener("touchend", e => {
   if (!touchStart || !current || currentId !== "snake") return;
   const dx = e.changedTouches[0].clientX - touchStart.x;
@@ -620,12 +701,13 @@ $("cvSnake").addEventListener("touchend", e => {
   if (Math.hypot(dx, dy) > 24 && current.swipe) current.swipe(dx, dy);
   touchStart = null;
 }, { passive: true });
-dpad.querySelectorAll("button[data-dir]").forEach(b => b.addEventListener("click", () => {
+dpad.querySelectorAll("button[data-dir]").forEach(b => onTap(b, () => {
   if (!current || currentId !== "snake" || !current.key) return;
   const map = { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" };
   current.key(map[b.dataset.dir]);
 }));
 
+fitAllCanvases();
 selectGame("flappy");
 </script>
 </body>

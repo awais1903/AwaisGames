@@ -182,6 +182,7 @@ function gamePage(g){
     <button class="side-link" type="button" data-open-profile><span class="si">🏆</span>Achievements</button>
     <div class="side-sep"></div>
     <a class="side-link" href="../library.html"><span class="si">🎮</span>All Games</a>
+    <a class="side-link" href="../offline.html"><span class="si">📴</span>Offline Games</a>
     <div class="challenge-card" id="challengeCard"></div>
     <p class="side-note">Your profile, favorites and XP are saved on this device only — no sign-up needed.</p>
   </aside>

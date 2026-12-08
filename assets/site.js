@@ -312,3 +312,17 @@ function wgClosePanel(){
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") wgClosePanel(); });
 document.addEventListener("DOMContentLoaded", () => { wgRenderChip(); wgBottomNav(); wgWireProfileButtons(); });
+
+/* Offline support: register the service worker that saves the offline
+   mini-games page (/offline.html) on the first visit, so it can open when
+   the visitor's connection drops. Defensive by design — a failure here
+   must never affect normal browsing. */
+try {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      try {
+        navigator.serviceWorker.register((WG_BASE || "") + "sw.js").catch(() => {});
+      } catch (e) {}
+    });
+  }
+} catch (e) {}

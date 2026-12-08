@@ -56,4 +56,6 @@ if (params.get("cat") && CATEGORIES.some(c => c.id === params.get("cat"))){
 }
 if (params.get("q")) searchEl.value = params.get("q");
 if (params.get("diff") && DIFFS.includes(params.get("diff"))) diffEl.value = params.get("diff");
+if (params.get("fav") === "1") favEl.checked = true;
 renderLibrary();
+wgRenderSide();

@@ -312,3 +312,83 @@ main{max-width:1360px;margin:0 auto;padding:24px 20px 10px}
   html{scroll-behavior:auto}
   .tile-art,.chip{transition:none}
 }
+
+/* ---------- App layout: sidebar / content / right rail ---------- */
+.layout{
+  display:grid;grid-template-columns:230px minmax(0,1fr) 304px;gap:22px;
+  max-width:1540px;margin:0 auto;padding:22px 20px 8px;align-items:start;
+}
+.layout.no-rail{grid-template-columns:230px minmax(0,1fr)}
+.layout main{max-width:none;margin:0;padding:0}
+.layout .game-main{max-width:none}
+
+.sidebar{position:sticky;top:84px;display:flex;flex-direction:column;gap:4px}
+.side-link{
+  display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:12px;width:100%;
+  color:var(--muted);text-decoration:none;font-weight:700;font-size:.95rem;
+  background:transparent;border:none;cursor:pointer;text-align:left;font-family:inherit;
+}
+.side-link:hover{background:var(--panel);color:var(--ink)}
+.side-link.active{background:var(--purple);color:#fff}
+.side-link .si{font-size:1.08rem;width:23px;text-align:center;flex:none}
+.side-sep{border-top:2px solid var(--line);margin:10px 4px}
+.side-note{color:var(--muted);font-size:.78rem;font-weight:600;padding:2px 14px;line-height:1.45}
+
+.challenge-card{
+  background:var(--panel);border:2px solid var(--line);border-radius:16px;
+  padding:18px 16px;margin-top:16px;text-align:left;
+}
+.challenge-ico{font-size:1.9rem}
+.challenge-card h3{font-size:1.02rem;font-weight:900;margin:6px 0 3px}
+.challenge-card p{color:var(--muted);font-size:.86rem;font-weight:600}
+.challenge-card .xpbar{margin:11px 0 5px}
+.claim-btn{
+  width:100%;margin-top:11px;background:var(--purple);color:#fff;border:none;border-radius:11px;
+  padding:11px 12px;font-weight:800;font-size:.92rem;cursor:pointer;font-family:inherit;
+}
+.claim-btn:hover:not(:disabled){background:#6d28d9}
+.claim-btn:disabled{background:var(--panel-2);color:var(--muted);cursor:default}
+
+.rail{position:sticky;top:84px;display:flex;flex-direction:column;gap:16px}
+.rail-card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px}
+.rail-title{font-size:1.02rem;font-weight:900;margin-bottom:13px}
+.rail-id{display:flex;align-items:center;gap:12px}
+.rail-id .avatar{
+  width:52px;height:52px;border-radius:50%;background:var(--purple);flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:1.55rem;
+}
+.rail-id-meta{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.rail-id-meta b{font-size:1.05rem}
+.lvl-badge{background:var(--purple);color:#fff;font-size:.72rem;font-weight:900;padding:3px 9px;border-radius:999px}
+.rail-card .xpbar{margin:13px 0 5px}
+.rail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center}
+.rail-stats div{background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;padding:9px 4px}
+.rail-stats b{display:block;font-size:1.12rem;color:var(--cyan)}
+.rail-stats span{font-size:.7rem;color:var(--muted);font-weight:700}
+.rail-card .score-row a{color:var(--ink);text-decoration:none}
+.rail-card .score-row a:hover{color:var(--sky)}
+
+/* ---------- Mobile bottom nav ---------- */
+.bottomnav{display:none}
+@media (max-width:1279px){
+  .layout{grid-template-columns:230px minmax(0,1fr)}
+  .layout.no-rail{grid-template-columns:230px minmax(0,1fr)}
+  .rail{display:none}
+}
+@media (max-width:1023px){
+  .layout,.layout.no-rail{grid-template-columns:minmax(0,1fr);padding:16px 12px 8px;gap:0}
+  .sidebar{display:none}
+  body{padding-bottom:66px}
+  .bottomnav{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;
+    background:var(--bg-soft);border-top:2px solid var(--line);
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bottomnav a,.bottomnav button{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+    color:var(--muted);text-decoration:none;font-size:.7rem;font-weight:700;
+    background:none;border:none;cursor:pointer;padding:5px 0;font-family:inherit;
+  }
+  .bottomnav a span,.bottomnav button span{font-size:1.2rem}
+  .bottomnav a:hover,.bottomnav button:hover{color:var(--ink)}
+}

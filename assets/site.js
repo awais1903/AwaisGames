@@ -6,6 +6,8 @@
 const WG_BASE = window.WG_BASE || "";
 const WG_KEY = "awaisgames.profile.v1";
 const WG_AVATARS = ["🎮","🕹️","👾","🚀","🏎️","🧩","♟️","🐍","⭐","🔥","🦊","🐼"];
+const WG_CHALLENGE_GOAL = 3;
+const WG_CHALLENGE_XP = 30;
 
 const WG_ACHIEVEMENTS = [
   { id:"first",   ico:"▶️", name:"First Game",      desc:"Play your first game",        test:p => p.unique.length >= 1 },
@@ -21,7 +23,8 @@ const WG_ACHIEVEMENTS = [
 
 function wgDefaultProfile(){
   return { name:"Player", avatar:"🎮", xp:0, favorites:[], history:[],
-           unique:[], totalPlays:0, days:[], achievements:[] };
+           unique:[], totalPlays:0, days:[], achievements:[],
+           playedCounts:{}, playsByDay:{}, challengeClaimed:"" };
 }
 function wgLoad(){
   try {
@@ -33,6 +36,7 @@ function wgLoad(){
 function wgSave(p){ try { localStorage.setItem(WG_KEY, JSON.stringify(p)); } catch(e) {} }
 function wgLevel(xp){ return Math.floor(xp / 100) + 1; }
 function wgGame(slug){ return GAMES.find(g => g.slug === slug); }
+function wgToday(){ return new Date().toISOString().slice(0,10); }
 
 function wgCheckAchievements(p){
   const unlocked = [];
@@ -48,7 +52,9 @@ function wgRecordPlay(slug){
   const firstTime = !p.unique.includes(slug);
   if (firstTime) p.unique.push(slug);
   p.totalPlays += 1;
-  const today = new Date().toISOString().slice(0,10);
+  p.playedCounts[slug] = (p.playedCounts[slug] || 0) + 1;
+  const today = wgToday();
+  p.playsByDay[today] = (p.playsByDay[today] || 0) + 1;
   if (!p.days.includes(today)) p.days.push(today);
   p.history = [{ slug, ts: Date.now() }].concat(p.history.filter(h => h.slug !== slug)).slice(0, 24);
   const before = wgLevel(p.xp);
@@ -68,6 +74,25 @@ function wgToggleFav(slug){
   const unlocked = wgCheckAchievements(p);
   wgSave(p);
   return { added, unlocked };
+}
+
+/* ---- Daily challenge: play 3 games today, claim +30 XP (once per day) ---- */
+function wgChallenge(p){
+  p = p || wgLoad();
+  const count = Math.min(p.playsByDay[wgToday()] || 0, WG_CHALLENGE_GOAL);
+  return { count, goal: WG_CHALLENGE_GOAL, done: count >= WG_CHALLENGE_GOAL,
+           claimed: p.challengeClaimed === wgToday() };
+}
+function wgClaimChallenge(){
+  const p = wgLoad();
+  const c = wgChallenge(p);
+  if (!c.done || c.claimed) return null;
+  const before = wgLevel(p.xp);
+  p.xp += WG_CHALLENGE_XP;
+  p.challengeClaimed = wgToday();
+  const unlocked = wgCheckAchievements(p);
+  wgSave(p);
+  return { profile:p, leveledUp: wgLevel(p.xp) > before, unlocked };
 }
 
 /* ---- tile rendering (shared by home, library and related-games) ---- */
@@ -102,6 +127,93 @@ function wgToast(msg){
 function wgAnnounce(unlocked, leveledUp, profile){
   if (leveledUp) wgToast(`Level up! You are now level ${wgLevel(profile.xp)} 🎉`);
   unlocked.forEach((a, i) => setTimeout(() => wgToast(`Achievement unlocked: ${a.ico} ${a.name}`), leveledUp ? 3600 * (i + 1) : 3600 * i));
+}
+
+/* ---- sidebar daily-challenge card + right-rail cards ---- */
+function wgRenderSide(){
+  const p = wgLoad();
+  const card = document.getElementById("challengeCard");
+  if (card){
+    const c = wgChallenge(p);
+    card.innerHTML = `
+      <div class="challenge-ico">🏆</div>
+      <h3>Daily Challenge</h3>
+      <p>Play ${c.goal} games today</p>
+      <div class="xpbar"><i style="width:${(c.count / c.goal) * 100}%"></i></div>
+      <p class="xp-note">${c.count} / ${c.goal} played today</p>
+      ${c.claimed
+        ? `<button class="claim-btn" disabled>Reward claimed ✓</button>`
+        : `<button class="claim-btn" id="claimBtn" ${c.done ? "" : "disabled"}>${c.done ? `🎁 Claim +${WG_CHALLENGE_XP} XP` : `Reward: +${WG_CHALLENGE_XP} XP`}</button>`}`;
+    const btn = document.getElementById("claimBtn");
+    if (btn && c.done && !c.claimed) btn.addEventListener("click", () => {
+      const r = wgClaimChallenge();
+      if (r){
+        wgToast(`Daily challenge complete: +${WG_CHALLENGE_XP} XP 🎉`);
+        if (r.unlocked.length || r.leveledUp) wgAnnounce(r.unlocked, r.leveledUp, r.profile);
+        wgRenderChip(); wgRenderSide();
+      }
+    });
+  }
+  const railProfile = document.getElementById("railProfile");
+  if (railProfile){
+    const lvl = wgLevel(p.xp);
+    const into = p.xp - (lvl - 1) * 100;
+    railProfile.innerHTML = `
+      <h3 class="rail-title">Your Profile</h3>
+      <div class="rail-id">
+        <span class="avatar">${p.avatar}</span>
+        <div class="rail-id-meta"><b>${p.name}</b><span class="lvl-badge">Lv.${lvl}</span></div>
+      </div>
+      <div class="xpbar"><i style="width:${into}%"></i></div>
+      <p class="xp-note">${into} / 100 XP to level ${lvl + 1}</p>
+      <div class="rail-stats">
+        <div><b>${p.unique.length}</b><span>Games</span></div>
+        <div><b>${p.achievements.length}</b><span>Achievements</span></div>
+        <div><b>${p.favorites.length}</b><span>Favorites</span></div>
+      </div>
+      <button class="claim-btn" data-open-profile>Open profile</button>`;
+  }
+  const railTop = document.getElementById("railTop");
+  if (railTop){
+    const mine = Object.entries(p.playedCounts)
+      .map(([slug, n]) => ({ g: wgGame(slug), n }))
+      .filter(x => x.g)
+      .sort((a,b) => b.n - a.n)
+      .slice(0, 5);
+    if (mine.length){
+      railTop.innerHTML = `<h3 class="rail-title">🏅 Your Most Played</h3><div class="mini-list">${
+        mine.map((x, i) => `<div class="score-row"><span>${i + 1}. <a href="${WG_BASE}game/${x.g.slug}.html">${x.g.name}</a></span><b>${x.n} play${x.n !== 1 ? "s" : ""}</b></div>`).join("")
+      }</div>`;
+    } else {
+      const top = GAMES.filter(g => g.pop).sort((a,b) => a.pop - b.pop).slice(0, 5);
+      railTop.innerHTML = `<h3 class="rail-title">🏅 Top Games</h3><div class="mini-list">${
+        top.map((g, i) => `<div class="score-row"><span>${i + 1}. <a href="${WG_BASE}game/${g.slug}.html">${g.name}</a></span><b>${CAT_LABEL[g.cat]}</b></div>`).join("")
+      }</div><p class="xp-note" style="margin-top:8px">Play games to build your own most-played list here.</p>`;
+    }
+  }
+  wgWireProfileButtons();
+}
+
+function wgWireProfileButtons(){
+  document.querySelectorAll("[data-open-profile]").forEach(b => {
+    if (!b.dataset.wired){ b.dataset.wired = "1"; b.addEventListener("click", wgOpenPanel); }
+  });
+}
+
+/* ---- mobile bottom nav (injected on every page) ---- */
+function wgBottomNav(){
+  if (document.getElementById("bottomNav")) return;
+  const nav = document.createElement("nav");
+  nav.className = "bottomnav";
+  nav.id = "bottomNav";
+  nav.setAttribute("aria-label", "Mobile");
+  nav.innerHTML = `
+    <a href="${WG_BASE}index.html"><span>🏠</span>Home</a>
+    <a href="${WG_BASE}library.html"><span>🎮</span>Games</a>
+    <a href="${WG_BASE}index.html#trending"><span>🔥</span>Trending</a>
+    <button type="button" data-open-profile><span>👤</span>Profile</button>`;
+  document.body.appendChild(nav);
+  wgWireProfileButtons();
 }
 
 /* ---- profile chip + panel ---- */
@@ -186,11 +298,11 @@ function wgOpenPanel(){
     const np = wgLoad();
     const v = document.getElementById("profileName").value.trim();
     if (v) np.name = v;
-    wgSave(np); wgRenderChip(); wgOpenPanel(); wgToast("Profile saved");
+    wgSave(np); wgRenderChip(); wgRenderSide(); wgOpenPanel(); wgToast("Profile saved");
   });
   overlay.querySelectorAll(".avatar-pick").forEach(b => b.addEventListener("click", () => {
     const np = wgLoad(); np.avatar = b.dataset.avatar; wgSave(np);
-    wgRenderChip(); wgOpenPanel();
+    wgRenderChip(); wgRenderSide(); wgOpenPanel();
   }));
 }
 function wgClosePanel(){
@@ -199,4 +311,4 @@ function wgClosePanel(){
   document.body.style.overflow = "";
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") wgClosePanel(); });
-document.addEventListener("DOMContentLoaded", wgRenderChip);
+document.addEventListener("DOMContentLoaded", () => { wgRenderChip(); wgBottomNav(); wgWireProfileButtons(); });

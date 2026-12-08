@@ -10,12 +10,13 @@ const path = require("path");
 const ROOT = __dirname;
 const BASE = "https://awaisgames.netlify.app";
 
-/* ---- extract the existing GAMES array from assets/app.js ---- */
-const appSrc = fs.readFileSync(path.join(ROOT, "assets", "app.js"), "utf8");
-const start = appSrc.indexOf("const GAMES =");
-const end = appSrc.indexOf("];", start);
-if (start < 0 || end < 0) throw new Error("GAMES array not found in app.js");
-const GAMES = eval(appSrc.slice(start + "const GAMES =".length, end + 1));
+/* ---- extract the registry from assets/games-data.js (the source of truth;
+   it was originally generated from the legacy portal data in app.js) ---- */
+const dataSrc = fs.readFileSync(path.join(ROOT, "assets", "games-data.js"), "utf8");
+const start = dataSrc.indexOf("const GAMES = ");
+const end = dataSrc.indexOf("\n];", start);
+if (start < 0 || end < 0) throw new Error("GAMES array not found in games-data.js");
+const GAMES = JSON.parse(dataSrc.slice(start + "const GAMES = ".length, end + 2));
 
 /* ---- platform metadata (descriptions/controls written for AwaisGames) ---- */
 const META = {
@@ -170,6 +171,21 @@ function gamePage(g){
   <span class="profile-slot" id="profileSlot"></span>
 </header>
 
+<div class="layout no-rail">
+  <aside class="sidebar" aria-label="Sidebar">
+    <a class="side-link" href="../index.html"><span class="si">🏠</span>Home</a>
+    <a class="side-link" href="../index.html#trending"><span class="si">🔥</span>Trending</a>
+    <a class="side-link" href="../index.html#most-played"><span class="si">⭐</span>Popular</a>
+    <a class="side-link" href="../index.html#recent"><span class="si">🎁</span>New Releases</a>
+    <a class="side-link" href="../library.html?cat=2player"><span class="si">👥</span>2 Player</a>
+    <a class="side-link" href="../library.html?fav=1"><span class="si">❤️</span>Favorites</a>
+    <button class="side-link" type="button" data-open-profile><span class="si">🏆</span>Achievements</button>
+    <div class="side-sep"></div>
+    <a class="side-link" href="../library.html"><span class="si">🎮</span>All Games</a>
+    <div class="challenge-card" id="challengeCard"></div>
+    <p class="side-note">Your profile, favorites and XP are saved on this device only — no sign-up needed.</p>
+  </aside>
+
 <main class="game-main">
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">›</span>
@@ -225,6 +241,7 @@ function gamePage(g){
     <div class="grid" id="relatedGrid"></div>
   </section>
 </main>
+</div>
 
 <footer class="footer">
   <p><strong>AwaisGames</strong> — a small, free game portal. Every game here is an original or openly-licensed build that runs fully in your browser. See <a href="../CREDITS.md">CREDITS.md</a> for sources and licences.</p>

@@ -76,6 +76,7 @@ searchEl.addEventListener("input", renderSearch);
 document.getElementById("gameCount").textContent = GAMES.length + " games";
 renderHero();
 renderHome();
+wgRenderSide();
 
 /* Deep link: ?q= from search engines / shared links */
 const params = new URLSearchParams(location.search);

@@ -29,6 +29,21 @@
   <span class="profile-slot" id="profileSlot"></span>
 </header>
 
+<div class="layout no-rail">
+  <aside class="sidebar" aria-label="Sidebar">
+    <a class="side-link" href="./"><span class="si">🏠</span>Home</a>
+    <a class="side-link" href="./#trending"><span class="si">🔥</span>Trending</a>
+    <a class="side-link" href="./#most-played"><span class="si">⭐</span>Popular</a>
+    <a class="side-link" href="./#recent"><span class="si">🎁</span>New Releases</a>
+    <a class="side-link" href="library.html?cat=2player"><span class="si">👥</span>2 Player</a>
+    <a class="side-link" href="library.html?fav=1"><span class="si">❤️</span>Favorites</a>
+    <button class="side-link" type="button" data-open-profile><span class="si">🏆</span>Achievements</button>
+    <div class="side-sep"></div>
+    <a class="side-link active" href="library.html"><span class="si">🎮</span>All Games</a>
+    <div class="challenge-card" id="challengeCard"></div>
+    <p class="side-note">Your profile, favorites and XP are saved on this device only — no sign-up needed.</p>
+  </aside>
+
 <main>
   <h1 class="game-title">Game Library</h1>
   <p class="empty-note">Every game on AwaisGames — search it, filter it, play it instantly.</p>
@@ -64,6 +79,7 @@
   <div class="grid" id="libGrid" style="margin-top:14px"></div>
   <p class="no-results" id="libEmpty" hidden>No games match those filters — try clearing the search or choosing another category.</p>
 </main>
+</div>
 
 <footer class="footer">
   <p><strong>AwaisGames</strong> — a small, free game platform. Every game here is an original or openly-licensed build that runs fully in your browser. See <a href="CREDITS.md">CREDITS.md</a> for sources and licences.</p>

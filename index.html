@@ -32,35 +32,57 @@
   </nav>
   <div class="search-wrap">
     <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-    <input id="search" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
+    <input id="search" type="search" placeholder="Search for your favorite games…" autocomplete="off" aria-label="Search games">
   </div>
   <span class="game-count" id="gameCount"></span>
   <span class="profile-slot" id="profileSlot"></span>
 </header>
 
-<main>
-  <div id="searchResults"></div>
-  <div id="homeContent">
-    <section class="hero" id="hero" aria-label="Featured game"></section>
+<div class="layout">
+  <aside class="sidebar" aria-label="Sidebar">
+    <a class="side-link active" href="./"><span class="si">🏠</span>Home</a>
+    <a class="side-link" href="#trending"><span class="si">🔥</span>Trending</a>
+    <a class="side-link" href="#most-played"><span class="si">⭐</span>Popular</a>
+    <a class="side-link" href="#recent"><span class="si">🎁</span>New Releases</a>
+    <a class="side-link" href="library.html?cat=2player"><span class="si">👥</span>2 Player</a>
+    <a class="side-link" href="library.html?fav=1"><span class="si">❤️</span>Favorites</a>
+    <button class="side-link" type="button" data-open-profile><span class="si">🏆</span>Achievements</button>
+    <div class="side-sep"></div>
+    <a class="side-link" href="library.html"><span class="si">🎮</span>All Games</a>
+    <a class="side-link" href="#categories"><span class="si">🗂️</span>Categories</a>
+    <div class="challenge-card" id="challengeCard"></div>
+    <p class="side-note">Your profile, favorites and XP are saved on this device only — no sign-up needed.</p>
+  </aside>
 
-    <nav class="chips" aria-label="Browse categories">
-      <a class="chip" href="library.html">All Games</a>
-      <a class="chip" href="library.html?cat=3d">3D Games</a>
-      <a class="chip" href="library.html?cat=puzzle">Puzzle</a>
-      <a class="chip" href="library.html?cat=racing">Racing &amp; Cars</a>
-      <a class="chip" href="library.html?cat=arcade">Classic Arcade</a>
-      <a class="chip" href="library.html?cat=board">Board Games</a>
-      <a class="chip" href="library.html?cat=2player">2 Player</a>
-    </nav>
+  <main>
+    <div id="searchResults"></div>
+    <div id="homeContent">
+      <section class="hero" id="hero" aria-label="Featured game"></section>
 
-    <div id="shelves"></div>
+      <nav class="chips" aria-label="Browse categories">
+        <a class="chip" href="library.html">All Games</a>
+        <a class="chip" href="library.html?cat=3d">3D Games</a>
+        <a class="chip" href="library.html?cat=puzzle">Puzzle</a>
+        <a class="chip" href="library.html?cat=racing">Racing &amp; Cars</a>
+        <a class="chip" href="library.html?cat=arcade">Classic Arcade</a>
+        <a class="chip" href="library.html?cat=board">Board Games</a>
+        <a class="chip" href="library.html?cat=2player">2 Player</a>
+      </nav>
 
-    <section class="section" id="categories">
-      <div class="section-head"><h2>Popular Categories</h2><span>Jump straight into a shelf</span></div>
-      <div class="cat-grid" id="catGrid"></div>
-    </section>
-  </div>
-</main>
+      <div id="shelves"></div>
+
+      <section class="section" id="categories">
+        <div class="section-head"><h2>Popular Categories</h2><span>Jump straight into a shelf</span></div>
+        <div class="cat-grid" id="catGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="rail" aria-label="Your profile and top games">
+    <div class="rail-card" id="railProfile"></div>
+    <div class="rail-card" id="railTop"></div>
+  </aside>
+</div>
 
 <footer class="footer">
   <p><strong>AwaisGames</strong> — a small, free game platform. Every game here is an original or openly-licensed build that runs fully in your browser — no downloads, no sign-up. Your profile, favorites and XP are saved on this device only. See <a href="CREDITS.md">CREDITS.md</a> for sources and licences.</p>

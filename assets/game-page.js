@@ -44,4 +44,5 @@ paintFav();
 /* Count this visit as a play and reward XP. */
 const res = wgRecordPlay(slug);
 wgRenderChip();
+wgRenderSide();
 if (res.unlocked.length || res.leveledUp) wgAnnounce(res.unlocked, res.leveledUp, res.profile);

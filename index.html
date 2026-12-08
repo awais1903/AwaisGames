@@ -23,6 +23,7 @@
 </head>
 <body>
 <header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
   <a class="logo" href="./" aria-label="AwaisGames home">
     <span class="logo-mark" role="img" aria-label="Awais Games logo"></span>
     <span class="logo-text">Awais<em>Games</em></span>
@@ -36,6 +37,7 @@
     <input id="search" type="search" placeholder="Search for your favorite games…" autocomplete="off" aria-label="Search games">
   </div>
   <span class="game-count" id="gameCount"></span>
+  <button class="search-toggle" type="button" aria-label="Search games"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <span class="profile-slot" id="profileSlot"></span>
 </header>
 
@@ -60,6 +62,14 @@
     <div id="searchResults"></div>
     <div id="homeContent">
       <section class="hero" id="hero" aria-label="Featured game"></section>
+
+      <nav class="quickrow" aria-label="Quick links">
+        <a class="quick-item" href="./"><span class="qi">🏠</span>Home</a>
+        <a class="quick-item" href="library.html"><span class="qi">🎮</span>Games</a>
+        <a class="quick-item" href="#categories"><span class="qi">🗂️</span>Categories</a>
+        <a class="quick-item" href="#most-played"><span class="qi">🏆</span>Top Games</a>
+        <button class="quick-item" type="button" data-open-profile><span class="qi">👤</span>Profile</button>
+      </nav>
 
       <nav class="chips" aria-label="Browse categories">
         <a class="chip" href="library.html">All Games</a>

@@ -208,11 +208,60 @@ function wgBottomNav(){
   nav.id = "bottomNav";
   nav.setAttribute("aria-label", "Mobile");
   nav.innerHTML = `
-    <a href="${WG_BASE}index.html"><span>🏠</span>Home</a>
-    <a href="${WG_BASE}library.html"><span>🎮</span>Games</a>
-    <a href="${WG_BASE}index.html#trending"><span>🔥</span>Trending</a>
-    <button type="button" data-open-profile><span>👤</span>Profile</button>`;
+    <a href="${WG_BASE}index.html"><span>⚡</span>Play</a>
+    <a href="${WG_BASE}library.html?fav=1"><span>❤️</span>Favorites</a>
+    <a href="${WG_BASE}index.html#continue"><span>🕘</span>History</a>
+    <button type="button" data-open-profile><span>🏅</span>Achievements</button>
+    <button type="button" data-open-rewards><span>🎁</span>Rewards</button>`;
   document.body.appendChild(nav);
+  nav.querySelector("[data-open-rewards]").addEventListener("click", wgOpenRewards);
+  wgWireProfileButtons();
+}
+
+/* ---- daily-rewards panel (mobile Rewards tab + any [data-open-rewards]) ---- */
+function wgOpenRewards(){
+  wgClosePanel();
+  document.body.classList.remove("drawer-open");
+  const p = wgLoad();
+  const c = wgChallenge(p);
+  const overlay = document.createElement("div");
+  overlay.className = "panel-overlay";
+  overlay.id = "profileOverlay";
+  overlay.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-label="Daily rewards">
+    <div class="panel-head">
+      <span class="avatar">🎁</span>
+      <h2>Daily Rewards</h2>
+      <button class="panel-close" id="panelClose">✕ Close</button>
+    </div>
+    <div class="challenge-ico" style="margin-top:16px">🏆</div>
+    <h3 style="margin-top:6px">Daily Challenge</h3>
+    <p class="xp-note" style="font-size:.95rem">Play ${c.goal} games today to earn +${WG_CHALLENGE_XP} XP. The reward can be claimed once per day.</p>
+    <div class="xpbar"><i style="width:${(c.count / c.goal) * 100}%"></i></div>
+    <p class="xp-note">${c.count} / ${c.goal} played today</p>
+    ${c.claimed
+      ? `<button class="claim-btn" disabled>Reward claimed ✓ — come back tomorrow</button>`
+      : `<button class="claim-btn" id="claimBtn" ${c.done ? "" : "disabled"}>${c.done ? `🎁 Claim +${WG_CHALLENGE_XP} XP` : `Play ${c.goal - c.count} more game${c.goal - c.count !== 1 ? "s" : ""} to unlock`}</button>`}
+    <h3>Your progress</h3>
+    <div class="stat-chips">
+      <span class="stat-chip"><b>${p.xp}</b> XP</span>
+      <span class="stat-chip"><b>Level ${wgLevel(p.xp)}</b></span>
+      <span class="stat-chip"><b>${p.achievements.length}/${WG_ACHIEVEMENTS.length}</b> achievements</span>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="sbtn" data-open-profile>🏅 View achievements</button></div>
+  </div>`;
+  document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
+  document.getElementById("panelClose").addEventListener("click", wgClosePanel);
+  overlay.addEventListener("click", e => { if (e.target === overlay) wgClosePanel(); });
+  const btn = document.getElementById("claimBtn");
+  if (btn && c.done && !c.claimed) btn.addEventListener("click", () => {
+    const r = wgClaimChallenge();
+    if (r){
+      wgToast(`Daily challenge complete: +${WG_CHALLENGE_XP} XP 🎉`);
+      if (r.unlocked.length || r.leveledUp) wgAnnounce(r.unlocked, r.leveledUp, r.profile);
+      wgRenderChip(); wgRenderSide(); wgOpenRewards();
+    }
+  });
   wgWireProfileButtons();
 }
 
@@ -310,8 +359,42 @@ function wgClosePanel(){
   if (o) o.remove();
   document.body.style.overflow = "";
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") wgClosePanel(); });
-document.addEventListener("DOMContentLoaded", () => { wgRenderChip(); wgBottomNav(); wgWireProfileButtons(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){ wgClosePanel(); document.body.classList.remove("drawer-open"); }
+});
+
+/* ---- mobile chrome: sidebar drawer + expanding topbar search ---- */
+function wgChrome(){
+  const toggle = document.querySelector(".nav-toggle");
+  const sidebar = document.querySelector(".sidebar");
+  if (toggle && sidebar){
+    let bd = document.querySelector(".drawer-backdrop");
+    if (!bd){
+      bd = document.createElement("div");
+      bd.className = "drawer-backdrop";
+      document.body.appendChild(bd);
+    }
+    const close = () => document.body.classList.remove("drawer-open");
+    toggle.addEventListener("click", () => document.body.classList.toggle("drawer-open"));
+    bd.addEventListener("click", close);
+    sidebar.querySelectorAll("a, button").forEach(el => el.addEventListener("click", close));
+  }
+  const sToggle = document.querySelector(".search-toggle");
+  if (sToggle){
+    sToggle.addEventListener("click", () => {
+      const bar = document.querySelector(".topbar");
+      const wrap = bar && bar.querySelector(".search-wrap");
+      const input = document.getElementById("search");
+      if (wrap){
+        if (bar.classList.toggle("search-open") && input) input.focus();
+      } else if (input){
+        input.scrollIntoView({ block:"center", behavior:"smooth" });
+        setTimeout(() => { try { input.focus({ preventScroll:true }); } catch(e) { input.focus(); } }, 350);
+      }
+    });
+  }
+}
+document.addEventListener("DOMContentLoaded", () => { wgRenderChip(); wgBottomNav(); wgWireProfileButtons(); wgChrome(); });
 
 /* Offline support: register the service worker that saves the offline
    mini-games page (/offline.html) on the first visit, so it can open when

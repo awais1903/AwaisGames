@@ -3,6 +3,7 @@
 
 const CAT_ICONS = { "3d":"🧊", puzzle:"🧩", racing:"🏎️", arcade:"🕹️", board:"♟️", "2player":"👥" };
 const CAT_COLORS = { "3d":"#2563eb", puzzle:"#7c3aed", racing:"#dc2626", arcade:"#0891b2", board:"#b45309", "2player":"#0f766e" };
+const CAT_IMGS = { "3d":"cat-3d", puzzle:"cat-puzzle", racing:"cat-racing", arcade:"cat-arcade", board:"cat-board", "2player":"cat-2player" };
 const FEATURED = ["neon-2048", "road-hopper", "block-stack"];
 
 function sectionHTML(id, title, sub, games, moreHref){
@@ -17,18 +18,18 @@ function renderHero(){
   const g = wgGame(FEATURED[day % FEATURED.length]);
   const el = document.getElementById("hero");
   el.innerHTML = `
+    <img class="hero-bg" src="assets/hero.webp" alt="" fetchpriority="high">
     <div class="hero-text">
-      <span class="hero-kicker">Featured game</span>
-      <h1>${g.name}</h1>
-      <p>${g.desc}</p>
-      <div class="hero-tags">
+      <span class="hero-kicker">⚡ ${GAMES.length} free games · No downloads · No sign-up</span>
+      <h1>Welcome to <span class="grad">Awais Games</span></h1>
+      <p>Instant-play browser games — puzzles, racing, real 3D, board classics and 2-player duels. Pick a game and you're playing in seconds, on phone or desktop.</p>
+      <div class="hero-featured">
+        <span>Featured today: <b>${g.name}</b></span>
         <span class="meta-chip">${CAT_LABEL[g.cat]}</span>
         <span class="meta-chip diff-${g.diff.toLowerCase()}">${g.diff}</span>
-        <span class="meta-chip">${g.controls}</span>
       </div>
-      <a class="play-btn" href="game/${g.slug}.html"><svg viewBox="0 0 24 24"><path d="M6 3l16 9-16 9z" fill="currentColor"/></svg>Play now</a>
-    </div>
-    <div class="hero-art">${wgTileArt(g)}${g.cover ? `<img src="covers/${g.slug}.jpg" alt="${g.name} game artwork" onerror="this.remove()">` : ""}</div>`;
+      <a class="play-btn" href="game/${g.slug}.html"><svg viewBox="0 0 24 24"><path d="M6 3l16 9-16 9z" fill="currentColor"/></svg>Start Playing</a>
+    </div>`;
 }
 
 function renderHome(){
@@ -52,8 +53,8 @@ function renderHome(){
   document.getElementById("catGrid").innerHTML = cats.map(c => {
     const n = GAMES.filter(g => g.cat === c.id).length;
     return `<a class="cat-card" href="library.html?cat=${c.id}">
-      <span class="cat-ico" style="background:${CAT_COLORS[c.id]}">${CAT_ICONS[c.id]}</span>
-      <span><b>${c.label}</b><span>${n} game${n !== 1 ? "s" : ""}</span></span></a>`;
+      <span class="cat-art" style="background:${CAT_COLORS[c.id]}"><span class="cat-emoji" aria-hidden="true">${CAT_ICONS[c.id]}</span><img src="assets/${CAT_IMGS[c.id]}.webp" alt="" loading="lazy" width="256" height="256" onerror="this.remove()"></span>
+      <span><b>${c.label}</b><span class="cat-count">${n} game${n !== 1 ? "s" : ""}</span></span></a>`;
   }).join("");
 }
 

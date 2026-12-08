@@ -392,3 +392,22 @@ main{max-width:1360px;margin:0 auto;padding:24px 20px 10px}
   .bottomnav a span,.bottomnav button span{font-size:1.2rem}
   .bottomnav a:hover,.bottomnav button:hover{color:var(--ink)}
 }
+
+/* ---------- Responsive hardening: phone-width overflow guards ----------
+   Appended last so these rules win the cascade. Prevents any single wide
+   element from forcing phone browsers (~360-400px) to scale the page out. */
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+img,svg,video,iframe,canvas{max-width:100%}
+.layout>*{min-width:0}
+.layout main{min-width:0}
+@media (max-width:1023px){
+  .layout{max-width:100vw}
+}
+@media (max-width:640px){
+  .search-wrap{min-width:0}
+  .topbar{max-width:100vw}
+  .hero-text h1{overflow-wrap:break-word}
+  .section-head{min-width:0}
+  .toolbar{max-width:100%}
+  .game-main{max-width:100%;min-width:0}
+}

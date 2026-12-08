@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Library — Browse All 34 Free Games | AwaisGames</title>
+<meta name="description" content="Browse the full AwaisGames library: search, filter by category and difficulty, and sort 34 free instant-play games — puzzles, racing, real 3D, board classics, arcade and 2-player.">
+<link rel="canonical" href="https://awaisgames.netlify.app/library.html">
+<meta property="og:title" content="Game Library — AwaisGames">
+<meta property="og:description" content="Search and filter all 34 free instant-play games on AwaisGames by category and difficulty.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://awaisgames.netlify.app/library.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Game Library — AwaisGames">
+<meta name="twitter:description" content="Search and filter all 34 free instant-play games on AwaisGames.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c3aed'/%3E%3Ccircle cx='24' cy='32' r='6' fill='%23fff'/%3E%3Cpath d='M42 24v16M34 32h16' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="./" aria-label="AwaisGames home">
+    <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#7c3aed"/><circle cx="23" cy="34" r="6.5" fill="#fff"/><path d="M43 23v18M34 32h18" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><circle cx="47" cy="24" r="3" fill="#fde68a"/><circle cx="52" cy="38" r="3" fill="#6ee7b7"/></svg>
+    <span class="logo-text">Awais<em>Games</em></span>
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="library.html" class="active">Library</a>
+  </nav>
+  <span class="profile-slot" id="profileSlot"></span>
+</header>
+
+<main>
+  <h1 class="game-title">Game Library</h1>
+  <p class="empty-note">Every game on AwaisGames — search it, filter it, play it instantly.</p>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
+    </div>
+    <label>Difficulty
+      <select id="diffFilter" aria-label="Filter by difficulty">
+        <option value="all">All levels</option>
+        <option>Easy</option>
+        <option>Normal</option>
+        <option>Hard</option>
+        <option>Expert</option>
+      </select>
+    </label>
+    <label>Sort by
+      <select id="sortBy" aria-label="Sort games">
+        <option value="featured">Featured order</option>
+        <option value="newest">Newest first</option>
+        <option value="az">Name A–Z</option>
+        <option value="category">Category</option>
+      </select>
+    </label>
+    <label class="fav-toggle"><input type="checkbox" id="favOnly"> Favorites only</label>
+  </div>
+
+  <nav class="chips" id="libChips" aria-label="Game categories"></nav>
+
+  <p class="lib-count" id="libCount"></p>
+  <div class="grid" id="libGrid" style="margin-top:14px"></div>
+  <p class="no-results" id="libEmpty" hidden>No games match those filters — try clearing the search or choosing another category.</p>
+</main>
+
+<footer class="footer">
+  <p><strong>AwaisGames</strong> — a small, free game platform. Every game here is an original or openly-licensed build that runs fully in your browser. See <a href="CREDITS.md">CREDITS.md</a> for sources and licences.</p>
+  <p class="footer-links"><a href="./">Home</a> · <a href="library.html">Library</a></p>
+</footer>
+
+<script src="assets/games-data.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/library.js"></script>
+</body>
+</html>

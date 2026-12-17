@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner / Admin — AwaisGames</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+  <a class="logo" href="./" aria-label="AwaisGames home"><span class="logo-mark" role="img" aria-label="Awais Games logo"></span><span class="logo-text">Awais<em>Games</em></span></a>
+  <nav class="topnav" aria-label="Main">
+    <a href="./">Home</a><a href="library.html">Library</a><a href="developer.html" class="active">👑 Owner</a>
+  </nav>
+  <span class="profile-slot" id="profileSlot"></span>
+</header>
+
+<div class="layout no-rail">
+  <aside class="sidebar" aria-label="Sidebar">
+    <a class="side-link" href="./"><span class="si">🏠</span>Home</a>
+    <a class="side-link" href="library.html"><span class="si">🎮</span>All Games</a>
+    <a class="side-link active" href="developer.html"><span class="si">👑</span>Owner / Admin</a>
+    <div class="challenge-card" id="challengeCard"></div>
+    <p class="side-note">Owner panel: games you add here publish directly — no review queue.</p>
+  </aside>
+
+<main>
+<div class="admin-wrap">
+  <h1 class="game-title">👑 Owner / Admin Panel</h1>
+  <p class="empty-note">Welcome, Awais. Add a game below and it goes live on AwaisGames straight away — no code, no review.</p>
+
+  <!-- LOGIN -->
+  <section class="admin-card login-box" id="loginBox" hidden>
+    <span class="step-tag">Owner login</span>
+    <h2 id="loginTitle">Enter owner password</h2>
+    <p class="admin-sub" id="loginSub">This panel is for the site owner only.</p>
+    <form id="loginForm">
+      <div class="field"><label for="ownerPass">Password</label>
+        <input id="ownerPass" type="password" autocomplete="current-password" required minlength="4" placeholder="Owner password"></div>
+      <div class="field" id="confirmWrap" hidden style="margin-top:12px"><label for="ownerPass2">Confirm password</label>
+        <input id="ownerPass2" type="password" autocomplete="new-password" placeholder="Type it again"></div>
+      <div class="admin-actions"><button class="btn-primary" type="submit" id="loginBtn">Unlock panel</button></div>
+      <p class="form-msg err" id="loginMsg" role="alert"></p>
+    </form>
+    <p class="hint" style="color:var(--muted);font-size:.8rem;line-height:1.5">Honest note: AwaisGames is a static site with no server, so this password locks the panel on this device/browser only. Games you add are saved in this browser (IndexedDB) — use <b>Export JSON</b> below to back them up or move them to another device.</p>
+  </section>
+
+  <!-- PANEL -->
+  <div id="panel" hidden>
+    <div class="admin-actions" style="justify-content:flex-end;margin:0 0 4px">
+      <button class="btn-ghost" id="exportBtn" type="button">⬇ Export JSON (backup)</button>
+      <button class="btn-ghost" id="importBtn" type="button">⬆ Import JSON</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn-ghost" id="logoutBtn" type="button">Lock panel</button>
+    </div>
+    <p class="form-msg" id="ioMsg" role="status"></p>
+
+    <form id="gameForm" novalidate>
+      <section class="admin-card">
+        <span class="step-tag">Step 1 · Game details</span>
+        <h2 id="formTitle">Add a new game</h2>
+        <p class="admin-sub">Just like CrazyGames developer submission — fill this in, press publish, done.</p>
+        <div class="f-grid">
+          <div class="field"><label for="fName">Game title *</label>
+            <input id="fName" required maxlength="60" placeholder="e.g. Spark Chain"></div>
+          <div class="field"><label for="fSlug">URL slug</label>
+            <input id="fSlug" maxlength="60" placeholder="auto from title">
+            <p class="hint" id="slugHint">Play link: play.html?slug=…</p></div>
+          <div class="field full"><label for="fDesc">Description *</label>
+            <textarea id="fDesc" required maxlength="600" placeholder="What is this game? Why will players love it?"></textarea></div>
+          <div class="field"><label for="fCat">Category *</label>
+            <select id="fCat">
+              <option value="arcade">Classic Arcade</option><option value="puzzle">Puzzle</option>
+              <option value="racing">Racing &amp; Cars</option><option value="3d">3D Games</option>
+              <option value="board">Board Games</option><option value="2player">2 Player</option>
+            </select></div>
+          <div class="field"><label for="fDiff">Difficulty</label>
+            <select id="fDiff"><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Expert</option></select></div>
+          <div class="field"><label for="fControls">Controls</label>
+            <input id="fControls" maxlength="120" placeholder="e.g. Mouse click · Tap · M mute · P pause"></div>
+          <div class="field"><label for="fHow">How to play</label>
+            <input id="fHow" maxlength="240" placeholder="One line: goal of the game"></div>
+        </div>
+      </section>
+
+      <section class="admin-card">
+        <span class="step-tag">Step 2 · Game file</span>
+        <h2>Upload your game</h2>
+        <p class="admin-sub">Give a playable URL, a single HTML file, or a ZIP with index.html inside.</p>
+        <div class="src-tabs" role="tablist">
+          <button type="button" class="src-tab active" data-src="url">🔗 Game URL</button>
+          <button type="button" class="src-tab" data-src="html">📄 HTML file</button>
+          <button type="button" class="src-tab" data-src="zip">🗜 ZIP file</button>
+        </div>
+        <div id="src-url" class="field"><label for="fUrl">Playable game URL *</label>
+          <input id="fUrl" type="url" placeholder="https://your-game.netlify.app/">
+          <p class="hint">The game must allow being embedded (iframe). Your own Netlify/GitHub Pages games work.</p></div>
+        <div id="src-html" hidden>
+          <div class="drop" id="htmlDrop"><b>Drop your .html game file here</b><br>or click to choose · single-file game</div>
+          <input type="file" id="htmlFile" accept=".html,.htm,text/html" hidden>
+          <p class="hint" id="htmlName"></p>
+        </div>
+        <div id="src-zip" hidden>
+          <div class="drop" id="zipDrop"><b>Drop your game .zip here</b><br>or click to choose · must contain index.html</div>
+          <input type="file" id="zipFile" accept=".zip,application/zip" hidden>
+          <p class="hint" id="zipName"></p>
+        </div>
+      </section>
+
+      <section class="admin-card">
+        <span class="step-tag">Step 3 · Cover &amp; publish</span>
+        <h2>Thumbnail</h2>
+        <div class="f-grid">
+          <div>
+            <div class="drop" id="thumbDrop"><b>Drop cover image here</b><br>or click to choose · PNG / JPG / WebP</div>
+            <input type="file" id="thumbFile" accept="image/*" hidden>
+            <div class="field" style="margin-top:12px"><label for="fThumbUrl">…or thumbnail URL</label>
+              <input id="fThumbUrl" type="url" placeholder="https://…/cover.png"></div>
+          </div>
+          <div><img class="thumb-preview" id="thumbPreview" alt="Thumbnail preview">
+            <p class="hint">This is how the game tile will look. No cover? A coloured letter tile is used.</p></div>
+        </div>
+        <div class="checks" style="margin-top:18px">
+          <label><input type="checkbox" id="fTrending"> 🔥 Trending (Hot badge)</label>
+          <label><input type="checkbox" id="fPick"> ⭐ Editor's Pick</label>
+          <label>Status
+            <select id="fStatus" style="margin-left:6px;padding:8px;border-radius:10px;background:#0b1428;color:inherit;border:1px solid var(--line-2)">
+              <option value="published" selected>Published — live now</option>
+              <option value="draft">Draft — hidden</option>
+            </select></label>
+        </div>
+        <div class="admin-actions">
+          <button class="btn-primary" type="submit" id="publishBtn">🚀 Publish game</button>
+          <button class="btn-ghost" type="button" id="resetBtn">Clear form</button>
+        </div>
+        <p class="form-msg" id="formMsg" role="status"></p>
+      </section>
+    </form>
+
+    <section class="admin-card">
+      <span class="step-tag">Your games</span>
+      <h2>Games you added</h2>
+      <p class="admin-sub" id="myCount">Loading…</p>
+      <div id="myGames"></div>
+      <p class="admin-sub" style="margin-top:16px">Plus the built-in library of <b id="builtinCount">34</b> games, which always stays as it is.</p>
+    </section>
+  </div>
+</div>
+</main>
+</div>
+
+<footer class="footer">
+  <p><strong>AwaisGames</strong> Owner Panel — add, edit, publish and delete your games without touching code.</p>
+  <p class="footer-links"><a href="./">Home</a> · <a href="library.html">Library</a> · <a href="developer.html">Owner</a></p>
+</footer>
+
+<script src="assets/games-data.js"></script>
+<script src="assets/registry.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/developer.js"></script>
+</body>
+</html>

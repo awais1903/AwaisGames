@@ -525,3 +525,43 @@ img,svg,video,iframe,canvas{max-width:100%}
   .toolbar{max-width:100%}
   .game-main{max-width:100%;min-width:0}
 }
+
+/* ---------- Owner / Admin panel + dynamic play page ---------- */
+.admin-wrap{max-width:1060px;margin:0 auto}
+.admin-card{background:var(--panel,#101a33);border:1px solid var(--line-2,#26355e);border-radius:18px;padding:22px;margin:18px 0}
+.admin-card h2{margin:0 0 6px;font-size:1.25rem}
+.admin-sub{color:var(--muted,#93a4c7);margin:0 0 16px;line-height:1.5}
+.step-tag{display:inline-block;background:linear-gradient(135deg,var(--purple,#7c3aed),var(--blue,#2563eb));color:#fff;font-weight:900;font-size:.72rem;letter-spacing:.8px;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:10px}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-grid .full{grid-column:1/-1}
+.field label{display:block;font-weight:800;font-size:.86rem;margin-bottom:6px}
+.field .hint{color:var(--muted,#93a4c7);font-size:.78rem;margin-top:5px;line-height:1.4}
+.field input,.field select,.field textarea{width:100%;box-sizing:border-box;background:#0b1428;color:var(--ink,#eef2ff);border:1px solid var(--line-2,#26355e);border-radius:12px;padding:12px 13px;font:inherit}
+.field textarea{min-height:92px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--violet,#8b5cf6);border-color:transparent}
+.src-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.src-tab{border:1px solid var(--line-2,#26355e);background:#0b1428;color:var(--ink,#eef2ff);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;font:inherit}
+.src-tab.active{background:linear-gradient(135deg,var(--purple,#7c3aed),var(--blue,#2563eb));border-color:transparent;color:#fff}
+.drop{border:2px dashed var(--line-2,#33477a);border-radius:16px;padding:26px 16px;text-align:center;color:var(--muted,#93a4c7);cursor:pointer}
+.drop.over{border-color:var(--cyan,#22d3ee);color:var(--ink,#eef2ff)}
+.drop b{color:var(--ink,#eef2ff)}
+.thumb-preview{width:220px;max-width:100%;aspect-ratio:1;border-radius:16px;object-fit:cover;background:#0b1428;border:1px solid var(--line-2,#26355e)}
+.checks{display:flex;gap:18px;flex-wrap:wrap}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn-primary{background:linear-gradient(135deg,var(--purple,#7c3aed),var(--blue,#2563eb));color:#fff;border:none;border-radius:14px;padding:14px 24px;font-weight:900;cursor:pointer;font:inherit}
+.btn-ghost{background:#0b1428;color:var(--ink,#eef2ff);border:1px solid var(--line-2,#26355e);border-radius:14px;padding:13px 20px;font-weight:800;cursor:pointer;font:inherit}
+.btn-danger{background:#3b1220;color:#fda4af;border:1px solid #7f1d3a;border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer;font:inherit}
+.form-msg{margin-top:14px;font-weight:700;line-height:1.5}
+.form-msg.ok{color:#4ade80}.form-msg.err{color:#fb7185}
+.my-game{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line-2,#26355e);flex-wrap:wrap}
+.my-game img{width:64px;height:64px;border-radius:14px;object-fit:cover;background:#0b1428}
+.my-game .mg-meta{flex:1;min-width:180px}
+.my-game .mg-meta b{display:block}
+.my-game .mg-meta span{color:var(--muted,#93a4c7);font-size:.84rem}
+.status-pill{font-size:.72rem;font-weight:900;letter-spacing:.6px;padding:4px 10px;border-radius:999px;text-transform:uppercase}
+.status-published{background:#14532d;color:#86efac}.status-draft{background:#713f12;color:#fde68a}
+.login-box{max-width:440px;margin:40px auto}
+.play-stage{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/10;max-height:78vh;width:100%}
+.play-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:700px){.f-grid{grid-template-columns:1fr}.admin-card{padding:16px}.play-stage{aspect-ratio:auto;height:70vh}}

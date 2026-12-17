@@ -59,3 +59,4 @@ if (params.get("diff") && DIFFS.includes(params.get("diff"))) diffEl.value = par
 if (params.get("fav") === "1") favEl.checked = true;
 renderLibrary();
 wgRenderSide();
+document.addEventListener("ag:games-updated", () => { renderLibrary(); wgRenderSide(); });

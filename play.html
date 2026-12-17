@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play — AwaisGames</title>
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+  <a class="logo" href="./" aria-label="AwaisGames home"><span class="logo-mark" role="img" aria-label="Awais Games logo"></span><span class="logo-text">Awais<em>Games</em></span></a>
+  <nav class="topnav" aria-label="Main"><a href="./">Home</a><a href="library.html">Library</a><a href="developer.html">👑 Owner</a></nav>
+  <span class="profile-slot" id="profileSlot"></span>
+</header>
+<div class="layout no-rail">
+  <aside class="sidebar" aria-label="Sidebar">
+    <a class="side-link" href="./"><span class="si">🏠</span>Home</a>
+    <a class="side-link" href="library.html"><span class="si">🎮</span>All Games</a>
+    <a class="side-link" href="developer.html"><span class="si">👑</span>Owner / Admin</a>
+    <div class="challenge-card" id="challengeCard"></div>
+  </aside>
+<main class="game-main">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="./">Home</a> › <a href="library.html">Library</a> › <span id="crumb">Game</span></nav>
+  <h1 class="game-title" id="playTitle">Loading game…</h1>
+  <p class="empty-note" id="playDesc"></p>
+  <div class="play-stage" id="stage">
+    <iframe id="gameFrame" title="Game" allowfullscreen
+      sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-modals allow-popups allow-forms"></iframe>
+  </div>
+  <div class="admin-actions">
+    <button class="btn-primary" id="fsBtn" type="button">⛶ Fullscreen</button>
+    <button class="btn-ghost" id="favBtn" type="button">❤️ Favorite</button>
+    <a class="btn-ghost" style="text-decoration:none" href="library.html">← More games</a>
+  </div>
+  <section class="admin-card" id="infoCard" hidden>
+    <h2>How to play</h2>
+    <p class="admin-sub" id="playHow"></p>
+    <p class="admin-sub"><b>Controls:</b> <span id="playControls"></span></p>
+  </section>
+  <section class="section"><div class="section-head"><h2>More games</h2><span>You may also like</span></div>
+    <div class="grid" id="related"></div></section>
+</main>
+</div>
+<footer class="footer">
+  <p><strong>AwaisGames</strong> — free instant-play games, no downloads, no sign-up.</p>
+  <p class="footer-links"><a href="./">Home</a> · <a href="library.html">Library</a> · <a href="developer.html">Owner</a></p>
+</footer>
+<script src="assets/games-data.js"></script>
+<script src="assets/registry.js"></script>
+<script src="assets/site.js"></script>
+<script>
+"use strict";
+(async () => {
+  const slug = new URLSearchParams(location.search).get("slug") || "";
+  await AG.ready;
+  const builtin = GAMES.find(g => g.slug === slug && !g.custom);
+  if (builtin){ location.replace("game/" + slug + ".html"); return; }
+  const g = await AG.get(slug);
+  const frame = document.getElementById("gameFrame");
+  if (!g){
+    document.getElementById("playTitle").textContent = "Game not found";
+    document.getElementById("playDesc").textContent =
+      "This game was added on another device/browser, or it has been deleted. Owner-added games are stored in the browser where they were added — import the Export JSON backup in the Owner panel to restore them here.";
+    frame.remove();
+  } else {
+    document.title = "Play " + g.name + " Online Free — AwaisGames";
+    document.getElementById("playTitle").textContent = g.name + (g.status === "draft" ? " (draft preview)" : "");
+    document.getElementById("crumb").textContent = g.name;
+    document.getElementById("playDesc").textContent = g.desc || "";
+    document.getElementById("infoCard").hidden = false;
+    document.getElementById("playHow").textContent = g.how || g.desc || "";
+    document.getElementById("playControls").textContent = g.controls || "Mouse · Touch";
+    try {
+      if (g.sourceType === "html" && g.html) frame.srcdoc = g.html;
+      else if (g.sourceType === "zip" && g.zip) frame.srcdoc = await AG.zipToPlayableHTML(g.zip.slice(0));
+      else if (g.url) frame.src = g.url;
+      else throw new Error("No game file or URL saved for this game.");
+    } catch (err) {
+      document.getElementById("playDesc").textContent = "Could not load this game: " + err.message;
+    }
+    const r = wgRecordPlay(slug);
+    if (r.unlocked.length || r.leveledUp) wgAnnounce(r.unlocked, r.leveledUp, r.profile);
+    const favBtn = document.getElementById("favBtn");
+    const paintFav = () => favBtn.textContent = wgIsFav(slug) ? "💔 Remove favorite" : "❤️ Favorite";
+    paintFav();
+    favBtn.addEventListener("click", () => { wgToggleFav(slug); paintFav(); });
+  }
+  document.getElementById("fsBtn").addEventListener("click", () => {
+    const st = document.getElementById("stage");
+    if (st.requestFullscreen) st.requestFullscreen();
+  });
+  const rel = GAMES.filter(x => x.slug !== slug).sort(() => 0.5 - Math.random()).slice(0, 8);
+  document.getElementById("related").innerHTML = rel.map(wgTileHTML).join("");
+  wgRenderSide();
+})();
+</script>
+</body>
+</html>

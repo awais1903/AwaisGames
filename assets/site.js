@@ -99,13 +99,16 @@ function wgClaimChallenge(){
 function wgTileArt(g){
   return `<svg viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="152" height="152" fill="${g.art[0]}"/>${g.art[2]}</svg>`;
 }
+function wgGameHref(g){ return g.custom ? `${WG_BASE}play.html?slug=${encodeURIComponent(g.slug)}` : `${WG_BASE}game/${g.slug}.html`; }
 function wgTileHTML(g){
-  const cover = g.cover ? `<img class="tile-cover" src="${WG_BASE}covers/${g.slug}.jpg" alt="${g.name} game artwork" loading="lazy" onerror="this.remove()">` : "";
-  return `<a class="tile${g.big ? " big" : ""}" href="${WG_BASE}game/${g.slug}.html" aria-label="Play ${g.name}">
+  const esc = window.AG ? AG.esc : (x => x);
+  const cover = g.coverUrl ? `<img class="tile-cover" src="${esc(g.coverUrl)}" alt="${esc(g.name)} game artwork" loading="lazy" onerror="this.remove()">`
+    : g.cover ? `<img class="tile-cover" src="${WG_BASE}covers/${g.slug}.jpg" alt="${g.name} game artwork" loading="lazy" onerror="this.remove()">` : "";
+  return `<a class="tile${g.big ? " big" : ""}" href="${wgGameHref(g)}" aria-label="Play ${esc(g.name)}">
     <span class="tile-art">${wgTileArt(g)}${cover}
     ${g.trending ? '<span class="tile-badge">Hot</span>' : ""}
     <span class="tile-play"><svg viewBox="0 0 24 24"><path d="M6 3l16 9-16 9z" fill="currentColor"/></svg>Play</span></span>
-    <span class="tile-name">${g.name}</span>
+    <span class="tile-name">${esc(g.name)}</span>
     <span class="tile-meta"><span class="cat-tag">${CAT_LABEL[g.cat]}</span><span class="diff diff-${g.diff.toLowerCase()}">${g.diff}</span></span>
   </a>`;
 }
@@ -182,12 +185,12 @@ function wgRenderSide(){
       .slice(0, 5);
     if (mine.length){
       railTop.innerHTML = `<h3 class="rail-title">🏅 Your Most Played</h3><div class="mini-list">${
-        mine.map((x, i) => `<div class="score-row"><span>${i + 1}. <a href="${WG_BASE}game/${x.g.slug}.html">${x.g.name}</a></span><b>${x.n} play${x.n !== 1 ? "s" : ""}</b></div>`).join("")
+        mine.map((x, i) => `<div class="score-row"><span>${i + 1}. <a href="${wgGameHref(x.g)}">${x.g.name}</a></span><b>${x.n} play${x.n !== 1 ? "s" : ""}</b></div>`).join("")
       }</div>`;
     } else {
       const top = GAMES.filter(g => g.pop).sort((a,b) => a.pop - b.pop).slice(0, 5);
       railTop.innerHTML = `<h3 class="rail-title">🏅 Top Games</h3><div class="mini-list">${
-        top.map((g, i) => `<div class="score-row"><span>${i + 1}. <a href="${WG_BASE}game/${g.slug}.html">${g.name}</a></span><b>${CAT_LABEL[g.cat]}</b></div>`).join("")
+        top.map((g, i) => `<div class="score-row"><span>${i + 1}. <a href="${wgGameHref(g)}">${g.name}</a></span><b>${CAT_LABEL[g.cat]}</b></div>`).join("")
       }</div><p class="xp-note" style="margin-top:8px">Play games to build your own most-played list here.</p>`;
     }
   }
@@ -333,11 +336,11 @@ function wgOpenPanel(){
       `<div class="score-row"><span>${b.name}</span><b>${b.score}</b></div>`).join("")}</div>` : ""}
 
     ${p.favorites.length ? `<h3>Favorite games</h3><div class="mini-list">${p.favorites.map(s => {
-      const g = wgGame(s); return g ? `<a href="${WG_BASE}game/${g.slug}.html">❤️ ${g.name}</a>` : "";
+      const g = wgGame(s); return g ? `<a href="${wgGameHref(g)}">❤️ ${g.name}</a>` : "";
     }).join("")}</div>` : ""}
 
     ${recent.length ? `<h3>Recently played</h3><div class="mini-list">${recent.map(g =>
-      `<a href="${WG_BASE}game/${g.slug}.html">▶ ${g.name}</a>`).join("")}</div>` : ""}
+      `<a href="${wgGameHref(g)}">▶ ${g.name}</a>`).join("")}</div>` : ""}
   </div>`;
   document.body.appendChild(overlay);
   document.body.style.overflow = "hidden";

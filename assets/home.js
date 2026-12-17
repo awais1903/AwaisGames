@@ -78,6 +78,7 @@ document.getElementById("gameCount").textContent = GAMES.length + " games";
 renderHero();
 renderHome();
 wgRenderSide();
+document.addEventListener("ag:games-updated", () => { document.getElementById("gameCount").textContent = GAMES.length + " games"; renderHero(); renderHome(); wgRenderSide(); if (searchEl.value.trim()) renderSearch(); });
 
 /* Deep link: ?q= from search engines / shared links */
 const params = new URLSearchParams(location.search);

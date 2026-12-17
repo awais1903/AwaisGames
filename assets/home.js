@@ -14,15 +14,16 @@ function sectionHTML(id, title, sub, games, moreHref){
 }
 
 function renderHero(){
+  const st = window.AG ? AG.getSettings() : {};
   const day = Math.floor(Date.now() / 86400000);
-  const g = wgGame(FEATURED[day % FEATURED.length]);
+  const g = (st.featuredSlug && wgGame(st.featuredSlug)) || wgGame(FEATURED[day % FEATURED.length]);
   const el = document.getElementById("hero");
   el.innerHTML = `
     <img class="hero-bg" src="assets/hero.webp" alt="" fetchpriority="high">
     <div class="hero-text">
       <span class="hero-kicker">⚡ ${GAMES.length} free games · No downloads · No sign-up</span>
-      <h1>Welcome to <span class="grad">Awais Games</span></h1>
-      <p>Instant-play browser games — puzzles, racing, real 3D, board classics and 2-player duels. Pick a game and you're playing in seconds, on phone or desktop.</p>
+      <h1>${st.heroTitle ? AG.esc(st.heroTitle) : 'Welcome to <span class="grad">Awais Games</span>'}</h1>
+      <p>${st.heroText ? AG.esc(st.heroText) : "Instant-play browser games — puzzles, racing, real 3D, board classics and 2-player duels. Pick a game and you're playing in seconds, on phone or desktop."}</p>
       <div class="hero-featured">
         <span>Featured today: <b>${g.name}</b></span>
         <span class="meta-chip">${CAT_LABEL[g.cat]}</span>
@@ -34,10 +35,10 @@ function renderHero(){
 
 function renderHome(){
   const p = wgLoad();
-  const byPop = GAMES.filter(g => g.pop).sort((a,b) => a.pop - b.pop);
-  const recent = [...GAMES].sort((a,b) => b.added - a.added).slice(0, 12);
-  const picks = GAMES.filter(g => g.pick);
-  const trending = GAMES.filter(g => g.trending);
+  const byPop = GAMES.filter(g => g.pop && !g.hidden).sort((a,b) => a.pop - b.pop);
+  const recent = GAMES.filter(g => !g.hidden).sort((a,b) => b.added - a.added).slice(0, 12);
+  const picks = GAMES.filter(g => g.pick && !g.hidden);
+  const trending = GAMES.filter(g => g.trending && !g.hidden);
   const cont = p.history.map(h => wgGame(h.slug)).filter(Boolean).slice(0, 8);
   const favs = p.favorites.map(wgGame).filter(Boolean);
 
@@ -51,7 +52,7 @@ function renderHome(){
 
   const cats = CATEGORIES.filter(c => c.id !== "all");
   document.getElementById("catGrid").innerHTML = cats.map(c => {
-    const n = GAMES.filter(g => g.cat === c.id).length;
+    const n = GAMES.filter(g => g.cat === c.id && !g.hidden).length;
     return `<a class="cat-card" href="library.html?cat=${c.id}">
       <span class="cat-art" style="background:${CAT_COLORS[c.id]}"><span class="cat-emoji" aria-hidden="true">${CAT_ICONS[c.id]}</span><img src="assets/${CAT_IMGS[c.id]}.webp" alt="" loading="lazy" width="256" height="256" onerror="this.remove()"></span>
       <span><b>${c.label}</b><span class="cat-count">${n} game${n !== 1 ? "s" : ""}</span></span></a>`;
@@ -65,8 +66,8 @@ function renderSearch(){
   const home = document.getElementById("homeContent");
   const results = document.getElementById("searchResults");
   if (!q){ home.hidden = false; results.innerHTML = ""; return; }
-  const found = GAMES.filter(g =>
-    g.name.toLowerCase().includes(q) || CAT_LABEL[g.cat].toLowerCase().includes(q) || g.diff.toLowerCase() === q);
+  const found = GAMES.filter(g => !g.hidden && (
+    g.name.toLowerCase().includes(q) || (CAT_LABEL[g.cat]||g.cat).toLowerCase().includes(q) || g.diff.toLowerCase() === q));
   home.hidden = true;
   results.innerHTML = found.length
     ? `<section class="section"><div class="section-head"><h2>Search results</h2><span>${found.length} game${found.length !== 1 ? "s" : ""} match “${searchEl.value.trim()}”</span></div><div class="grid">${found.map(wgTileHTML).join("")}</div></section>`
@@ -78,6 +79,7 @@ document.getElementById("gameCount").textContent = GAMES.length + " games";
 renderHero();
 renderHome();
 wgRenderSide();
+document.addEventListener("ag:settings-updated", () => { renderHero(); renderHome(); });
 document.addEventListener("ag:games-updated", () => { document.getElementById("gameCount").textContent = GAMES.length + " games"; renderHero(); renderHome(); wgRenderSide(); if (searchEl.value.trim()) renderSearch(); });
 
 /* Deep link: ?q= from search engines / shared links */

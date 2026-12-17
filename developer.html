@@ -140,6 +140,61 @@
       </section>
     </form>
 
+
+    <section class="admin-card" id="settingsCard">
+      <span class="step-tag">Site settings</span>
+      <h2>Change anything on the site</h2>
+      <p class="admin-sub">Title/logo, hero, featured game, categories and footer — saved instantly, no code.</p>
+      <div class="f-grid">
+        <div class="field"><label for="sTitle">Site title / logo text</label>
+          <input id="sTitle" maxlength="40" placeholder="AwaisGames"></div>
+        <div class="field"><label for="sFeatured">Featured game (hero)</label>
+          <select id="sFeatured"><option value="">Auto (rotates daily)</option></select></div>
+        <div class="field full"><label for="sHeroTitle">Hero heading</label>
+          <input id="sHeroTitle" maxlength="80" placeholder="Welcome to Awais Games"></div>
+        <div class="field full"><label for="sHeroText">Hero text</label>
+          <textarea id="sHeroText" maxlength="300" placeholder="Instant-play browser games…"></textarea></div>
+        <div class="field full"><label for="sCategories">Categories (one per line: id = Label)</label>
+          <textarea id="sCategories" placeholder="puzzle = Puzzle&#10;racing = Racing & Cars"></textarea>
+          <p class="hint">Rename labels freely. Keep the ids (puzzle, racing, arcade, 3d, board, 2player) so existing games stay in their shelves; add new lines for new categories you assign to your added games.</p></div>
+        <div class="field full"><label for="sFooter">Footer text</label>
+          <textarea id="sFooter" maxlength="400" placeholder="AwaisGames — a small, free game platform…"></textarea></div>
+      </div>
+      <div class="admin-actions">
+        <button class="btn-primary" id="saveSettingsBtn" type="button">💾 Save site settings</button>
+        <button class="btn-ghost" id="resetSettingsBtn" type="button">Reset to original</button>
+      </div>
+      <p class="form-msg" id="settingsMsg" role="status"></p>
+    </section>
+
+    <section class="admin-card" id="manageCard">
+      <span class="step-tag">Manage all games</span>
+      <h2>Edit any game — including built-in ones</h2>
+      <p class="admin-sub">Change name, description, thumbnail, category, order, trending/pick, or hide a game. Your added games are edited in the form above; built-in games are edited/deleted here as overrides — Delete removes it from Home/Library/search (restore anytime with Reset), original file stays safe.</p>
+      <div class="field"><label for="mGame">Choose game</label><select id="mGame"></select></div>
+      <div class="f-grid" style="margin-top:14px">
+        <div class="field"><label for="mName">Name</label><input id="mName" maxlength="60"></div>
+        <div class="field"><label for="mOrder">Order (1 = first, blank = auto)</label><input id="mOrder" type="number" min="1" placeholder="auto"></div>
+        <div class="field full"><label for="mDesc">Description</label><textarea id="mDesc" maxlength="600"></textarea></div>
+        <div class="field"><label for="mCat">Category</label><select id="mCat"></select></div>
+        <div class="field"><label for="mDiff">Difficulty</label>
+          <select id="mDiff"><option>Easy</option><option>Normal</option><option>Hard</option><option>Expert</option></select></div>
+        <div class="field"><label for="mControls">Controls</label><input id="mControls" maxlength="120"></div>
+        <div class="field"><label for="mThumb">Thumbnail URL (blank = original cover)</label><input id="mThumb" type="url" placeholder="https://…/cover.png"></div>
+      </div>
+      <div class="checks" style="margin-top:16px">
+        <label><input type="checkbox" id="mTrending"> 🔥 Trending</label>
+        <label><input type="checkbox" id="mPick"> ⭐ Editor's Pick</label>
+        <label><input type="checkbox" id="mHidden"> 🙈 Hide from site</label>
+      </div>
+      <div class="admin-actions">
+        <button class="btn-primary" id="saveOverrideBtn" type="button">💾 Save game changes</button>
+        <button class="btn-ghost" id="resetOverrideBtn" type="button">Reset this game to original</button>
+        <button class="btn-danger" id="deleteBuiltinBtn" type="button">🗑 Delete from site</button>
+      </div>
+      <p class="form-msg" id="manageMsg" role="status"></p>
+    </section>
+
     <section class="admin-card">
       <span class="step-tag">Your games</span>
       <h2>Games you added</h2>

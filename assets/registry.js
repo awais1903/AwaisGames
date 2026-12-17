@@ -52,6 +52,50 @@ window.AG = (() => {
     };
   }
 
+  /* ---- site settings + built-in game overrides (localStorage, small) ---- */
+  const SET_KEY = "awaisgames.settings.v1";
+  function getSettings(){
+    try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch(e){ return {}; }
+  }
+  function saveSettings(patch){
+    const next = Object.assign(getSettings(), patch);
+    try { localStorage.setItem(SET_KEY, JSON.stringify(next)); } catch(e){}
+    applySettings(); return next;
+  }
+  function applySettings(){
+    const st = getSettings();
+    if (Array.isArray(st.categories) && st.categories.length){
+      CATEGORIES.splice(0, CATEGORIES.length, { id:"all", label:"All Games" },
+        ...st.categories.filter(c => c.id && c.id !== "all"));
+      for (const k of Object.keys(CAT_LABEL)) delete CAT_LABEL[k];
+      st.categories.forEach(c => CAT_LABEL[c.id] = c.label);
+    }
+    const ov = st.gameOverrides || {};
+    for (const g of GAMES){
+      if (g.custom) continue;
+      const o = ov[g.slug]; if (!o) continue;
+      if (!g._orig) g._orig = { name:g.name, desc:g.desc, how:g.how, cat:g.cat, diff:g.diff,
+        controls:g.controls, trending:g.trending, pick:g.pick, coverUrl:g.coverUrl || "" };
+      Object.assign(g, g._orig);
+      for (const k of ["name","desc","how","cat","diff","controls","trending","pick","coverUrl"])
+        if (o[k] !== undefined && o[k] !== "") g[k] = o[k];
+      g.hidden = !!o.hidden; g.order = (o.order === "" || o.order == null) ? null : +o.order;
+    }
+    GAMES.sort((a,b) => ((a.order ?? 9999) - (b.order ?? 9999)) || ((a.added||0) - (b.added||0)));
+    // branding in DOM
+    const applyDom = () => {
+      if (st.siteTitle){
+        document.querySelectorAll(".logo-text").forEach(el => el.textContent = st.siteTitle);
+        if (/AwaisGames/.test(document.title)) document.title = document.title.replace(/AwaisGames/g, st.siteTitle);
+      }
+      if (st.footerText) document.querySelectorAll(".footer p:first-child").forEach(el => el.textContent = st.footerText);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyDom);
+    else applyDom();
+    document.dispatchEvent(new CustomEvent("ag:settings-updated", { detail: st }));
+    return st;
+  }
+
   let custom = [];
   async function refresh(){
     try { custom = await all(); } catch(e) { custom = []; }
@@ -60,6 +104,7 @@ window.AG = (() => {
     custom.filter(g => (g.status || "published") === "published")
       .sort((a,b) => (b.createdAt||0) - (a.createdAt||0))
       .forEach(g => { if (!GAMES.some(x => x.slug === g.slug)) GAMES.push(normalize(g)); });
+    applySettings();
     document.dispatchEvent(new CustomEvent("ag:games-updated", { detail: { custom } }));
     return custom;
   }
@@ -70,7 +115,7 @@ window.AG = (() => {
   const b64ToBuf = b64 => { const s=atob(b64), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; };
   async function exportJSON(){
     const games = (await all()).map(g => ({ ...g, zip: g.zip ? bufToB64(g.zip) : undefined, zipEncoding: g.zip ? "base64" : undefined }));
-    return JSON.stringify({ app:"AwaisGames", version:1, exportedAt:new Date().toISOString(), games }, null, 2);
+    return JSON.stringify({ app:"AwaisGames", version:1, exportedAt:new Date().toISOString(), settings:getSettings(), games }, null, 2);
   }
   async function importJSON(text){
     const data = JSON.parse(text);
@@ -84,6 +129,7 @@ window.AG = (() => {
       delete g.zipEncoding;
       await put(g); n++;
     }
+    if (data && data.settings) saveSettings(data.settings);
     await refresh();
     return n;
   }
@@ -152,5 +198,6 @@ window.AG = (() => {
   }
 
   return { all, get, put, del, refresh, ready, esc, slugify, normalize, exportJSON, importJSON, zipToPlayableHTML,
+           getSettings, saveSettings, applySettings,
            builtinCount: () => GAMES.filter(g => !g.custom).length };
 })();

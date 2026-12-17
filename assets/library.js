@@ -11,6 +11,8 @@ const countEl = document.getElementById("libCount");
 const emptyEl = document.getElementById("libEmpty");
 
 let activeCat = "all";
+function buildChips(){
+chipsEl.innerHTML = "";
 CATEGORIES.forEach(c => {
   const b = document.createElement("button");
   b.className = "chip" + (c.id === "all" ? " active" : "");
@@ -21,22 +23,26 @@ CATEGORIES.forEach(c => {
     chipsEl.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b));
     renderLibrary();
   });
+  if (c.id === activeCat) b.classList.add("active");
   chipsEl.appendChild(b);
 });
+}
+buildChips();
 
 function renderLibrary(){
   const p = wgLoad();
   const q = searchEl.value.trim().toLowerCase();
   let list = GAMES.filter(g => {
+    if (g.hidden) return false;
     if (activeCat !== "all" && g.cat !== activeCat) return false;
     if (diffEl.value !== "all" && g.diff !== diffEl.value) return false;
     if (favEl.checked && !p.favorites.includes(g.slug)) return false;
-    if (q && !(g.name.toLowerCase().includes(q) || CAT_LABEL[g.cat].toLowerCase().includes(q) || g.desc.toLowerCase().includes(q))) return false;
+    if (q && !(g.name.toLowerCase().includes(q) || (CAT_LABEL[g.cat]||g.cat).toLowerCase().includes(q) || g.desc.toLowerCase().includes(q))) return false;
     return true;
   });
   if (sortEl.value === "newest") list.sort((a,b) => b.added - a.added);
   else if (sortEl.value === "az") list.sort((a,b) => a.name.localeCompare(b.name));
-  else if (sortEl.value === "category") list.sort((a,b) => CAT_LABEL[a.cat].localeCompare(CAT_LABEL[b.cat]) || a.name.localeCompare(b.name));
+  else if (sortEl.value === "category") list.sort((a,b) => (CAT_LABEL[a.cat]||a.cat).localeCompare(CAT_LABEL[b.cat]||b.cat) || a.name.localeCompare(b.name));
 
   gridEl.innerHTML = list.map(wgTileHTML).join("");
   emptyEl.hidden = list.length > 0;
@@ -59,4 +65,5 @@ if (params.get("diff") && DIFFS.includes(params.get("diff"))) diffEl.value = par
 if (params.get("fav") === "1") favEl.checked = true;
 renderLibrary();
 wgRenderSide();
+document.addEventListener("ag:settings-updated", () => { buildChips(); renderLibrary(); });
 document.addEventListener("ag:games-updated", () => { renderLibrary(); wgRenderSide(); });

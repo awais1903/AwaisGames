@@ -214,3 +214,110 @@ $("importFile").addEventListener("change", async () => {
 
 if (sessionStorage.getItem(SESSION_KEY) === "1") showPanel(); else showLogin();
 wgRenderSide();
+
+
+/* ---- site settings + manage ALL games (built-in 34 editable/deletable) ---- */
+function fillSettings(){
+  const st = AG.getSettings();
+  $("sTitle").value = st.siteTitle || "";
+  $("sHeroTitle").value = st.heroTitle || "";
+  $("sHeroText").value = st.heroText || "";
+  $("sFooter").value = st.footerText || "";
+  const cats = (st.categories && st.categories.length) ? st.categories
+    : CATEGORIES.filter(c => c.id !== "all");
+  $("sCategories").value = cats.map(c => `${c.id} = ${c.label}`).join("\n");
+  const feat = $("sFeatured");
+  feat.innerHTML = '<option value="">Auto (rotates daily)</option>' +
+    GAMES.filter(g => !g.hidden).map(g => `<option value="${AG.esc(g.slug)}">${AG.esc(g.name)}</option>`).join("");
+  feat.value = st.featuredSlug || "";
+  $("fCat").innerHTML = CATEGORIES.filter(c => c.id !== "all")
+    .map(c => `<option value="${AG.esc(c.id)}">${AG.esc(c.label)}</option>`).join("");
+  fillManageList();
+}
+function fillManageList(keep){
+  const sel = $("mGame"), prev = keep || sel.value;
+  sel.innerHTML = GAMES.map(g =>
+    `<option value="${AG.esc(g.slug)}">${AG.esc(g.name)}${g.custom ? " (added by you)" : " (built-in)"}${g.hidden ? " — deleted/hidden" : ""}</option>`).join("");
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  fillManageForm();
+}
+function fillManageForm(){
+  const g = GAMES.find(x => x.slug === $("mGame").value); if (!g) return;
+  const ov = (AG.getSettings().gameOverrides || {})[g.slug] || {};
+  $("mName").value = g.name; $("mDesc").value = g.desc || "";
+  $("mCat").innerHTML = CATEGORIES.filter(c => c.id !== "all")
+    .map(c => `<option value="${AG.esc(c.id)}">${AG.esc(c.label)}</option>`).join("");
+  $("mCat").value = g.cat; $("mDiff").value = g.diff || "Normal";
+  $("mControls").value = g.controls || "";
+  $("mThumb").value = ov.coverUrl || (g.custom ? (g.coverUrl || "") : "");
+  $("mOrder").value = ov.order ?? "";
+  $("mTrending").checked = !!g.trending; $("mPick").checked = !!g.pick;
+  $("mHidden").checked = !!g.hidden;
+  $("deleteBuiltinBtn").textContent = g.hidden ? "♻ Restore to site" : "🗑 Delete from site";
+}
+$("mGame").addEventListener("change", fillManageForm);
+$("saveSettingsBtn").addEventListener("click", () => {
+  const cats = $("sCategories").value.split("\n").map(line => {
+    const m = line.split("="); if (m.length < 2) return null;
+    const id = AG.slugify(m[0]), label = m.slice(1).join("=").trim();
+    return id && label ? { id, label } : null;
+  }).filter(Boolean);
+  AG.saveSettings({
+    siteTitle: $("sTitle").value.trim(), heroTitle: $("sHeroTitle").value.trim(),
+    heroText: $("sHeroText").value.trim(), footerText: $("sFooter").value.trim(),
+    featuredSlug: $("sFeatured").value, categories: cats
+  });
+  $("settingsMsg").textContent = "✓ Site settings saved. Open Home to see them live.";
+  $("settingsMsg").className = "form-msg ok";
+  fillSettings();
+});
+$("resetSettingsBtn").addEventListener("click", () => {
+  if (!confirm("Reset title, hero, categories and footer to original? (Game edits stay.)")) return;
+  const st = AG.getSettings();
+  AG.saveSettings({ siteTitle:"", heroTitle:"", heroText:"", footerText:"", featuredSlug:"", categories:[] });
+  location.reload();
+});
+async function saveOverride(patch, note){
+  const slug = $("mGame").value;
+  const g = GAMES.find(x => x.slug === slug);
+  if (g && g.custom){
+    const rec = await AG.get(slug);
+    Object.assign(rec, { name:$("mName").value.trim() || rec.name, desc:$("mDesc").value.trim(),
+      cat:$("mCat").value, diff:$("mDiff").value, controls:$("mControls").value.trim(),
+      trending:$("mTrending").checked, pick:$("mPick").checked,
+      status:$("mHidden").checked ? "draft" : "published",
+      thumbnail:$("mThumb").value.trim() || rec.thumbnail, updatedAt:Date.now() }, patch || {});
+    await AG.put(rec);
+  } else {
+    const st = AG.getSettings(), ov = st.gameOverrides || {};
+    ov[slug] = Object.assign({}, ov[slug], {
+      name:$("mName").value.trim(), desc:$("mDesc").value.trim(), cat:$("mCat").value,
+      diff:$("mDiff").value, controls:$("mControls").value.trim(),
+      coverUrl:$("mThumb").value.trim(), order:$("mOrder").value,
+      trending:$("mTrending").checked, pick:$("mPick").checked, hidden:$("mHidden").checked
+    }, patch || {});
+    AG.saveSettings({ gameOverrides: ov });
+  }
+  await AG.refresh();
+  $("manageMsg").textContent = note || "✓ Saved. Home/Library updated.";
+  $("manageMsg").className = "form-msg ok";
+  fillManageList(slug); renderMine();
+}
+$("saveOverrideBtn").addEventListener("click", () => saveOverride());
+$("deleteBuiltinBtn").addEventListener("click", async () => {
+  const g = GAMES.find(x => x.slug === $("mGame").value);
+  if (!g.hidden && !confirm(`Delete “${g.name}” from the site? It disappears from Home, Library and search. You can restore it here anytime.`)) return;
+  $("mHidden").checked = !g.hidden;
+  await saveOverride({ hidden: !g.hidden },
+    g.hidden ? `♻ “${g.name}” restored to the site.` : `🗑 “${g.name}” deleted from the site (restore here anytime).`);
+});
+$("resetOverrideBtn").addEventListener("click", async () => {
+  const slug = $("mGame").value, st = AG.getSettings(), ov = st.gameOverrides || {};
+  delete ov[slug]; AG.saveSettings({ gameOverrides: ov });
+  await AG.refresh(); fillManageList(slug);
+  $("manageMsg").textContent = "✓ Reset to original.";
+  $("manageMsg").className = "form-msg ok";
+});
+const _showPanel = showPanel;
+showPanel = function(){ _showPanel(); AG.ready.then(fillSettings); };
+if (!$("panel").hidden) AG.ready.then(fillSettings);

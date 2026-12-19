@@ -81,22 +81,28 @@ fs.writeFileSync(path.join(ROOT, "assets", "games-data.js"), dataJs);
 
 /* ---- game/<slug>.html pages ---- */
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const LOGO_IMG = `<img class="logo-img" src="../assets/logo.svg" alt="AwaisGames logo" width="256" height="256">`;
+const LOGO_IMG = `<img class="logo-img" src="../assets/logo.svg" alt="AwaisGames logo" width="256" height="256"><span class="logo-text">Awais<em>Games</em></span>`;
 
 function gamePage(g){
   const url = `${BASE}/game/${g.slug}.html`;
   const title = `Play ${g.name} Online Free — AwaisGames`;
-  const ld = {
-    "@context":"https://schema.org","@type":"VideoGame",
-    name:g.name, description:g.desc, genre:CAT_LABEL[g.cat],
-    url:url, applicationCategory:"Game", operatingSystem:"Web browser",
-    publisher:{"@type":"Organization","name":"AwaisGames","logo":"https://awaisgames.netlify.app/assets/logo.svg"}
-  };
+  const ld = {"@context":"https://schema.org","@graph":[
+    {"@type":"VideoGame",name:g.name,description:g.desc,genre:CAT_LABEL[g.cat],url:url,
+     image:g.thumb?BASE+"/"+g.thumb:undefined,applicationCategory:"Game",operatingSystem:"Web browser",
+     offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},
+     publisher:{"@type":"Organization","name":"AwaisGames","url":BASE+"/","logo":BASE+"/assets/logo.svg"}},
+    {"@type":"BreadcrumbList",itemListElement:[
+      {"@type":"ListItem",position:1,name:"Home",item:BASE+"/"},
+      {"@type":"ListItem",position:2,name:"Library",item:BASE+"/library.html"},
+      {"@type":"ListItem",position:3,name:CAT_LABEL[g.cat]+" Games",item:BASE+"/category/"+g.cat+".html"},
+      {"@type":"ListItem",position:4,name:g.name,item:url}]}
+  ]};
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(g.desc)} Play it free on AwaisGames — no downloads, no sign-up.">
 <link rel="canonical" href="${url}">
@@ -105,7 +111,10 @@ function gamePage(g){
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
 ${g.thumb ? `<meta property="og:image" content="${BASE}/${g.thumb}">
-` : ""}<meta name="twitter:card" content="summary">
+<meta property="og:image:alt" content="${esc(g.name)} gameplay">
+` : ""}<meta name="twitter:card" content="summary_large_image">
+${g.thumb ? `<meta name="twitter:image" content="${BASE}/${g.thumb}">
+` : ""}
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(g.desc)}">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
@@ -113,7 +122,7 @@ ${g.thumb ? `<meta property="og:image" content="${BASE}/${g.thumb}">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAC2UlEQVR42lWTbWgVdBTGf/fuXm+5t4qRjHRtbDJltUJKVO5oRgYhpNnw5UZEroK2aeVYNnLOGhHSdGQhUdyklavc0tqCalEf9BqoLViw0k1DC4ZzuSFRu2PLXx/u3czny/mfc/7POc+BcyCNTj4CwDz5PWK0ndNvbSXxLbXHeukfbMvUJcWa+vzkMNehh48BuJrhhnUcEpYLOd5RjMvzEHIkt0J2fSG6DIDkaIo8TqrqeMR3bucpH6lBFiCEPTFYal9vqRC2EGwuQZbWmaU1AIykFQ0FrdoQbhMWuqIY7cPdz+GBr6O+d6jC1jr0GEbDCCWGt+w1Q0sAQiItgROdo1N/ACF+OLeE5vgv1MSSnP81QXAaFqyDpv2QmLoTcpNMTVwm+OVP/Wgmp8IuXcsuAYtbWvzm50sOj+vKVVstLttsftFjrlpZ5+lB3ZEYc3HdawJmPPuKIc3kk9DYHkAK8kwMDArY0d5l/P0eIddY7AWrH2+yzc99uXa3Fw90C7emioz5DG8H+g4DPtrwoqqx1VWeOTMi3Oz0v9OqFt1wl12f7rCjNkentP6llOJI//l9wUkjSYCJB9dzAVi77yClpYXsbGrkt7MXaGzYSUXrdqreGCB2dg2h1neJLioDYHJO8Crt/PV8CTd5m8qpSQEBVTs+7LSmbruvJvrMKrs/lXvzO+9VC7MLZMqNiKxns0ycdH52g0HCzqC7p9ej3x+f9QHJr3RZ15D51dtkZjNb+fF4lDVWUu3T+6tVDbIwrWaulQ9sUjXevFfIMjz/Hhn6s3t2lc2VOKMCvv7QQYvYmCbnChkCls0rtz66WnLKZTjpPIWGekKfIYErAZxr4Nw/R5Mnv+qL3M1iLpHJ31yZbTIwGWBgYg4c+eBydn4kbyQQYHaEI+l7EOkK2biJuOW31EreIikoN+OJbYYPJ8zSLbOkGXvtnK8FXCEP7zGHi96HRkN643WE/73/A49QtYGYK6/zAAAAAElFTkSuQmCC">
 <link rel="apple-touch-icon" href="../assets/favicon.svg">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#0d1024">
+<meta name="theme-color" content="#141a33">
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="../assets/portal.css">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -150,7 +159,7 @@ ${g.thumb ? `<meta property="og:image" content="${BASE}/${g.thumb}">
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">›</span>
     <a href="../library.html">Library</a> <span aria-hidden="true">›</span>
-    <a href="../library.html?cat=${g.cat}">${CAT_LABEL[g.cat]}</a> <span aria-hidden="true">›</span>
+    <a href="../category/${g.cat}.html">${CAT_LABEL[g.cat]}</a> <span aria-hidden="true">›</span>
     <span aria-current="page">${esc(g.name)}</span>
   </nav>
 
@@ -192,7 +201,7 @@ ${g.thumb ? `<meta property="og:image" content="${BASE}/${g.thumb}">
     <div class="about-grid">
       <div><h3>Controls</h3><p>${esc(g.controls)}</p></div>
       <div><h3>Difficulty</h3><p>${g.diff} — set for this game in the AwaisGames registry.</p></div>
-      <div><h3>Category</h3><p><a href="../library.html?cat=${g.cat}">${CAT_LABEL[g.cat]} games</a></p></div>
+      <div><h3>Category</h3><p><a href="../category/${g.cat}.html">${CAT_LABEL[g.cat]} games</a></p></div>
     </div>
   </section>
 
@@ -205,7 +214,7 @@ ${g.thumb ? `<meta property="og:image" content="${BASE}/${g.thumb}">
 
 <footer class="footer">
   <p><strong>AwaisGames</strong> — a small, free game portal. Every game here is an original or openly-licensed build that runs fully in your browser.</p>
-  <p class="footer-links"><a href="../index.html">Home</a> · <a href="../library.html">Library</a></p>
+  <nav class="footer-links" aria-label="Footer"><a href="../index.html">Home</a><a href="../library.html">All games</a><a href="../category/puzzle.html">Puzzle</a><a href="../category/racing.html">Racing</a><a href="../category/arcade.html">Arcade</a><a href="../category/2player.html">2 Player</a></nav>
 </footer>
 
 <div class="toast" id="toast" hidden></div>
@@ -220,17 +229,104 @@ ${g.thumb ? `<meta property="og:image" content="${BASE}/${g.thumb}">
 fs.mkdirSync(path.join(ROOT, "game"), { recursive:true });
 for (const g of GAMES) fs.writeFileSync(path.join(ROOT, "game", g.slug + ".html"), gamePage(g));
 
+/* ---- category/<id>.html pages ---- */
+const CAT_DESC = {
+  "3d":"Free 3D browser games on AwaisGames — no downloads, no sign-up, instant play on phone or desktop.",
+  puzzle:"Free puzzle games on AwaisGames — block puzzles, logic and memory games you can play instantly in your browser.",
+  racing:"Free racing games on AwaisGames — dodge traffic, chase combos and beat your best score, no download needed.",
+  arcade:"Free arcade games on AwaisGames — fast, pick-up-and-play classics rebuilt for your browser.",
+  board:"Free board games on AwaisGames — strategy classics against the computer or a friend, instant play.",
+  "2player":"Free 2-player games on AwaisGames — play against a friend on the same phone, tablet or computer."
+};
+function categoryPage(c){
+  const games = GAMES.filter(g => g.cat === c.id);
+  const url = `${BASE}/category/${c.id}.html`;
+  const title = `${c.label} Games — Play Free Online | AwaisGames`;
+  const ld = {"@context":"https://schema.org","@graph":[
+    {"@type":"CollectionPage",name:title,url:url,description:CAT_DESC[c.id]},
+    {"@type":"ItemList",itemListElement:games.map((g,i)=>({"@type":"ListItem",position:i+1,name:g.name,url:`${BASE}/game/${g.slug}.html`}))},
+    {"@type":"BreadcrumbList",itemListElement:[
+      {"@type":"ListItem",position:1,name:"Home",item:BASE+"/"},
+      {"@type":"ListItem",position:2,name:"Library",item:BASE+"/library.html"},
+      {"@type":"ListItem",position:3,name:c.label+" Games",item:url}]}
+  ]};
+  const cards = games.map(g => `      <a class="tile" href="../game/${g.slug}.html" aria-label="Play ${esc(g.name)}">
+        <span class="tile-art">${g.thumb ? `<img class="tile-cover" src="../${g.thumb}" alt="${esc(g.name)} gameplay" loading="lazy" width="800" height="600">` : ""}</span>
+        <span class="tile-name">${esc(g.name)}</span>
+        <span class="tile-meta"><span class="cat-tag">${CAT_LABEL[g.cat]}</span><span class="diff diff-${g.diff.toLowerCase()}">${g.diff}</span></span>
+      </a>`).join("\n");
+  const otherCats = CATEGORIES.filter(x => x.id !== "all" && x.id !== c.id)
+    .map(x => `<a href="${x.id}.html">${x.label} games</a>`).join("");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(CAT_DESC[c.id])}">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(CAT_DESC[c.id])}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${BASE}/assets/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(CAT_DESC[c.id])}">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/favicon.svg">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#141a33">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/portal.css">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="../index.html" aria-label="AwaisGames home">${LOGO_IMG}</a>
+  <nav class="topnav" aria-label="Main"><a href="../index.html">Home</a><a href="../library.html">Library</a></nav>
+  <span class="profile-slot" id="profileSlot"></span>
+</header>
+<div class="layout no-rail">
+<main>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../library.html">Library</a> <span aria-hidden="true">›</span> <span aria-current="page">${c.label} Games</span></nav>
+  <h1 class="page-title">${c.label} Games</h1>
+  <p class="empty-note">${esc(CAT_DESC[c.id])} ${games.length} game${games.length!==1?"s":""} in this category.</p>
+  <div class="grid">
+${cards}
+  </div>
+  <section class="section"><div class="section-head"><h2>More categories</h2></div>
+  <nav class="chips" aria-label="Other categories">${otherCats}</nav></section>
+</main>
+</div>
+<footer class="footer">
+  <p><strong>AwaisGames</strong> — a small, free game portal. Every game here is an original or openly-licensed build that runs fully in your browser.</p>
+  <nav class="footer-links" aria-label="Footer"><a href="../index.html">Home</a><a href="../library.html">All games</a><a href="puzzle.html">Puzzle</a><a href="racing.html">Racing</a><a href="arcade.html">Arcade</a><a href="2player.html">2 Player</a></nav>
+</footer>
+<script src="../assets/games-data.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
+`;
+}
+fs.mkdirSync(path.join(ROOT, "category"), { recursive:true });
+for (const c of CATEGORIES.filter(c => c.id !== "all"))
+  fs.writeFileSync(path.join(ROOT, "category", c.id + ".html"), categoryPage(c));
+
 /* ---- sitemap.xml ---- */
+const mtime = f => { try { return fs.statSync(path.join(ROOT, f)).mtime.toISOString().slice(0,10); } catch { return "2026-12-19"; } };
 const urls = [
-  { loc: BASE + "/", freq:"weekly", pri:"1.0" },
-  { loc: BASE + "/library.html", freq:"weekly", pri:"0.9" },
-  ...GAMES.map(g => ({ loc:`${BASE}/game/${g.slug}.html`, freq:"monthly", pri:"0.8" })),
+  { loc: BASE + "/", freq:"weekly", pri:"1.0", mod: mtime("index.html") },
+  { loc: BASE + "/library.html", freq:"weekly", pri:"0.9", mod: mtime("library.html") },
+  ...CATEGORIES.filter(c => c.id !== "all").map(c => ({ loc:`${BASE}/category/${c.id}.html`, freq:"weekly", pri:"0.8", mod:"2026-12-19" })),
+  ...GAMES.map(g => ({ loc:`${BASE}/game/${g.slug}.html`, freq:"monthly", pri:"0.8", mod: mtime(`games/${g.slug}/game.json`) })),
 ];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${u.loc}</loc><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join("\n")}
+${urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.mod}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join("\n")}
 </urlset>
 `;
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 
-console.log(`games-data.js, ${GAMES.length} game pages and sitemap (${urls.length} URLs) written.`);
+console.log(`games-data.js, ${GAMES.length} game pages, ${CATEGORIES.length-1} category pages and sitemap (${urls.length} URLs) written.`);

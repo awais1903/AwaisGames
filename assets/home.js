@@ -12,9 +12,9 @@ function mosaic(games){
 
 function renderChips(){
   const el = document.getElementById("homeChips");
-  el.innerHTML = `<a class="chip active" href="library.html"><i>🎮</i>All Games</a>` +
+  el.innerHTML = `<a class="chip active" href="library.html">All Games</a>` +
     CATEGORIES.filter(c => c.id !== "all").map(c =>
-      `<a class="chip" data-c="${c.id}" href="library.html?cat=${c.id}"><i>${CAT_ICONS[c.id]}</i>${c.label}</a>`).join("");
+      `<a class="chip" data-c="${c.id}" href="category/${c.id}.html">${c.label}</a>`).join("");
 }
 
 function sectionHTML(id, title, sub, games, moreHref, big){
@@ -35,17 +35,17 @@ function renderHome(){
 
   document.getElementById("shelves").innerHTML =
     sectionHTML("continue", "Continue Playing", "Pick up where you left off", cont) +
-    sectionHTML("play-now", "🎮 Play Now", "Every game on AwaisGames", [...GAMES].sort((a,b) => (a.pop||99) - (b.pop||99) || b.added - a.added), "library.html", true) +
-    sectionHTML("trending", "🔥 Trending", "Hot on AwaisGames right now", trending, "library.html") +
-    sectionHTML("most-played", "⭐ Most Played", "The games players keep coming back to", byPop, "library.html") +
-    sectionHTML("recent", "🎁 New Games", "Newest games on the portal", recent, "library.html") +
-    sectionHTML("picks", "👍 Editor's Picks", "Hand-picked favourites", picks, "library.html") +
+    sectionHTML("play-now", "Popular games", "The games players start with", [...GAMES].sort((a,b) => (a.pop||99) - (b.pop||99) || b.added - a.added).slice(0,12), "library.html") +
+    sectionHTML("trending", "Trending now", "Getting the most plays this week", trending, "library.html") +
+    sectionHTML("most-played", "Most played", "The games players keep coming back to", byPop, "library.html") +
+    sectionHTML("recent", "New games", "Recently added to AwaisGames", recent.slice(0,8), "library.html") +
+    sectionHTML("picks", "Editor's picks", "Hand-picked favourites", picks, "library.html") +
     sectionHTML("favorites", "Your Favorites", "Saved by you, on this device", favs);
 
   const cats = CATEGORIES.filter(c => c.id !== "all");
   document.getElementById("catGrid").innerHTML = cats.map(c => {
     const n = GAMES.filter(g => g.cat === c.id).length;
-    return `<a class="cat-card" href="library.html?cat=${c.id}">
+    return `<a class="cat-card" href="category/${c.id}.html">
       <span class="cat-art" style="background:${CAT_COLORS[c.id]}"><span class="cat-emoji" aria-hidden="true">${CAT_ICONS[c.id]}</span><img src="assets/${CAT_IMGS[c.id]}.webp" alt="" loading="lazy" width="256" height="256" onerror="this.remove()"></span>
       <span><b>${c.label}</b><span class="cat-count">${n} game${n !== 1 ? "s" : ""}</span></span></a>`;
   }).join("");

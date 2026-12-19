@@ -1,0 +1,11 @@
+{
+  "name": "Tunnel Rush 3D",
+  "cat": "3d",
+  "desc": "Fly through a neon 3D tunnel, avoid incoming ring obstacles and see how far you can travel.",
+  "how": "Steer left and right to avoid the obstacles inside the tunnel. Survive as the pace increases.",
+  "controls": "Keyboard · Mouse (if supported)",
+  "diff": "Hard",
+  "trending": false,
+  "pick": false,
+  "credit": "Based on sausi-7/games · MIT (see CREDITS.md)"
+}

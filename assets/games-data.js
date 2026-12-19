@@ -14,7 +14,11 @@ const GAMES = [
   "pick": true,
   "added": 34,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/block-fit-puzzle.jpg"
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ]
  },
  {
   "slug": "block-stack",
@@ -29,7 +33,11 @@ const GAMES = [
   "pop": 5,
   "added": 3,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/block-stack.jpg"
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ]
  },
  {
   "slug": "breakout",
@@ -42,7 +50,11 @@ const GAMES = [
   "best": "breakout-best",
   "added": 5,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/breakout.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
  },
  {
   "slug": "color-rush",
@@ -57,7 +69,11 @@ const GAMES = [
   "best": "colorrush-best",
   "added": 17,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/color-rush.jpg"
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ]
  },
  {
   "slug": "color-territory",
@@ -70,7 +86,11 @@ const GAMES = [
   "trending": true,
   "added": 33,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/color-territory.jpg"
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ]
  },
  {
   "slug": "connect-four",
@@ -82,7 +102,11 @@ const GAMES = [
   "diff": "Easy",
   "added": 15,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/connect-four.jpg"
+  "art": [
+   "#12a58a",
+   "#12a58a",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">👥</text>"
+  ]
  },
  {
   "slug": "desert-runner",
@@ -97,7 +121,11 @@ const GAMES = [
   "pop": 12,
   "added": 13,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/desert-runner.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
  },
  {
   "slug": "flappy-wing",
@@ -112,7 +140,11 @@ const GAMES = [
   "pop": 4,
   "added": 4,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/flappy-wing.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
  },
  {
   "slug": "grapple-bot",
@@ -126,7 +158,11 @@ const GAMES = [
   "pick": true,
   "added": 30,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/grapple-bot.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
  },
  {
   "slug": "memory-match",
@@ -139,7 +175,11 @@ const GAMES = [
   "best": "memory-best",
   "added": 7,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/memory-match.jpg"
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ]
  },
  {
   "slug": "minesweeper",
@@ -151,7 +191,11 @@ const GAMES = [
   "diff": "Hard",
   "added": 6,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/minesweeper.jpg"
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ]
  },
  {
   "slug": "neon-2048",
@@ -168,7 +212,11 @@ const GAMES = [
   "pop": 1,
   "added": 1,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/neon-2048.jpg"
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ]
  },
  {
   "slug": "neon-racer",
@@ -183,7 +231,11 @@ const GAMES = [
   "pop": 8,
   "added": 14,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/neon-racer.jpg"
+  "art": [
+   "#ff4d5e",
+   "#ff4d5e",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🏎️</text>"
+  ]
  },
  {
   "slug": "pong-duel",
@@ -195,7 +247,11 @@ const GAMES = [
   "diff": "Normal",
   "added": 11,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/pong-duel.jpg"
+  "art": [
+   "#12a58a",
+   "#12a58a",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">👥</text>"
+  ]
  },
  {
   "slug": "rapid-reflex",
@@ -208,7 +264,11 @@ const GAMES = [
   "best": "reflex-best",
   "added": 18,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/rapid-reflex.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
  },
  {
   "slug": "simon-glow",
@@ -221,7 +281,11 @@ const GAMES = [
   "best": "simon-best",
   "added": 8,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/simon-glow.jpg"
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ]
  },
  {
   "slug": "sky-hopper",
@@ -234,7 +298,11 @@ const GAMES = [
   "best": "skyhopper-best",
   "added": 12,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/sky-hopper.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
  },
  {
   "slug": "snake",
@@ -249,7 +317,11 @@ const GAMES = [
   "pop": 2,
   "added": 2,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/snake.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
  },
  {
   "slug": "space-rocks",
@@ -262,7 +334,11 @@ const GAMES = [
   "best": "rocks-best",
   "added": 10,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/space-rocks.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
  },
  {
   "slug": "stack-tower",
@@ -277,7 +353,29 @@ const GAMES = [
   "best": "stack-best",
   "added": 16,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/stack-tower.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
+ },
+ {
+  "slug": "sudoku",
+  "name": "Sudoku",
+  "cat": "puzzle",
+  "desc": "Solve the classic 9×9 number puzzle using logic, focus and careful deduction.",
+  "how": "Fill each row, column and 3×3 box with the numbers 1 to 9 without repeating a number.",
+  "controls": "Mouse · Touch · Keyboard",
+  "diff": "Hard",
+  "trending": false,
+  "pick": false,
+  "credit": "Based on sausi-7/games · MIT (see CREDITS.md)",
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ],
+  "added": 35
  },
  {
   "slug": "tic-tac-toe",
@@ -290,7 +388,11 @@ const GAMES = [
   "trending": true,
   "added": 9,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/tic-tac-toe.jpg"
+  "art": [
+   "#12a58a",
+   "#12a58a",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">👥</text>"
+  ]
  },
  {
   "slug": "trap-dash",
@@ -303,7 +405,47 @@ const GAMES = [
   "trending": true,
   "added": 32,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/trap-dash.jpg"
+  "art": [
+   "#00a6c8",
+   "#00a6c8",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🕹️</text>"
+  ]
+ },
+ {
+  "slug": "tunnel-rush",
+  "name": "Tunnel Rush 3D",
+  "cat": "3d",
+  "desc": "Fly through a neon 3D tunnel, avoid incoming ring obstacles and see how far you can travel.",
+  "how": "Steer left and right to avoid the obstacles inside the tunnel. Survive as the pace increases.",
+  "controls": "Keyboard · Mouse (if supported)",
+  "diff": "Hard",
+  "trending": false,
+  "pick": false,
+  "credit": "Based on sausi-7/games · MIT (see CREDITS.md)",
+  "art": [
+   "#2f6bff",
+   "#2f6bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧊</text>"
+  ],
+  "added": 36
+ },
+ {
+  "slug": "veggie-merge",
+  "name": "Veggie Merge",
+  "cat": "puzzle",
+  "desc": "Drop vegetables into the play area and merge matching pieces to create larger vegetables.",
+  "how": "Choose where to drop each vegetable. Matching vegetables merge into a larger one; avoid filling the play area.",
+  "controls": "Mouse · Touch",
+  "diff": "Normal",
+  "trending": false,
+  "pick": false,
+  "credit": "Original build · AwaisGames",
+  "art": [
+   "#8a4bff",
+   "#8a4bff",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🧩</text>"
+  ],
+  "added": 37
  },
  {
   "slug": "wobble-wheels",
@@ -316,9 +458,13 @@ const GAMES = [
   "trending": true,
   "added": 31,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/wobble-wheels.jpg"
+  "art": [
+   "#ff4d5e",
+   "#ff4d5e",
+   "<text x=\"76\" y=\"94\" font-size=\"64\" text-anchor=\"middle\">🏎️</text>"
+  ]
  }
 ];
-const CATEGORIES = [{"id":"all","label":"All Games"},{"id":"puzzle","label":"Puzzle"},{"id":"racing","label":"Racing & Cars"},{"id":"arcade","label":"Classic Arcade"},{"id":"2player","label":"2 Player"}];
+const CATEGORIES = [{"id":"all","label":"All Games"},{"id":"3d","label":"3D Games"},{"id":"puzzle","label":"Puzzle"},{"id":"racing","label":"Racing & Cars"},{"id":"arcade","label":"Classic Arcade"},{"id":"2player","label":"2 Player"}];
 const CAT_LABEL = {"puzzle":"Puzzle","racing":"Racing","arcade":"Arcade","2player":"2 Player","3d":"3D","board":"Board"};
 const DIFFS = ["Easy","Normal","Hard","Expert"];

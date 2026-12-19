@@ -1,0 +1,15 @@
+{
+  "name": "awaisgames",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AwaisGames browser game portal",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "validate": "node scripts/validate-games.js",
+    "check": "npm run build && npm run validate",
+    "dev": "node scripts/serve.js"
+  }
+}

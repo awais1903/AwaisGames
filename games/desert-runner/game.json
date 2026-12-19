@@ -1,7 +1,7 @@
 {
   "name": "Desert Runner",
   "cat": "arcade",
-  "desc": "Sprint across the desert, leap the cacti, and keep up as the run gets faster and faster.",
+  "desc": "Sprint as the desert fox: leap the cacti, duck under hawks and grab golden scarabs for +25 as the run keeps speeding up.",
   "how": "Space, tap or Arrow Up to jump the cacti. The longer you run, the faster it gets.",
   "controls": "Spacebar · Tap · Arrow Up",
   "diff": "Normal",

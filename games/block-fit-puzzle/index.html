@@ -4,303 +4,290 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Block Fit Puzzle — Play Free on AwaisGames</title>
-<meta name="description" content="Play Block Fit Puzzle free: drag chunky blocks onto the 8x8 board, blast full rows and columns and chase combo clears. An original AwaisGames game.">
+<meta name="description" content="Play Block Fit Puzzle free: drag chunky blocks onto the 8x8 board, blast full rows and columns and chase combo streaks. An original AwaisGames game.">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { background:#131c2e; color:#eef4ff; font-family:'Segoe UI',system-ui,Arial,sans-serif; }
-  body { display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:10px; }
-  .bar { width:100%; max-width:720px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 4px; flex-wrap:wrap; }
-  .bar h1 { font-size:22px; letter-spacing:.5px; color:#38bdf8; }
-  .bar h1 span { color:#fb7185; }
-  .stats { display:flex; gap:14px; font-size:15px; font-weight:600; align-items:center; }
-  .stats b { color:#ffd94d; }
-  .mini-btn { background:#1e293b; color:#cbd5e1; border:1px solid #475569; font-size:13.5px; font-weight:700; padding:6px 14px; border-radius:999px; cursor:pointer; }
-  .wrap { position:relative; width:100%; max-width:720px; }
-  canvas { width:100%; display:block; border-radius:14px; background:#1a2740; box-shadow:0 10px 40px rgba(0,0,0,.5); touch-action:none; }
-  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(9,14,26,.88); border-radius:14px; padding:20px; z-index:5; }
-  .overlay h2 { font-size:37px; color:#38bdf8; margin-bottom:10px; }
-  .overlay p { font-size:16px; line-height:1.55; max-width:520px; color:#d3e2ff; }
-  .overlay .big { font-size:20px; color:#ffd94d; font-weight:700; margin-top:8px; }
-  .btn { margin-top:18px; background:#0284c7; color:#fff; border:none; font-size:19px; font-weight:700; padding:13px 38px; border-radius:999px; cursor:pointer; box-shadow:0 5px 0 #075985; }
-  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #075985; }
-  .hidden { display:none !important; }
-  .hint { margin-top:10px; font-size:13.5px; color:#7e93b8; text-align:center; max-width:720px; line-height:1.5; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#101a2e;--panel:#1a2745;--panel2:#2a3d68;--ink:#eef4ff;--dim:#93a9cf;--acc:#ffb020;--acc2:#ff5d8f}
+html,body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:10px 12px;overflow-x:hidden}
+.top{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.logo{font-weight:900;font-size:1.25rem;letter-spacing:.5px;flex:1}.logo span{color:var(--acc2)}
+.iconbtn{background:var(--panel);color:var(--ink);border:2px solid var(--panel2);width:42px;height:42px;border-radius:12px;font-size:1.05rem;cursor:pointer;font-weight:800}
+.iconbtn:active{transform:translateY(2px)}
+.hud{display:flex;gap:9px;width:100%;max-width:640px;margin-bottom:10px}
+.hud .box{flex:1;background:var(--panel);border:2px solid var(--panel2);border-radius:14px;padding:6px;text-align:center}
+.hud span{display:block;font-size:.62rem;font-weight:800;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase}
+.hud b{font-size:1.25rem}.hud b.gold{color:var(--acc)}
+.wrap{position:relative;width:min(96vw,640px,calc((100dvh - 178px)*.9));min-width:240px}
+canvas{display:block;width:100%;aspect-ratio:720/800;background:#16223c;border-radius:16px;border:3px solid var(--panel2);touch-action:none;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(8,14,28,.92);border-radius:16px;padding:20px;z-index:5}
+.overlay h2{font-size:1.8rem;margin-bottom:8px}.overlay h2 span{color:var(--acc2)}
+.overlay p{color:#d3e2ff;line-height:1.55;font-size:.98rem;max-width:440px}
+.overlay .big{font-size:1.3rem;font-weight:900;color:var(--acc);margin-top:8px}
+.btn{margin-top:16px;background:var(--acc);color:#241a00;border:none;font-size:1.05rem;font-weight:900;padding:13px 36px;border-radius:999px;cursor:pointer;box-shadow:0 5px 0 #b97a00;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b97a00}
+.hidden{display:none!important}
+.hint{margin-top:10px;color:var(--dim);font-size:.8rem;text-align:center}
+.credit{margin-top:auto;padding-top:10px;color:#647ca6;font-size:.72rem}
+@media(max-height:560px){.hint,.credit{display:none!important}.top{margin-bottom:6px}.hud,.modes,.scorebar{margin-bottom:6px}body{padding:6px 10px}.overlay p{font-size:.9rem}}
 </style>
 </head>
 <body>
-  <div class="bar">
-    <h1>BLOCK FIT <span>PUZZLE</span></h1>
-    <div class="stats">
-      <div>Score <b id="uiScore">0</b></div>
-      <div>Lines <b id="uiLines">0</b></div>
-      <div>Best <b id="uiBest">0</b></div>
-      <button class="mini-btn" id="btnNew">↻ New Game</button>
-    </div>
-  </div>
-  <div class="wrap">
-    <canvas id="cv" width="720" height="800"></canvas>
-    <div class="overlay" id="ovStart">
-      <h2>🧩 Block Fit Puzzle</h2>
-      <p>Drag the chunky blocks onto the 8×8 board. Fill a whole <b>row or column</b> to blast it away and score. Plan ahead — when none of your three blocks fit anywhere, it's game over!</p>
-      <p>🖱️ Drag with mouse or finger • Clearing 2+ lines at once earns bonus points</p>
-      <button class="btn" id="btnStart">▶ Start Puzzling</button>
-    </div>
-    <div class="overlay hidden" id="ovOver">
-      <h2>🧱 No More Moves!</h2>
-      <p id="overText"></p>
-      <p class="big" id="overScore"></p>
-      <button class="btn" id="btnAgain">↻ Play Again</button>
-    </div>
-  </div>
-  <p class="hint">Tip: keep the middle open and save the big 3×3 square for emergencies</p>
-
+<div class="top"><div class="logo">BLOCK FIT <span>PUZZLE</span></div>
+<button class="iconbtn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+<button class="iconbtn" id="btnMute" title="Sound (M)" aria-label="Mute">🔊</button>
+<button class="iconbtn" id="btnRestart" title="New game (R)" aria-label="Restart">↻</button></div>
+<div class="hud">
+  <div class="box"><span>Score</span><b id="uiScore">0</b></div>
+  <div class="box"><span>Lines</span><b id="uiLines">0</b></div>
+  <div class="box"><span>Streak</span><b id="uiStreak">—</b></div>
+  <div class="box"><span>Best</span><b class="gold" id="uiBest">0</b></div>
+</div>
+<div class="wrap">
+  <canvas id="cv" width="720" height="800"></canvas>
+  <div class="overlay" id="ovStart"><h2>🧩 Block Fit <span>Puzzle</span></h2>
+    <p>Drag the chunky blocks onto the 8×8 board. Fill a whole <b>row or column</b> to blast it away. Clear lines on back-to-back moves to build a <b>streak multiplier</b>!</p>
+    <p style="margin-top:8px">🖱️ Drag with mouse or finger · ⌨️ Keys 1–3 pick a block, arrows aim, Enter drops<br>When no block fits anywhere, it's game over.</p>
+    <button class="btn" id="btnStart">▶ Start Puzzling</button></div>
+  <div class="overlay hidden" id="ovPause"><h2>⏸ Paused</h2><p>The board is waiting patiently.</p>
+    <button class="btn" id="btnResume">▶ Resume</button></div>
+  <div class="overlay hidden" id="ovOver"><h2>🧱 No More Moves!</h2><p id="overText"></p><p class="big" id="overScore"></p>
+    <button class="btn" id="btnAgain">↻ Play Again</button></div>
+</div>
+<p class="hint">Tip: keep the middle open · green ghost = fits, red = blocked · P pauses · M mutes</p>
+<p class="credit">Block Fit Puzzle — an original game by AwaisGames</p>
 <script>
-'use strict';
-const W = 720, H = 800, N = 8, CELL = 62;
-const BX = (W - N * CELL) / 2, BY = 66;              // board origin
-const TRAY_Y = 612, MINI = 27;                        // tray
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-const DPR = Math.min(window.devicePixelRatio || 1, 2);
-cv.width = W * DPR; cv.height = H * DPR; ctx.scale(DPR, DPR);
-
-const BEST_KEY = 'awg-block-fit-puzzle-best';
-let best = +(localStorage.getItem(BEST_KEY) || 0);
-document.getElementById('uiBest').textContent = best;
-
-const COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#a855f7','#ec4899'];
-const SHAPES = [
-  [[0,0]],
-  [[0,0],[1,0]], [[0,0],[0,1]],
-  [[0,0],[1,0],[2,0]], [[0,0],[0,1],[0,2]],
-  [[0,0],[1,0],[2,0],[3,0]], [[0,0],[0,1],[0,2],[0,3]],
-  [[0,0],[1,0],[2,0],[3,0],[4,0]],
-  [[0,0],[1,0],[0,1],[1,1]],
-  [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
-  [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
-  [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
-  [[0,0],[0,1],[1,1]], [[0,0],[1,0],[0,1]], [[0,0],[1,0],[1,1]], [[1,0],[0,1],[1,1]],
-  [[0,0],[0,1],[0,2],[1,2]], [[0,0],[1,0],[2,0],[2,1]], [[0,0],[1,0],[1,1],[1,2]], [[0,0],[0,1],[1,0],[2,0]],
-  [[0,0],[1,0],[2,0],[1,1]], [[1,0],[0,1],[1,1],[1,2]], [[0,0],[1,0],[2,0],[1,-1]],
-  [[1,0],[2,0],[0,1],[1,1]], [[0,0],[1,0],[1,1],[2,1]],
-  [[0,0],[0,1],[0,2],[1,0],[2,0]], [[0,0],[1,0],[2,0],[0,1],[0,2]],
-  [[0,0],[0,1],[1,1],[1,2]], [[1,0],[1,1],[0,1],[0,2]]
-];
-// normalise shapes so min x/y = 0
-for (const s of SHAPES){
-  const mx = Math.min(...s.map(c => c[0])), my = Math.min(...s.map(c => c[1]));
-  for (const c of s){ c[0] -= mx; c[1] -= my; }
-}
-function shapeDims(s){ return { w: Math.max(...s.map(c => c[0])) + 1, h: Math.max(...s.map(c => c[1])) + 1 }; }
-function randomPiece(){
-  const cells = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-  return { cells, color: COLORS[Math.floor(Math.random() * COLORS.length)] };
-}
-
-let state = 'start';
-let grid, tray, score, lines, drag = null, particles = [], popups = [], flashCells = [];
-
-function reset(){
-  grid = Array.from({ length: N }, () => Array(N).fill(null));
-  tray = [randomPiece(), randomPiece(), randomPiece()];
-  score = 0; lines = 0; drag = null; particles = []; popups = []; flashCells = [];
-  updateHUD();
-}
-function updateHUD(){
-  document.getElementById('uiScore').textContent = score;
-  document.getElementById('uiLines').textContent = lines;
-  if (score > best){ best = score; localStorage.setItem(BEST_KEY, best); }
-  document.getElementById('uiBest').textContent = best;
-}
-function canPlace(cells, gx, gy){
-  for (const [cx, cy] of cells){
-    const x = gx + cx, y = gy + cy;
-    if (x < 0 || y < 0 || x >= N || y >= N || grid[y][x]) return false;
-  }
-  return true;
-}
-function anyFit(piece){
-  const d = shapeDims(piece.cells);
-  for (let y = 0; y <= N - d.h; y++) for (let x = 0; x <= N - d.w; x++) if (canPlace(piece.cells, x, y)) return true;
-  return false;
-}
-function placePiece(piece, gx, gy){
-  for (const [cx, cy] of piece.cells) grid[gy + cy][gx + cx] = piece.color;
-  score += piece.cells.length;
-  burst((gx + 1) * CELL + BX, (gy + 1) * CELL + BY, piece.color, 6, 120);
-  // line clears
-  const rows = [], cols = [];
-  for (let y = 0; y < N; y++) if (grid[y].every(v => v)) rows.push(y);
-  for (let x = 0; x < N; x++){ let full = true; for (let y = 0; y < N; y++) if (!grid[y][x]){ full = false; break; } if (full) cols.push(x); }
-  const total = rows.length + cols.length;
-  if (total > 0){
-    const pts = total * 10 + (total - 1) * 15;
-    score += pts; lines += total;
-    const cleared = new Set();
-    for (const y of rows) for (let x = 0; x < N; x++) cleared.add(x + ',' + y);
-    for (const x of cols) for (let y = 0; y < N; y++) cleared.add(x + ',' + y);
-    for (const k of cleared){
-      const [x, y] = k.split(',').map(Number);
-      flashCells.push({ x, y, t: 0 });
-      burst(BX + x * CELL + CELL/2, BY + y * CELL + CELL/2, '#ffffff', 3, 130);
-      grid[y][x] = null;
-    }
-    popups.push({ x: W/2, y: BY + N * CELL / 2, text: '+' + pts + (total > 1 ? '  COMBO ×' + total : ''), t: 0, color: '#ffd94d' });
+"use strict";
+const W=720,H=800,N=8,CELL=62,BX=(W-N*CELL)/2,BY=52,TRAY_Y=592,MINI=27;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const DPR=Math.min(window.devicePixelRatio||1,2);
+cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);
+const BEST_KEY="awg-block-fit-puzzle-best";
+let best=+(localStorage.getItem(BEST_KEY)||0);
+document.getElementById("uiBest").textContent=best;
+const COLORS=["#ff4757","#ff8a3d","#ffb020","#3ddc74","#22c3ee","#4d8dff","#a06bff","#ff5d8f"];
+const SHAPES=[
+ [[0,0]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2]],
+ [[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0],[4,0]],
+ [[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+ [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+ [[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,1]],[[1,0],[0,1],[1,1]],
+ [[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[2,0]],
+ [[0,0],[1,0],[2,0],[1,1]],[[1,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[2,0],[1,-1]],
+ [[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[1,1],[2,1]],
+ [[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[1,0],[2,0],[0,1],[0,2]],
+ [[0,0],[0,1],[1,1],[1,2]],[[1,0],[1,1],[0,1],[0,2]]];
+for(const s of SHAPES){const mx=Math.min(...s.map(c=>c[0])),my=Math.min(...s.map(c=>c[1]));
+  for(const c of s){c[0]-=mx;c[1]-=my;}}
+function dims(s){return{w:Math.max(...s.map(c=>c[0]))+1,h:Math.max(...s.map(c=>c[1]))+1};}
+function randomPiece(){return{cells:SHAPES[(Math.random()*SHAPES.length)|0],
+  color:COLORS[(Math.random()*COLORS.length)|0],born:performance.now()};}
+let state="start",grid,tray,score,lines,streak,bestStreak,drag=null,particles=[],popups=[],flashCells=[],placedAnim=[],kbSel=-1,kbPos={x:3,y:3},shake=0;
+let AC=null,muted=localStorage.getItem("awg-muted")==="1";
+function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(v||.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.1));
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.1));}catch(e){}}
+function setMute(m){muted=m;localStorage.setItem("awg-muted",m?"1":"0");document.getElementById("btnMute").textContent=m?"🔇":"🔊";}
+setMute(muted);
+function reset(){grid=Array.from({length:N},()=>Array(N).fill(null));
+  tray=[randomPiece(),randomPiece(),randomPiece()];
+  score=0;lines=0;streak=0;bestStreak=0;drag=null;particles=[];popups=[];flashCells=[];placedAnim=[];kbSel=-1;
+  updateHUD();}
+function updateHUD(){document.getElementById("uiScore").textContent=score;
+  document.getElementById("uiLines").textContent=lines;
+  document.getElementById("uiStreak").textContent=streak>0?"🔥×"+streak:"—";
+  if(score>best){best=score;localStorage.setItem(BEST_KEY,best);}
+  document.getElementById("uiBest").textContent=best;}
+function canPlace(cells,gx,gy){for(const[cx,cy]of cells){const x=gx+cx,y=gy+cy;
+  if(x<0||y<0||x>=N||y>=N||grid[y][x])return false;}return true;}
+function anyFit(p){const d=dims(p.cells);
+  for(let y=0;y<=N-d.h;y++)for(let x=0;x<=N-d.w;x++)if(canPlace(p.cells,x,y))return true;return false;}
+function burst(x,y,color,n,spd){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(.3+Math.random()*.7)*(spd||140);
+  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,t:0,life:.45+Math.random()*.3,color,r:2+Math.random()*3});}}
+function placePiece(piece,gx,gy){
+  for(const[cx,cy]of piece.cells){grid[gy+cy][gx+cx]=piece.color;
+    placedAnim.push({x:gx+cx,y:gy+cy,t:0});}
+  score+=piece.cells.length;beep(300,.07,"triangle",.05);
+  const rows=[],cols=[];
+  for(let y=0;y<N;y++)if(grid[y].every(v=>v))rows.push(y);
+  for(let x=0;x<N;x++){let full=true;for(let y=0;y<N;y++)if(!grid[y][x])full=false;if(full)cols.push(x);}
+  const total=rows.length+cols.length;
+  if(total>0){
+    streak++;bestStreak=Math.max(bestStreak,streak);
+    const base=total*10+(total-1)*20,pts=base*Math.min(5,streak);
+    score+=pts;lines+=total;shake=total>=2?6:3;
+    [523,659,784,1047].slice(0,2+total).forEach((f,i)=>setTimeout(()=>beep(f,.13,"triangle",.08),i*55));
+    const cleared=new Set();
+    rows.forEach(y=>{for(let x=0;x<N;x++)cleared.add(x+","+y);});
+    cols.forEach(x=>{for(let y=0;y<N;y++)cleared.add(x+","+y);});
+    for(const k of cleared){const[x,y]=k.split(",").map(Number);
+      flashCells.push({x,y,t:0});
+      burst(BX+x*CELL+CELL/2,BY+y*CELL+CELL/2,grid[y][x]||"#fff",4,160);
+      grid[y][x]=null;}
+    popups.push({x:W/2,y:BY+N*CELL/2-10,
+      text:"+"+pts+(total>1?"  COMBO ×"+total:"")+(streak>1?"  STREAK 🔥"+streak:""),
+      t:0,color:"#ffb020",size:32});
+  }else{
+    if(streak>=3)popups.push({x:W/2,y:BY+40,text:"Streak ended at 🔥"+streak,t:0,color:"#93a9cf",size:20});
+    streak=0;
   }
   updateHUD();
 }
-function checkGameOver(){
-  const remaining = tray.filter(Boolean);
-  if (remaining.length && remaining.every(p => !anyFit(p))){
-    state = 'over';
-    document.getElementById('overText').textContent = 'The board is jammed after ' + lines + ' line' + (lines === 1 ? '' : 's') + ' cleared. Every great puzzler gets stuck eventually!';
-    document.getElementById('overScore').textContent = 'Final Score: ' + score + '  •  Best: ' + best;
-    setTimeout(() => document.getElementById('ovOver').classList.remove('hidden'), 450);
+function afterPlace(slot){
+  tray[slot]=null;kbSel=-1;
+  if(tray.every(t=>!t)){tray=[randomPiece(),randomPiece(),randomPiece()];
+    popups.push({x:W/2,y:TRAY_Y-18,text:"Fresh blocks!",t:0,color:"#22c3ee",size:20});}
+  const remaining=tray.filter(Boolean);
+  if(remaining.length&&remaining.every(p=>!anyFit(p))){
+    state="over";shake=8;
+    [392,330,262,196].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.07),i*130));
+    document.getElementById("overText").innerHTML="The board jammed after <b>"+lines+"</b> lines cleared"+
+      (bestStreak>1?" and a best streak of 🔥"+bestStreak:"")+". Every great puzzler gets stuck eventually!";
+    document.getElementById("overScore").textContent="Score "+score+" · Best "+best;
+    setTimeout(()=>document.getElementById("ovOver").classList.remove("hidden"),550);
   }
+  updateHUD();
 }
-function burst(x, y, color, n, spd){
-  for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, s = (0.3 + Math.random() * 0.7) * spd;
-    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0.45 + Math.random() * 0.3, t: 0, color, r: 2 + Math.random() * 2.5 }); }
-}
-
-// ---------- Drag & drop ----------
-function toLocal(e){
-  const r = cv.getBoundingClientRect();
-  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
-}
-function trayPieceRect(i){
-  const p = tray[i]; if (!p) return null;
-  const d = shapeDims(p.cells);
-  const slotCx = 130 + i * 230, slotCy = TRAY_Y + 78;
-  return { x: slotCx - d.w * MINI / 2, y: slotCy - d.h * MINI / 2, w: d.w * MINI, h: d.h * MINI, slotCx, slotCy };
-}
-cv.addEventListener('pointerdown', e => {
-  if (state !== 'play') return;
-  const m = toLocal(e);
-  for (let i = 0; i < 3; i++){
-    const r = trayPieceRect(i);
-    if (r && m.x >= r.x - 14 && m.x <= r.x + r.w + 14 && m.y >= r.y - 14 && m.y <= r.y + r.h + 14){
-      const gx = Math.max(0, Math.min(shapeDims(tray[i].cells).w - 1, Math.floor((m.x - r.x) / MINI)));
-      const gy = Math.max(0, Math.min(shapeDims(tray[i].cells).h - 1, Math.floor((m.y - r.y) / MINI)));
-      drag = { slot: i, piece: tray[i], gx, gy, x: m.x, y: m.y };
-      cv.setPointerCapture(e.pointerId);
-      e.preventDefault();
-      return;
-    }
-  }
+function toLocal(e){const r=cv.getBoundingClientRect();
+  return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function trayRect(i){const p=tray[i];if(!p)return null;const d=dims(p.cells);
+  const slotCx=130+i*230,slotCy=TRAY_Y+92;
+  return{x:slotCx-d.w*MINI/2,y:slotCy-d.h*MINI/2,w:d.w*MINI,h:d.h*MINI,slotCx,slotCy};}
+cv.addEventListener("pointerdown",e=>{
+  if(state!=="play")return;const m=toLocal(e);
+  for(let i=0;i<3;i++){const r=trayRect(i);
+    if(r&&m.x>=r.x-18&&m.x<=r.x+r.w+18&&m.y>=r.y-18&&m.y<=r.y+r.h+18){
+      const d=dims(tray[i].cells);
+      const gx=Math.max(0,Math.min(d.w-1,Math.floor((m.x-r.x)/MINI)));
+      const gy=Math.max(0,Math.min(d.h-1,Math.floor((m.y-r.y)/MINI)));
+      // lift the piece above the finger on touch so it stays visible
+      const lift=e.pointerType==="touch"?86:0;
+      drag={slot:i,piece:tray[i],gx,gy,x:m.x,y:m.y-lift,lift};
+      kbSel=-1;cv.setPointerCapture(e.pointerId);e.preventDefault();beep(440,.05,"triangle",.04);return;}}
 });
-cv.addEventListener('pointermove', e => { if (drag){ const m = toLocal(e); drag.x = m.x; drag.y = m.y; } });
-cv.addEventListener('pointerup', e => {
-  if (!drag) return;
-  const anchor = dragAnchor();
-  if (anchor && canPlace(drag.piece.cells, anchor.x, anchor.y)){
-    placePiece(drag.piece, anchor.x, anchor.y);
-    tray[drag.slot] = null;
-    if (tray.every(t => !t)) tray = [randomPiece(), randomPiece(), randomPiece()];
-    checkGameOver();
-  }
-  drag = null;
-});
-cv.addEventListener('pointercancel', () => drag = null);
-function dragAnchor(){
-  if (!drag) return null;
-  // board cell under the pointer, minus the cell of the piece the player grabbed
-  const gx = Math.floor((drag.x - BX) / CELL) - drag.gx;
-  const gy = Math.floor((drag.y - BY) / CELL) - drag.gy;
-  return { x: gx, y: gy };
+cv.addEventListener("pointermove",e=>{if(drag){const m=toLocal(e);drag.x=m.x;drag.y=m.y-drag.lift;}});
+function endDrag(){if(!drag)return;const a=dragAnchor();
+  if(a&&canPlace(drag.piece.cells,a.x,a.y)){placePiece(drag.piece,a.x,a.y);const s=drag.slot;drag=null;afterPlace(s);}
+  else{if(a)beep(170,.1,"sawtooth",.04);drag=null;}}
+cv.addEventListener("pointerup",endDrag);
+cv.addEventListener("pointercancel",()=>drag=null);
+function dragAnchor(){if(!drag)return null;
+  return{x:Math.floor((drag.x-BX)/CELL)-drag.gx,y:Math.floor((drag.y-BY)/CELL)-drag.gy};}
+function hideOverlays(){["ovStart","ovOver","ovPause"].forEach(id=>document.getElementById(id).classList.add("hidden"));}
+function startGame(){hideOverlays();reset();state="play";beep(660,.1,"triangle",.06);}
+function togglePause(){if(state==="play"){state="pause";document.getElementById("ovPause").classList.remove("hidden");}
+  else if(state==="pause"){state="play";document.getElementById("ovPause").classList.add("hidden");}}
+document.getElementById("btnStart").onclick=startGame;
+document.getElementById("btnAgain").onclick=startGame;
+document.getElementById("btnRestart").onclick=startGame;
+document.getElementById("btnPause").onclick=togglePause;
+document.getElementById("btnResume").onclick=togglePause;
+document.getElementById("btnMute").onclick=()=>setMute(!muted);
+document.addEventListener("keydown",e=>{
+  if(e.code==="KeyP"||e.code==="Escape")return togglePause();
+  if(e.code==="KeyM")return setMute(!muted);
+  if(e.code==="KeyR")return startGame();
+  if(state!=="play"){if(e.code==="Enter"||e.code==="Space"){e.preventDefault();startGame();}return;}
+  if(/^[1-3]$/.test(e.key)){const i=+e.key-1;
+    if(tray[i]){kbSel=i;const d=dims(tray[i].cells);
+      kbPos={x:Math.max(0,Math.min(N-d.w,3)),y:Math.max(0,Math.min(N-d.h,3))};beep(440,.05,"triangle",.04);}return;}
+  if(kbSel<0||!tray[kbSel])return;
+  const d=dims(tray[kbSel].cells);
+  if(e.code==="ArrowLeft"){kbPos.x=Math.max(0,kbPos.x-1);e.preventDefault();}
+  else if(e.code==="ArrowRight"){kbPos.x=Math.min(N-d.w,kbPos.x+1);e.preventDefault();}
+  else if(e.code==="ArrowUp"){kbPos.y=Math.max(0,kbPos.y-1);e.preventDefault();}
+  else if(e.code==="ArrowDown"){kbPos.y=Math.min(N-d.h,kbPos.y+1);e.preventDefault();}
+  else if(e.code==="Enter"||e.code==="Space"){e.preventDefault();
+    if(canPlace(tray[kbSel].cells,kbPos.x,kbPos.y)){const s=kbSel;placePiece(tray[s],kbPos.x,kbPos.y);afterPlace(s);}
+    else beep(170,.1,"sawtooth",.04);}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")togglePause();});
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function drawCell(x,y,size,color,alpha,scale){
+  const s=size*(scale||1),o=(size-s)/2;
+  ctx.globalAlpha=alpha==null?1:alpha;
+  ctx.fillStyle=color;rr(x+o+2,y+o+2,s-4,s-4,s*.2);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.3)";rr(x+o+5,y+o+5,s-10,(s-10)*.34,s*.12);ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.18)";ctx.fillRect(x+o+5,y+o+s-7,s-10,3);
+  ctx.globalAlpha=1;}
+function ghostFor(piece,ax,ay){
+  const ok=canPlace(piece.cells,ax,ay);
+  for(const[cx,cy]of piece.cells){const x=ax+cx,y=ay+cy;
+    if(x>=0&&y>=0&&x<N&&y<N){ctx.globalAlpha=.5;ctx.fillStyle=ok?"#3ddc74":"#ff4757";
+      rr(BX+x*CELL+2,BY+y*CELL+2,CELL-4,CELL-4,9);ctx.fill();ctx.globalAlpha=1;}}
+  if(ok){const test=grid.map(r=>r.slice());
+    for(const[cx,cy]of piece.cells)test[ay+cy][ax+cx]=piece.color;
+    ctx.fillStyle="rgba(255,255,255,.4)";
+    for(let y=0;y<N;y++)if(test[y].every(v=>v))ctx.fillRect(BX,BY+y*CELL+CELL/2-2,N*CELL,4);
+    for(let x=0;x<N;x++){let full=true;for(let y=0;y<N;y++)if(!test[y][x])full=false;
+      if(full)ctx.fillRect(BX+x*CELL+CELL/2-2,BY,4,N*CELL);}}
 }
-
-document.getElementById('btnStart').onclick = () => { document.getElementById('ovStart').classList.add('hidden'); reset(); state = 'play'; };
-document.getElementById('btnAgain').onclick = () => { document.getElementById('ovOver').classList.add('hidden'); reset(); state = 'play'; };
-document.getElementById('btnNew').onclick = () => { document.getElementById('ovOver').classList.add('hidden'); document.getElementById('ovStart').classList.add('hidden'); reset(); state = 'play'; };
-
-// ---------- Draw ----------
-function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-function drawCell(x, y, size, color, alpha){
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = color; rr(x + 2, y + 2, size - 4, size - 4, size * 0.18); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(x + 5, y + 5, size - 10, (size - 10) * 0.36, size * 0.12); ctx.fill();
-  ctx.globalAlpha = 1;
-}
-function draw(){
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#1a2740'; ctx.fillRect(0, 0, W, H);
-  // board frame
-  ctx.fillStyle = '#0f172a'; rr(BX - 10, BY - 10, N * CELL + 20, N * CELL + 20, 14); ctx.fill();
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){
-    ctx.fillStyle = (x + y) % 2 ? '#243354' : '#273a5e';
-    rr(BX + x * CELL + 2, BY + y * CELL + 2, CELL - 4, CELL - 4, 8); ctx.fill();
-    if (grid && grid[y][x]) drawCell(BX + x * CELL, BY + y * CELL, CELL, grid[y][x], 1);
-  }
-  // flash cells (just-cleared)
-  for (const f of flashCells){ ctx.globalAlpha = Math.max(0, 0.8 - f.t * 2.4); ctx.fillStyle = '#fff'; rr(BX + f.x * CELL + 2, BY + f.y * CELL + 2, CELL - 4, CELL - 4, 8); ctx.fill(); }
-  ctx.globalAlpha = 1;
-  // ghost preview
-  if (drag){
-    const a = dragAnchor();
-    if (a){
-      const ok = canPlace(drag.piece.cells, a.x, a.y);
-      for (const [cx, cy] of drag.piece.cells){
-        const x = a.x + cx, y = a.y + cy;
-        if (x >= 0 && y >= 0 && x < N && y < N){
-          ctx.globalAlpha = 0.45; ctx.fillStyle = ok ? '#4ade80' : '#f87171';
-          rr(BX + x * CELL + 2, BY + y * CELL + 2, CELL - 4, CELL - 4, 8); ctx.fill(); ctx.globalAlpha = 1;
-        }
-      }
-      // would-clear highlight
-      if (ok){
-        const test = grid.map(row => row.slice());
-        for (const [cx, cy] of drag.piece.cells) test[a.y + cy][a.x + cx] = drag.piece.color;
-        ctx.fillStyle = 'rgba(255,255,255,.35)';
-        for (let y = 0; y < N; y++) if (test[y].every(v => v)) ctx.fillRect(BX, BY + y * CELL + CELL/2 - 2, N * CELL, 4);
-        for (let x = 0; x < N; x++){ let full = true; for (let y = 0; y < N; y++) if (!test[y][x]) full = false; if (full) ctx.fillRect(BX + x * CELL + CELL/2 - 2, BY, 4, N * CELL); }
-      }
-    }
-  }
+function draw(){ctx.save();ctx.clearRect(0,0,W,H);
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  ctx.fillStyle="#16223c";ctx.fillRect(-10,-10,W+20,H+20);
+  ctx.fillStyle="#0b1428";rr(BX-10,BY-10,N*CELL+20,N*CELL+20,16);ctx.fill();
+  const animMap={};placedAnim.forEach(a=>animMap[a.x+","+a.y]=a.t);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    ctx.fillStyle=(x+y)%2?"#223354":"#273c66";
+    rr(BX+x*CELL+2,BY+y*CELL+2,CELL-4,CELL-4,9);ctx.fill();
+    if(grid&&grid[y][x]){const t=animMap[x+","+y];
+      const sc=t==null?1:0.6+0.4*Math.min(1,t*6);
+      drawCell(BX+x*CELL,BY+y*CELL,CELL,grid[y][x],1,sc);}}
+  for(const f of flashCells){ctx.globalAlpha=Math.max(0,.85-f.t*2.6);ctx.fillStyle="#fff";
+    rr(BX+f.x*CELL+2,BY+f.y*CELL+2,CELL-4,CELL-4,9);ctx.fill();}
+  ctx.globalAlpha=1;
+  if(drag){const a=dragAnchor();if(a)ghostFor(drag.piece,a.x,a.y);}
+  else if(kbSel>=0&&tray&&tray[kbSel]&&state==="play")ghostFor(tray[kbSel],kbPos.x,kbPos.y);
   // tray
-  ctx.fillStyle = '#0f172a'; rr(46, TRAY_Y, W - 92, 168, 14); ctx.fill();
-  ctx.fillStyle = '#64748b'; ctx.font = '700 14px Segoe UI, Arial'; ctx.textAlign = 'center';
-  ctx.fillText('YOUR BLOCKS', W/2, TRAY_Y + 24);
-  if (tray) for (let i = 0; i < 3; i++){
-    const p = tray[i]; if (!p || (drag && drag.slot === i)) continue;
-    const r = trayPieceRect(i);
-    const dim = !anyFit(p);
-    for (const [cx, cy] of p.cells) drawCell(r.x + cx * MINI, r.y + cy * MINI, MINI, p.color, dim ? 0.35 : 1);
-  }
-  // dragged piece (full size, follows pointer, anchored on grabbed cell)
-  if (drag){
-    const px = drag.x - (drag.gx + 0.5) * CELL, py = drag.y - (drag.gy + 0.5) * CELL;
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
-    for (const [cx, cy] of drag.piece.cells) drawCell(px + cx * CELL, py + cy * CELL, CELL, drag.piece.color, 0.96);
-    ctx.restore();
-  }
-  // particles + popups
-  for (const pt of particles){ ctx.globalAlpha = 1 - pt.t / pt.life; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, 7); ctx.fill(); }
-  ctx.globalAlpha = 1;
-  for (const p of popups){
-    ctx.globalAlpha = Math.max(0, 1 - p.t / 1.1);
-    ctx.fillStyle = p.color; ctx.font = '800 30px Segoe UI, Arial'; ctx.textAlign = 'center';
-    ctx.fillText(p.text, p.x, p.y - p.t * 44);
-  }
-  ctx.globalAlpha = 1;
-}
-
-let last = performance.now();
-function loop(now){
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (state === 'play' || state === 'over'){
-    for (const pt of particles){ pt.t += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 380 * dt; }
-    particles = particles.filter(pt => pt.t < pt.life);
-    for (const p of popups) p.t += dt;
-    popups = popups.filter(p => p.t < 1.1);
-    for (const f of flashCells) f.t += dt;
-    flashCells = flashCells.filter(f => f.t < 0.35);
-  }
-  draw();
-  requestAnimationFrame(loop);
-}
-reset();
-state = 'start';
-requestAnimationFrame(loop);
+  ctx.fillStyle="#0b1428";rr(46,TRAY_Y,W-92,182,16);ctx.fill();
+  ctx.fillStyle="#647ca6";ctx.font="800 15px 'Segoe UI',Arial";ctx.textAlign="center";
+  ctx.fillText("YOUR BLOCKS — DRAG ONE UP",W/2,TRAY_Y+27);
+  if(tray)for(let i=0;i<3;i++){const p=tray[i];if(!p||(drag&&drag.slot===i))continue;
+    const r=trayRect(i),dim=!anyFit(p);
+    if(kbSel===i){ctx.strokeStyle="#ffb020";ctx.lineWidth=3;
+      rr(r.slotCx-86,TRAY_Y+40,172,128,14);ctx.stroke();}
+    const age=Math.min(1,(performance.now()-p.born)/260);
+    const bob=state==="play"&&!dim?Math.sin(performance.now()/480+i*2)*2.5:0;
+    for(const[cx,cy]of p.cells)
+      drawCell(r.x+cx*MINI,r.y+cy*MINI+bob,MINI,p.color,dim?.32:1,.6+.4*age);
+    ctx.fillStyle=dim?"#ff4757":"#647ca6";ctx.font="800 13px 'Segoe UI',Arial";
+    ctx.fillText(dim?"NO FIT":"key "+(i+1),r.slotCx,TRAY_Y+168);}
+  if(drag){const px=drag.x-(drag.gx+.5)*CELL,py=drag.y-(drag.gy+.5)*CELL;
+    ctx.save();ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=16;ctx.shadowOffsetY=8;
+    for(const[cx,cy]of drag.piece.cells)drawCell(px+cx*CELL,py+cy*CELL,CELL,drag.piece.color,.97);
+    ctx.restore();}
+  for(const p of particles){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+  ctx.globalAlpha=1;ctx.textAlign="center";
+  for(const p of popups){ctx.globalAlpha=Math.max(0,1-p.t/1.2);ctx.fillStyle=p.color;
+    ctx.font="900 "+(p.size||28)+"px 'Segoe UI',Arial";ctx.fillText(p.text,p.x,p.y-p.t*46);}
+  ctx.globalAlpha=1;ctx.restore();}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const p of particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;}
+  particles=particles.filter(p=>p.t<p.life);
+  for(const p of popups)p.t+=dt;popups=popups.filter(p=>p.t<1.2);
+  for(const f of flashCells)f.t+=dt;flashCells=flashCells.filter(f=>f.t<.35);
+  for(const a of placedAnim)a.t+=dt;placedAnim=placedAnim.filter(a=>a.t<.25);
+  shake=Math.max(0,shake-dt*30);
+  draw();requestAnimationFrame(loop);}
+reset();state="start";requestAnimationFrame(loop);
+window.__awg={get state(){return state},start:startGame,pause:togglePause,
+  demo(){startGame();
+    const layout=[[0,0,0],[1,0,3],[2,0,4],[5,0,1],[6,0,6],[7,0,2],
+      [0,1,4],[1,1,5],[6,1,3],[7,1,7],
+      [0,2,2],[7,2,5],
+      [1,3,7],[6,3,1],
+      [0,4,3],[1,4,4],[7,4,0],
+      [2,5,5],[6,5,0],[7,5,4],
+      [0,6,6],[1,6,1],[5,6,5],[6,6,2],
+      [1,7,1],[2,7,2],[3,7,3],[6,7,7],[7,7,0]];
+    layout.forEach(([x,y,c])=>grid[y][x]=COLORS[c]);
+    tray=[{cells:SHAPES[9],color:COLORS[3],born:0},
+          {cells:SHAPES[20],color:COLORS[7],born:0},
+          {cells:SHAPES[5],color:COLORS[4],born:0}];
+    score=3420;lines=38;streak=3;bestStreak=3;updateHUD();
+    drag={slot:1,piece:tray[1],gx:1,gy:0,x:BX+3.5*CELL,y:BY+3.5*CELL,lift:0};}};
 </script>
 </body>
 </html>

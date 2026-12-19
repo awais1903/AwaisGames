@@ -1,7 +1,7 @@
 {
   "name": "Color Rush",
   "cat": "puzzle",
-  "desc": "The word lies — trust the ink! A Stroop-effect sprint that tests how fast your brain can pick the real colour.",
+  "desc": "The word lies — trust the ink! A Stroop-effect sprint where streaks multiply your score as the timer drains.",
   "how": "The word lies — trust the INK colour! Tap the colour the word is written in before the timer drains. Streaks multiply your score.",
   "controls": "Mouse · Touch",
   "diff": "Hard",

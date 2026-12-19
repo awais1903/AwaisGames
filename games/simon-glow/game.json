@@ -1,7 +1,7 @@
 {
-  "name": "Simon Glow",
+  "name": "Glow Sequence",
   "cat": "puzzle",
-  "desc": "Watch the colours light up, then repeat the sequence from memory as it grows one step longer every round.",
+  "desc": "Watch the colours light up, then repeat the sequence from memory — every round adds one more. Shapes and numbers back up the colours.",
   "how": "Watch the colours light up, then repeat the sequence. It gets one step longer every round.",
   "controls": "Mouse · Touch",
   "diff": "Normal",

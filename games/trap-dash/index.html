@@ -16,7 +16,7 @@
   .stats b { color:#ffd94d; }
   .wrap { position:relative; width:100%; max-width:960px; }
   canvas { width:100%; display:block; border-radius:14px; background:#241a3d; box-shadow:0 10px 40px rgba(0,0,0,.55); touch-action:none; }
-  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(16,10,30,.88); border-radius:14px; padding:20px; z-index:5; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow-y:auto; text-align:center; background:rgba(16,10,30,.88); border-radius:14px; padding:20px; z-index:5; }
   .overlay h2 { font-size:38px; color:#c084fc; margin-bottom:10px; }
   .overlay p { font-size:16px; line-height:1.55; max-width:540px; color:#ddd2ff; }
   .overlay .big { font-size:20px; color:#ffd94d; font-weight:700; margin-top:8px; }
@@ -27,6 +27,21 @@
   .tbtn { position:absolute; bottom:12px; width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.35); color:#fff; font-size:24px; z-index:4; display:none; align-items:center; justify-content:center; user-select:none; }
   #btnL { left:12px; } #btnR { left:84px; } #btnJ { right:12px; }
   @media (pointer:coarse) { .tbtn { display:flex; } }
+  .iconbtn { background:#2d2150; color:#f3efff; border:1px solid #4a3a70; border-radius:10px; width:42px; height:42px; font-size:17px; cursor:pointer; font-family:inherit; }
+  .iconbtn:active { transform:scale(.94); }
+  .lvls { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; justify-content:center; }
+  .lvls button { background:#2d2150; color:#ddd2ff; border:1.5px solid #4a3a70; border-radius:12px; padding:10px 14px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .lvls button:disabled { opacity:.38; cursor:not-allowed; }
+  .lvls button:not(:disabled):hover { background:#3b2a6e; }
+  @media (max-width:620px){
+    .bar h1{font-size:18px} .stats{font-size:13px;gap:9px}
+    .overlay{position:fixed;inset:0;border-radius:0;z-index:20;justify-content:center;padding:20px}
+    .overlay h2{font-size:24px;margin-bottom:6px}
+    .overlay p{font-size:13.5px;line-height:1.45}
+    .overlay .big{font-size:16px}
+    .btn{font-size:16px;padding:11px 28px;margin-top:12px}
+    .hint{font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -37,6 +52,13 @@
       <div>Deaths <b id="uiDeaths">0</b></div>
       <div>Score <b id="uiScore">0</b></div>
       <div>Best <b id="uiBest">0</b></div>
+      <div>🪙 <b id="uiCoins">0</b></div>
+      <div>⏱ <b id="uiTime">0:00</b></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+      <button class="iconbtn" id="btnMute" title="Mute (M)" aria-label="Mute">🔊</button>
+      <button class="iconbtn" id="btnRestart" title="Restart level (R)" aria-label="Restart level">↻</button>
     </div>
   </div>
   <div class="wrap">
@@ -49,6 +71,7 @@
       <p>This castle <b>cheats</b>. Floors vanish, spikes pop out of nowhere, blocks slide away and even the exit door plays tricks. Run, jump, expect the worst — and laugh it off, because dying is instant and restarting is faster.</p>
       <p>⌨️ ◀ ▶ / A D to run • SPACE / W / ▲ to jump • Reach the wooden door!</p>
       <button class="btn" id="btnStart">▶ Enter the Castle</button>
+      <div class="lvls" id="lvlSelect"></div>
     </div>
     <div class="overlay hidden" id="ovWin">
       <h2>👑 Castle Beaten!</h2>
@@ -62,7 +85,7 @@
       <button class="btn" id="btnResume">▶ Resume</button>
     </div>
   </div>
-  <p class="hint">Trust nothing: pale floors crumble, quiet floors hide spikes • P pauses • R restarts the level</p>
+  <p class="hint">Trust nothing: pale cracked floors crumble, quiet floors hide spikes • P pause • M mute • R restart level</p>
 
 <script>
 'use strict';
@@ -74,6 +97,16 @@ cv.width = W * DPR; cv.height = H * DPR; ctx.scale(DPR, DPR);
 const BEST_KEY = 'awg-trap-dash-best';
 let best = +(localStorage.getItem(BEST_KEY) || 0);
 document.getElementById('uiBest').textContent = best;
+let unlocked = Math.min(4, +(localStorage.getItem('awg-trap-dash-unlocked') || 0));
+let totalCoins = 0, runTime = 0;
+let AC = null, muted = localStorage.getItem('awg-muted') === '1';
+function beep(f,d,type,v,slide){ if(muted) return; try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  const o=AC.createOscillator(), g=AC.createGain(); o.type=type||'triangle'; o.frequency.value=f;
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide), AC.currentTime+d);
+  g.gain.setValueAtTime(v||.055, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime+d);
+  o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+d); }catch(e){} }
+function setMute(m){ muted=m; localStorage.setItem('awg-muted', m?'1':'0'); document.getElementById('btnMute').textContent = m?'🔇':'🔊'; }
+function fmtTime(t){ const m=Math.floor(t/60), ss=Math.floor(t%60); return m+':'+String(ss).padStart(2,'0'); }
 
 // ---------- Levels: my own layouts + trap scripts ----------
 // # solid  F fake floor  ^ spikes  D door  P start  C coin  B ferry block  X hanging block
@@ -194,6 +227,8 @@ function updateHUD(){
   document.getElementById('uiDeaths').textContent = deaths;
   if (score > best){ best = score; localStorage.setItem(BEST_KEY, best); }
   document.getElementById('uiBest').textContent = best;
+  document.getElementById('uiCoins').textContent = totalCoins;
+  document.getElementById('uiTime').textContent = fmtTime(runTime);
 }
 function burst(x, y, color, n, spd){
   for (let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, s = (0.3+Math.random()*0.7)*spd;
@@ -202,7 +237,7 @@ function burst(x, y, color, n, spd){
 function die(){
   burst(P.x + P.w/2, P.y + P.h/2, '#fb7185', 24, 300);
   deaths++; score = Math.max(0, score - 30);
-  quip = QUIPS[Math.floor(Math.random() * QUIPS.length)]; quipT = 1.6; shake = 7;
+  quip = QUIPS[Math.floor(Math.random() * QUIPS.length)]; quipT = 1.6; shake = 7; beep(220,.28,'sawtooth',.07,-150);
   loadLevel(levelIdx, true); updateHUD();
 }
 function isSolid(c, r){
@@ -218,9 +253,11 @@ function tileAt(px, py){ return grid[Math.floor(py / T)] && grid[Math.floor(py /
 
 // ---------- Input ----------
 window.addEventListener('keydown', e => {
+  if (!e.repeat && ['ArrowUp','KeyW','Space'].includes(e.code) && state === 'play') P.jumpBuf = 0.12;
   keys[e.code] = true;
   if (['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)) e.preventDefault();
-  if (e.code === 'KeyP') togglePause();
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (e.code === 'KeyM') setMute(!muted);
   if (e.code === 'KeyR' && state === 'play') loadLevel(levelIdx, true);
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
@@ -229,22 +266,36 @@ function bindBtn(id, set){
   el.addEventListener('pointerdown', e => { e.preventDefault(); set(true); });
   ['pointerup','pointerleave','pointercancel'].forEach(ev => el.addEventListener(ev, () => set(false)));
 }
-bindBtn('btnL', v => touchL = v); bindBtn('btnR', v => touchR = v); bindBtn('btnJ', v => touchJ = v);
+bindBtn('btnL', v => touchL = v); bindBtn('btnR', v => touchR = v); bindBtn('btnJ', v => { touchJ = v; if(v && state==='play') P.jumpBuf = 0.12; });
 function togglePause(){
   if (state === 'play'){ state = 'pause'; document.getElementById('ovPause').classList.remove('hidden'); }
   else if (state === 'pause'){ state = 'play'; document.getElementById('ovPause').classList.add('hidden'); }
 }
-document.getElementById('btnStart').onclick = () => { document.getElementById('ovStart').classList.add('hidden'); score = 0; deaths = 0; levelIdx = 0; loadLevel(0); state = 'play'; };
-document.getElementById('btnAgain').onclick = () => { document.getElementById('ovWin').classList.add('hidden'); score = 0; deaths = 0; levelIdx = 0; loadLevel(0); state = 'play'; };
+function startRun(fromLevel){ document.getElementById('ovStart').classList.add('hidden'); document.getElementById('ovWin').classList.add('hidden');
+  score = 0; deaths = 0; totalCoins = 0; runTime = 0; levelIdx = fromLevel; loadLevel(fromLevel); state = 'play'; updateHUD(); beep(587,.12,'triangle',.06); }
+function buildLvlSelect(){ const box = document.getElementById('lvlSelect'); box.innerHTML = '';
+  LEVELS.forEach((L,i)=>{ const b=document.createElement('button');
+    b.textContent = (i<=unlocked ? '▶ ' : '🔒 ') + 'Level ' + (i+1);
+    b.title = L.name; b.disabled = i > unlocked;
+    b.onclick = () => startRun(i); box.appendChild(b); }); }
+function confettiBurst(){ for(let i=0;i<5;i++) burst(140+i*170, 150+((i*67)%160), ['#c084fc','#fb7185','#ffd94d','#4ade80','#38bdf8'][i], 22, 300); }
+document.getElementById('btnStart').onclick = () => startRun(0);
+document.getElementById('btnAgain').onclick = () => startRun(0);
 document.getElementById('btnResume').onclick = togglePause;
+document.getElementById('btnPause').onclick = togglePause;
+document.getElementById('btnMute').onclick = () => setMute(!muted);
+document.getElementById('btnRestart').onclick = () => { if(state==='play'||state==='pause'){ document.getElementById('ovPause').classList.add('hidden'); state='play'; loadLevel(levelIdx, true); } };
+setMute(muted); buildLvlSelect();
+document.addEventListener('visibilitychange', () => { if(document.hidden && state==='play') togglePause(); });
 
 // ---------- Physics ----------
 function step(dt){
-  levelTime += dt;
+  levelTime += dt; runTime += dt;
+  if (((runTime*10)|0) !== step._t){ step._t = (runTime*10)|0; document.getElementById('uiTime').textContent = fmtTime(runTime); }
   const left = keys['ArrowLeft'] || keys['KeyA'] || touchL;
   const right = keys['ArrowRight'] || keys['KeyD'] || touchR;
   const jumpHeld = keys['ArrowUp'] || keys['KeyW'] || keys['Space'] || touchJ;
-  if (jumpHeld) P.jumpBuf = 0.1; else P.jumpBuf = Math.max(0, P.jumpBuf - dt);
+  P.jumpBuf = Math.max(0, P.jumpBuf - dt); // set on press edge in input handlers
 
   P.vx = 0;
   if (left){ P.vx = -265; P.face = -1; }
@@ -291,7 +342,7 @@ function step(dt){
 
   // jumping
   if (P.jumpBuf > 0 && P.coyote > 0){
-    P.vy = -865; P.coyote = 0; P.jumpBuf = 0; burst(P.x + P.w/2, P.y + P.h, '#c4b5fd', 6, 110);
+    P.vy = -865; P.coyote = 0; P.jumpBuf = 0; beep(494,.1,'sine',.035,180); burst(P.x + P.w/2, P.y + P.h, '#c4b5fd', 6, 110);
   }
   if (!jumpHeld && P.vy < -330) P.vy = -330; // variable jump height
 
@@ -301,7 +352,7 @@ function step(dt){
     for (const c of [cL, cR]){
       if (grid[rB] && grid[rB][c] === 'F'){
         const fs = fakeState[key2(c, rB)];
-        if (fs && !fs.gone){ fs.t += dt; if (fs.t > 0.16){ fs.gone = true; fs.respawn = 2.4; burst(c*T + 24, rB*T + OY + 40, '#d6c48f', 10, 170); } }
+        if (fs && !fs.gone){ fs.t += dt; if (fs.t > 0.16){ fs.gone = true; fs.respawn = 2.4; burst(c*T + 24, rB*T + 40, '#d6c48f', 10, 170); } }
       }
     }
   }
@@ -313,13 +364,13 @@ function step(dt){
     if (!tr.fired && pCol >= tr.col){
       tr.fired = true;
       if (tr.type === 'vanish') tr.timer = tr.delay || 0;
-      if (tr.type === 'pop') for (const [c, r] of tr.cells) popState[key2(c, r)] = 0;
+      if (tr.type === 'pop'){ for (const [c, r] of tr.cells) popState[key2(c, r)] = 0; beep(1568,.07,'square',.03); }
       if (tr.type === 'drop') for (const d of dropBlocks) if (d.c === tr.cell[0] && d.r === tr.cell[1]) d.falling = true;
-      if (tr.type === 'door'){ doorC += tr.dx; burst(doorC*T + 24, doorR*T + OY + 20, '#c084fc', 14, 160); }
+      if (tr.type === 'door'){ doorC += tr.dx; burst(doorC*T + 24, doorR*T + 20, '#c084fc', 14, 160); }
     }
     if (tr.type === 'vanish' && tr.fired && tr.timer > -99){
       tr.timer -= dt;
-      if (tr.timer <= 0){ for (const [c, r] of tr.cells){ goneCells.add(key2(c, r)); burst(c*T + 24, r*T + OY + 24, '#a8a29e', 7, 140); } tr.timer = -99; }
+      if (tr.timer <= 0){ for (const [c, r] of tr.cells){ goneCells.add(key2(c, r)); burst(c*T + 24, r*T + 24, '#a8a29e', 7, 140); } tr.timer = -99; }
     }
   }
   for (const k in popState) if (popState[k] < 1) popState[k] = Math.min(1, popState[k] + dt / 0.28);
@@ -338,19 +389,19 @@ function step(dt){
   // coins
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++){
     if (grid[r][c] === 'C' && !coinsTaken.has(key2(c, r)) && overlap(P, { x: c*T + 10, y: r*T + 10, w: 28, h: 28 })){
-      coinsTaken.add(key2(c, r)); score += 40; burst(c*T + 24, r*T + OY + 24, '#ffd94d', 9, 160); updateHUD();
+      coinsTaken.add(key2(c, r)); score += 40; totalCoins++; beep(1318,.12,'sine',.06); burst(c*T + 24, r*T + 24, '#ffd94d', 9, 160); updateHUD();
     }
   }
   // door
   if (overlap(P, { x: doorC*T + 5, y: (doorR - 1)*T, w: T - 10, h: T * 2 })){
-    score += Math.max(120, 800 - Math.floor(levelTime) * 12); updateHUD();
+    score += Math.max(120, 800 - Math.floor(levelTime) * 12); beep(659,.16,'triangle',.07); setTimeout(()=>beep(988,.22,'triangle',.07),130); updateHUD();
     burst(doorC*T + 24, doorR*T, '#4ade80', 26, 280);
     if (levelIdx === LEVELS.length - 1){
-      state = 'win';
-      document.getElementById('winText').textContent = 'You escaped all ' + LEVELS.length + ' trapped halls with only ' + deaths + ' death' + (deaths === 1 ? '' : 's') + '. The castle demands a rematch.';
+      state = 'win'; unlocked=4; localStorage.setItem('awg-trap-dash-unlocked',4); buildLvlSelect(); confettiBurst();
+      document.getElementById('winText').textContent = 'You escaped all ' + LEVELS.length + ' trapped halls in ' + fmtTime(runTime) + ' with ' + deaths + ' death' + (deaths === 1 ? '' : 's') + ' and ' + totalCoins + ' coins. The castle demands a rematch.';
       document.getElementById('winScore').textContent = 'Final Score: ' + score + '  •  Best: ' + best;
       document.getElementById('ovWin').classList.remove('hidden');
-    } else { levelIdx++; loadLevel(levelIdx, true); }
+    } else { levelIdx++; if(levelIdx>unlocked){ unlocked=levelIdx; localStorage.setItem('awg-trap-dash-unlocked',unlocked); buildLvlSelect(); } loadLevel(levelIdx, true); }
     return;
   }
   for (const pt of particles){ pt.t += dt; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.vy += 480*dt; }
@@ -460,6 +511,8 @@ function draw(){
   }
   // door
   const dx = doorC * T, dy = (doorR - 1) * T;
+  ctx.fillStyle = 'rgba(74,222,128,' + (0.13 + 0.08*Math.sin(performance.now()/280)) + ')';
+  rr(dx - 7, dy - 9, T + 14, T * 2 + 14, 14); ctx.fill();
   ctx.fillStyle = '#92400e'; rr(dx + 3, dy, T - 6, T * 2, 8); ctx.fill();
   ctx.fillStyle = '#b45309'; rr(dx + 9, dy + 10, T - 18, T * 2 - 20, 5); ctx.fill();
   ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(dx + T - 13, dy + T, 4, 0, 7); ctx.fill();
@@ -470,9 +523,13 @@ function draw(){
   ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.arc(0, -P.h/2 + 10, 12, 0, 7); ctx.fill();
   ctx.fillStyle = '#ffedd5'; ctx.beginPath(); ctx.arc(2 * P.face, -P.h/2 + 12, 8, 0, 7); ctx.fill();
   ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(5 * P.face, -P.h/2 + 12, 3, 0, 7); ctx.fill();
+  const runPh = P.grounded && Math.abs(P.vx) > 10 ? Math.sin(performance.now()/70) * 7 : 0;
+  ctx.fillStyle = '#7c2d12';
+  rr(-11 + runPh, P.h/2 - 7, 11, 7, 3); ctx.fill();
+  rr(1 - runPh, P.h/2 - 7, 11, 7, 3); ctx.fill();
   ctx.restore();
   // particles
-  for (const pt of particles){ ctx.globalAlpha = 1 - pt.t / pt.life; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y - OY, pt.r, 0, 7); ctx.fill(); }
+  for (const pt of particles){ ctx.globalAlpha = 1 - pt.t / pt.life; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
   ctx.restore();
   // texts

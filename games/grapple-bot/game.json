@@ -1,7 +1,7 @@
 {
   "name": "Grapple Bot",
   "cat": "arcade",
-  "desc": "Swing from anchor to anchor with a grappling hook, snatch the gold bolts and reach the flag across 4 levels.",
+  "desc": "Fire your hook at glowing anchors and swing through 4 levels, collecting bolts against the clock. An original AwaisGames swing-'em-up.",
   "how": "Hold mouse, touch or Space to fire the hook and swing — release to fly! Nudge with the arrow keys, snatch gold bolts and reach the flag in all 4 levels.",
   "controls": "Hold mouse, touch or Spacebar to swing · Arrow keys to nudge",
   "diff": "Hard",

@@ -1,7 +1,7 @@
 {
   "name": "Breakout Smash",
   "cat": "arcade",
-  "desc": "Bounce the ball off your paddle and smash through every brick in this fast, colourful brick-breaker.",
+  "desc": "Bounce the ball off your paddle, smash every brick, and catch falling capsules for a wider paddle or a slower ball.",
   "how": "Move the paddle with mouse, touch or arrow keys. Bounce the ball and smash every brick.",
   "controls": "Mouse · Touch · Arrow keys",
   "diff": "Normal",

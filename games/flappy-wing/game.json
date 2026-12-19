@@ -1,7 +1,7 @@
 {
   "name": "Flappy Wing",
   "cat": "arcade",
-  "desc": "One tap, one flap. Thread your little bird through the pipe gaps and see how far your reflexes take you.",
+  "desc": "One tap, one flap — thread the little bird through the bamboo gates. Every gate is a point, and it gets faster and tighter as you fly.",
   "how": "Click, tap or press Space to flap. Thread the pipes and chase a high score.",
   "controls": "Click · Tap · Spacebar",
   "diff": "Hard",

@@ -1,60 +1,185 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Memory Match — Play Free on AwaisGames</title>
-<meta name="description" content="Memory Match: flip the cards and find all 8 pairs in as few moves as possible. An original AwaisGames build.">
+<meta name="description" content="Memory Match: flip the cards, find every pair, build streaks and beat your best. An original AwaisGames build.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
-.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
-.top h1{font-size:1.25rem;flex:1;text-align:center}
-.btn{background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
-.bar{display:flex;gap:10px;width:100%;max-width:440px;margin-bottom:12px}
-.box{flex:1;background:#241447;border-radius:12px;padding:8px;text-align:center}
-.box b{font-size:1.2rem}.box span{display:block;font-size:.7rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px}
-#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(94vw,400px)}
-.card{aspect-ratio:3/3.6;border:none;border-radius:14px;cursor:pointer;font-size:clamp(1.6rem,8vw,2.4rem);display:flex;align-items:center;justify-content:center;font-family:inherit;transition:transform .18s, background .18s;background:#7c3aed;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
-.card .back{font-weight:900;font-size:1.4rem;opacity:.85}
-.card.face{background:#241447;transform:rotateY(360deg)}
-.card.done{background:#14532d;cursor:default;box-shadow:0 0 0 2px #4ade80 inset}
-#msg{margin-top:14px;font-weight:700;min-height:1.3em;text-align:center}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#170b33;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+.top{width:100%;max-width:520px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top a{color:#d8b4fe;text-decoration:none;font-weight:800;font-size:.9rem;background:#2a1656;padding:8px 12px;border-radius:999px}
+.top h1{font-size:clamp(1.1rem,5vw,1.45rem);flex:1;text-align:center}.top h1 span{color:#c084fc}
+.icobtn{width:42px;height:42px;border-radius:12px;border:none;background:#2a1656;color:#fff;font-size:1.05rem;cursor:pointer;font-weight:900}
+.icobtn:active{transform:scale(.94)}
+.bar{display:flex;gap:8px;width:100%;max-width:520px;margin-bottom:10px}
+.box{flex:1;background:#241447;border:2px solid #3b2273;border-radius:14px;padding:7px 4px;text-align:center}
+.box b{font-size:1.15rem}.box span{display:block;font-size:.62rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px;font-weight:800}
+.box.hot{border-color:#facc15}.box.hot b{color:#fde047}
+.diffs{display:flex;gap:8px;margin-bottom:12px}
+.diff{border:2px solid #3b2273;background:#241447;color:#d8b4fe;font-weight:900;padding:8px 16px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:.9rem}
+.diff.on{background:#7c3aed;border-color:#a78bfa;color:#fff}
+.wrap{position:relative;width:min(94vw,500px)}
+#grid{display:grid;gap:10px;width:100%}
+#grid.c4{grid-template-columns:repeat(4,1fr)}#grid.c6{grid-template-columns:repeat(6,1fr)}
+.card{aspect-ratio:3/3.7;border:none;background:none;cursor:pointer;padding:0;perspective:600px;font-family:inherit}
+.card .inner{display:block;position:relative;width:100%;height:100%;transition:transform .42s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.card.face .inner{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{background:#7c3aed;box-shadow:0 6px 0 #4c1d95,0 10px 18px rgba(0,0,0,.4);color:#e9d5ff;font-weight:900;font-size:1.5rem}
+.back::after{content:"";position:absolute;inset:7px;border:2px dashed rgba(233,213,255,.55);border-radius:9px}
+.card:hover .back{background:#8b4cf0}
+.front{background:#fff7ed;transform:rotateY(180deg);box-shadow:0 6px 0 #d6c7b2}
+.front svg{width:62%;height:62%}
+.card.done{cursor:default}
+.card.done .front{background:#dcfce7;box-shadow:0 0 0 3px #4ade80 inset,0 6px 0 #166534}
+.card.pop .inner{animation:pop .45s ease}
+@keyframes pop{40%{scale:1.14}}
+.card.wrong .inner{animation:shake .4s ease}
+@keyframes shake{25%{translate:-5px}55%{translate:5px}80%{translate:-3px}}
+.card:focus-visible{outline:3px solid #facc15;outline-offset:2px;border-radius:14px}
+.ov{position:absolute;inset:-6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(18,8,42,.9);border-radius:18px;padding:18px;z-index:5}
+.ov h2{font-size:clamp(1.5rem,6vw,2.1rem);color:#c084fc;margin-bottom:8px}
+.ov p{color:#e9d5ff;line-height:1.55;max-width:380px}
+.bigbtn{margin-top:16px;background:#7c3aed;color:#fff;border:none;font-size:1.05rem;font-weight:900;padding:13px 32px;border-radius:999px;cursor:pointer;box-shadow:0 5px 0 #4c1d95;font-family:inherit}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #4c1d95}
+.hidden{display:none!important}
+.stats{display:flex;gap:22px;margin-top:10px;font-weight:800}.stats b{color:#fde047;font-size:1.3rem}
+.stars{font-size:2.2rem;letter-spacing:6px;color:#facc15}
+#msg{margin-top:14px;font-weight:800;min-height:1.3em;text-align:center;color:#e9d5ff}
+.hint{color:#9d86cc;font-size:.83rem;text-align:center;margin-top:4px}
 .credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
-</style>
-</head>
-<body>
-<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Memory Match</h1><button class="btn" id="restart">Restart</button></div>
-<div class="bar"><div class="box"><span>Moves</span><b id="moves">0</b></div><div class="box"><span>Pairs</span><b id="pairs">0 / 8</b></div><div class="box"><span>Best Moves</span><b id="best">–</b></div></div>
-<div id="grid"></div>
-<div id="msg">Flip two cards — find the matching pairs!</div>
-<p class="credit">Original build by AwaisGames · classic concentration mechanics.</p>
+.confetti{position:absolute;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:6}
+</style></head><body>
+<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>MEMORY <span>MATCH</span></h1>
+<button class="icobtn" id="btnPause" title="Pause (P)" aria-label="Pause">❚❚</button>
+<button class="icobtn" id="btnMute" title="Mute (M)" aria-label="Mute">🔊</button>
+<button class="icobtn" id="btnRestart" title="Restart (R)" aria-label="Restart">↻</button></div>
+<div class="bar">
+<div class="box"><span>Moves</span><b id="moves">0</b></div>
+<div class="box"><span>Pairs</span><b id="pairs">0/8</b></div>
+<div class="box"><span>Time</span><b id="time">0:00</b></div>
+<div class="box" id="streakBox"><span>Streak 🔥</span><b id="streak">0</b></div>
+<div class="box"><span>Best</span><b id="best">–</b></div></div>
+<div class="diffs">
+<button class="diff" data-d="easy">Easy · 6</button>
+<button class="diff on" data-d="normal">Normal · 8</button>
+<button class="diff" data-d="hard">Hard · 12</button></div>
+<div class="wrap" id="wrap">
+<div id="grid" class="c4"></div>
+<div class="ov hidden" id="ovWin"><h2 id="winTitle">🏆 All Pairs Found!</h2>
+<div class="stars" id="stars">★★★</div><p id="winText"></p>
+<div class="stats"><div>Moves<br><b id="winMoves">0</b></div><div>Time<br><b id="winTime">0:00</b></div><div>Best<br><b id="winBest">–</b></div></div>
+<button class="bigbtn" id="btnAgain">↻ Play Again</button></div>
+<div class="ov hidden" id="ovPause"><h2>⏸ Paused</h2><p>Cards hidden — no peeking! 😉</p>
+<button class="bigbtn" id="btnResume">▶ Resume</button></div>
+</div>
+<div id="msg">Memorise the cards…</div>
+<p class="hint">Flip two cards at a time. Match in a row to build a streak — fewer moves earns more stars.</p>
+<p class="credit">Original build by AwaisGames</p>
 <script>
 "use strict";
-const ICONS=["🚀","🎮","🍕","🐙","🎸","🏆","🦄","🍩"];
-const gridEl=document.getElementById("grid");
-let first=null,lock=false,moves,pairs,best=+(localStorage.getItem("memory-best")||0);
-if(best)document.getElementById("best").textContent=best;
-function reset(){moves=0;pairs=0;first=null;lock=false;
-  document.getElementById("moves").textContent=0;document.getElementById("pairs").textContent="0 / 8";
-  document.getElementById("msg").textContent="Flip two cards — find the matching pairs!";
-  const deck=[...ICONS,...ICONS].sort(()=>Math.random()-.5);
-  gridEl.innerHTML="";
-  deck.forEach(icon=>{const b=document.createElement("button");b.className="card";b.dataset.icon=icon;
-    b.innerHTML='<span class="back">?</span>';
-    b.addEventListener("click",()=>flip(b));gridEl.appendChild(b);});}
-function flip(b){if(lock||b.classList.contains("face"))return;
-  b.classList.add("face");b.textContent=b.dataset.icon;
-  if(!first){first=b;return;}
-  moves++;document.getElementById("moves").textContent=moves;
-  if(first.dataset.icon===b.dataset.icon){first.classList.add("done");b.classList.add("done");first=null;pairs++;
-    document.getElementById("pairs").textContent=pairs+" / 8";
-    if(pairs===8){document.getElementById("msg").textContent="🏆 All pairs found in "+moves+" moves!";
-      if(!best||moves<best){best=moves;localStorage.setItem("memory-best",best);document.getElementById("best").textContent=best;}}}
-  else{lock=true;const a=first;first=null;setTimeout(()=>{a.classList.remove("face");b.classList.remove("face");a.innerHTML='<span class="back">?</span>';b.innerHTML='<span class="back">?</span>';lock=false;},750);}}
-document.getElementById("restart").addEventListener("click",reset);
+const $=id=>document.getElementById(id);
+let muted=localStorage.getItem("awg-muted")==="1";
+let AC=null;function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.11,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+const sFlip=()=>beep(600,.07,"triangle",.07),sMatch=()=>{beep(784,.1);setTimeout(()=>beep(1046,.16),80);},
+sWrong=()=>beep(220,.16,"triangle",.08),sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2,"triangle",.12),i*120));};
+function paintMute(){$("btnMute").textContent=muted?"🔇":"🔊";}paintMute();
+// original flat SVG icons
+const P=(d,c)=>'<svg viewBox="0 0 100 100"><path d="'+d+'" fill="'+c+'"/></svg>';
+const ICONS=[
+ P("M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z","#f59e0b"),               // star
+ P("M50 90 C20 64 8 46 8 30 C8 15 19 6 32 6 C42 6 49 12 50 18 C51 12 58 6 68 6 C81 6 92 15 92 30 C92 46 80 64 50 90 Z","#ef4444"), // heart
+ P("M55 4 L18 56 L42 56 L36 96 L82 40 L56 40 Z","#eab308"),                                            // bolt
+ P("M68 8 A40 40 0 1 0 92 62 A32 32 0 0 1 68 8 Z","#6366f1"),                                           // moon
+ P("M50 6 L88 34 L50 94 L12 34 Z M12 34 H88 M50 94 L34 34 L50 6 L66 34 Z","#06b6d4"),                    // gem
+ P("M50 92 C50 60 50 34 50 12 M50 44 C34 44 18 34 14 14 C34 14 48 24 50 44 M50 60 C66 60 82 50 86 30 C66 30 52 40 50 60","#22c55e"), // leaf-ish
+ P("M10 78 L16 30 L38 52 L50 22 L62 52 L84 30 L90 78 Z M10 86 H90 V94 H10 Z","#f97316"),                  // crown
+ P("M38 78 a14 11 0 1 1 -4 -10 V18 l44 -8 v52 a14 11 0 1 1 -4 -10 V24 l-36 7 Z","#a855f7"),              // music
+ P("M50 8 a42 42 0 1 0 0 84 a42 42 0 1 0 0 -84 M50 8 a20 42 0 0 1 0 84 a20 42 0 0 1 0 -84 M10 38 H90 M10 62 H90","#0ea5e9"), // globe
+ P("M50 6 C66 20 74 38 74 56 L88 74 L66 68 C60 78 40 78 34 68 L12 74 L26 56 C26 38 34 20 50 6 Z M50 30 a9 9 0 1 0 0 18 a9 9 0 1 0 0 -18","#ec4899"), // rocket
+ P("M28 92 V44 a22 22 0 0 1 44 0 V92 H58 V44 a8 8 0 0 0 -16 0 V92 Z","#14b8a6"),                          // magnet/arch
+ P("M50 8 a16 16 0 0 1 16 16 c14 3 24 13 24 27 a24 24 0 0 1 -24 24 H34 a24 24 0 0 1 -24 -24 c0 -14 10 -24 24 -27 a16 16 0 0 1 16 -16 Z","#f43f5e") // balloon/blob
+];
+const DIFFS={easy:{pairs:6,cols:"c4",peek:1500},normal:{pairs:8,cols:"c4",peek:1800},hard:{pairs:12,cols:"c6",peek:2400}};
+let diff="normal",first=null,lock=true,moves,pairs,streak,bestStreak,seconds,timerId,paused=false,started=false,peekTimer;
+function bestKey(){return "memory-best-"+diff;}
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function reset(){
+ clearInterval(timerId);clearTimeout(peekTimer);
+ const D=DIFFS[diff];moves=0;pairs=0;streak=0;bestStreak=0;seconds=0;first=null;lock=true;paused=false;started=false;
+ $("moves").textContent=0;$("pairs").textContent="0/"+D.pairs;$("time").textContent="0:00";$("streak").textContent=0;
+ $("streakBox").classList.remove("hot");
+ const best=+(localStorage.getItem(bestKey())||0);$("best").textContent=best||"–";
+ $("ovWin").classList.add("hidden");$("ovPause").classList.add("hidden");
+ $("msg").textContent="👀 Memorise the cards…";
+ const grid=$("grid");grid.className=D.cols;grid.innerHTML="";
+ const deck=shuffle([...Array(D.pairs).keys(),...Array(D.pairs).keys()]);
+ deck.forEach(icon=>{
+   const b=document.createElement("button");b.className="card face";b.dataset.icon=icon;
+   b.setAttribute("aria-label","memory card");
+   b.innerHTML='<span class="inner"><span class="side back">?</span><span class="side front">'+ICONS[icon]+"</span></span>";
+   b.addEventListener("click",()=>flip(b));grid.appendChild(b);});
+ peekTimer=setTimeout(()=>{document.querySelectorAll(".card").forEach(c=>c.classList.remove("face"));
+   lock=false;$("msg").textContent="Flip two cards — find the matching pairs!";},D.peek);
+}
+function startTimer(){if(started)return;started=true;
+ timerId=setInterval(()=>{if(!paused){seconds++;$("time").textContent=fmt(seconds);}},1000);}
+function flip(b){
+ if(lock||paused||b.classList.contains("face"))return;
+ startTimer();sFlip();b.classList.add("face");
+ if(!first){first=b;return;}
+ moves++;$("moves").textContent=moves;
+ const a=first;first=null;
+ if(a.dataset.icon===b.dataset.icon){
+   pairs++;streak++;bestStreak=Math.max(bestStreak,streak);
+   $("pairs").textContent=pairs+"/"+DIFFS[diff].pairs;$("streak").textContent=streak;
+   $("streakBox").classList.toggle("hot",streak>=2);
+   a.classList.add("done","pop");b.classList.add("done","pop");sMatch();
+   $("msg").textContent=streak>=3?"🔥 "+streak+" in a row — unstoppable!":streak===2?"✨ Two in a row! Keep the streak!":"✅ Match! "+(DIFFS[diff].pairs-pairs)+" pairs to go.";
+   if(pairs===DIFFS[diff].pairs)win();
+ }else{
+   streak=0;$("streak").textContent=0;$("streakBox").classList.remove("hot");
+   lock=true;a.classList.add("wrong");b.classList.add("wrong");sWrong();
+   $("msg").textContent="❌ Not a pair — remember those spots!";
+   setTimeout(()=>{a.classList.remove("face","wrong");b.classList.remove("face","wrong");lock=false;},820);
+ }
+}
+function win(){
+ clearInterval(timerId);sWin();confetti();
+ const D=DIFFS[diff],prev=+(localStorage.getItem(bestKey())||0),isBest=!prev||moves<prev;
+ if(isBest)localStorage.setItem(bestKey(),moves);
+ const stars=moves<=D.pairs*1.6?3:moves<=D.pairs*2.4?2:1;
+ $("stars").textContent="★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars);
+ $("winTitle").textContent=isBest?"🏆 New Best — All Pairs!":"🏆 All Pairs Found!";
+ $("winText").textContent="Best streak 🔥 "+bestStreak+" · "+(stars===3?"A razor-sharp memory!":stars===2?"Sharp memory — 3 stars is within reach.":"Every pair found. Try for fewer moves!");
+ $("winMoves").textContent=moves;$("winTime").textContent=fmt(seconds);
+ $("winBest").textContent=isBest?moves:prev;$("best").textContent=isBest?moves:prev;
+ $("msg").textContent="🏆 All pairs found in "+moves+" moves!";
+ setTimeout(()=>$("ovWin").classList.remove("hidden"),650);
+}
+function confetti(){
+ const wrap=$("wrap"),cols=["#facc15","#c084fc","#4ade80","#38bdf8","#f472b6"];
+ for(let i=0;i<42;i++){const s=document.createElement("span");s.className="confetti";
+  s.style.background=cols[i%cols.length];s.style.left=(Math.random()*96)+"%";s.style.top="-16px";
+  wrap.appendChild(s);
+  s.animate([{transform:"translateY(0) rotate(0)",opacity:1},
+    {transform:"translateY("+(wrap.offsetHeight+40)+"px) rotate("+(360+Math.random()*540)+"deg)",opacity:.9}],
+    {duration:1500+Math.random()*1100,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>s.remove();}
+}
+function togglePause(){
+ if($("ovWin").classList.contains("hidden")===false)return;
+ paused=!paused;$("ovPause").classList.toggle("hidden",!paused);}
+document.querySelectorAll(".diff").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".diff").forEach(x=>x.classList.remove("on"));btn.classList.add("on");
+ diff=btn.dataset.d;reset();}));
+function toggleMute(){muted=!muted;localStorage.setItem("awg-muted",muted?"1":"0");paintMute();}
+$("btnMute").onclick=toggleMute;$("btnPause").onclick=togglePause;
+$("btnRestart").onclick=reset;$("btnAgain").onclick=reset;$("btnResume").onclick=togglePause;
+document.addEventListener("keydown",e=>{
+ if(e.key==="p"||e.key==="P"||e.key==="Escape")togglePause();
+ if(e.key==="m"||e.key==="M")toggleMute();
+ if(e.key==="r"||e.key==="R")reset();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&started&&!paused&&pairs<DIFFS[diff].pairs)togglePause();});
 reset();
-</script>
-</body>
-</html>
+</script></body></html>

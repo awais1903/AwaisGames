@@ -1,7 +1,7 @@
 {
   "name": "Neon 2048",
   "cat": "puzzle",
-  "desc": "Slide the numbered tiles, merge matching pairs and chase the legendary 2048 tile in this slick neon take on the classic number puzzle.",
+  "desc": "Slide and merge matching tiles to build the legendary 2048 — with an undo button for the one move you regret.",
   "how": "Arrow keys or swipe to slide the tiles. Match two of a number to double it — reach 2048!",
   "controls": "Arrow keys · WASD · Swipe",
   "diff": "Normal",

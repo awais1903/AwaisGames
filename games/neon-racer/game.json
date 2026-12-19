@@ -1,7 +1,7 @@
 {
   "name": "Neon Racer",
   "cat": "racing",
-  "desc": "Weave through night traffic in a neon lane-dodger — near misses earn bonus points, but one crash ends the run.",
+  "desc": "Dodge the traffic in a neon lane-racer — near misses build your combo multiplier, crashes end the run.",
   "how": "Arrow keys or touch buttons to change lanes and dodge traffic. Near misses earn bonus points.",
   "controls": "Arrow keys · Touch buttons",
   "diff": "Normal",

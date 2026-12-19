@@ -1,7 +1,7 @@
 {
-  "name": "Mine Sweeper",
+  "name": "Minefield Logic",
   "cat": "puzzle",
-  "desc": "A grid of hidden mines and only logic to protect you. Read the numbers, flag the danger and clear the whole board.",
+  "desc": "Pure logic, no guessing needed: read the numbers, flag the mines and clear the board across Beginner, Tricky and Expert grids.",
   "how": "Click a square to reveal it. Numbers tell how many mines touch it — flag the mines, clear the board.",
   "controls": "Mouse · Touch",
   "diff": "Hard",

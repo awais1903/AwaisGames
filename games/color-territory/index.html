@@ -6,335 +6,340 @@
 <title>Color Territory — Play Free on AwaisGames</title>
 <meta name="description" content="Play Color Territory free: draw glowing trails, close the loop and claim the arena against 3 AI rivals. An original AwaisGames game.">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { background:#101827; color:#eef4ff; font-family:'Segoe UI',system-ui,Arial,sans-serif; }
-  body { display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:10px; }
-  .bar { width:100%; max-width:720px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 4px; flex-wrap:wrap; }
-  .bar h1 { font-size:22px; letter-spacing:.5px; color:#4ade80; }
-  .bar h1 span { color:#f472b6; }
-  .stats { display:flex; gap:13px; font-size:15px; font-weight:600; flex-wrap:wrap; }
-  .stats b { color:#ffd94d; }
-  .chips { width:100%; max-width:720px; display:flex; gap:8px; padding:2px 4px 8px; flex-wrap:wrap; }
-  .chip { font-size:13.5px; font-weight:700; padding:4px 12px; border-radius:999px; color:#0b1120; }
-  .wrap { position:relative; width:100%; max-width:720px; }
-  canvas { width:100%; display:block; border-radius:14px; background:#1c2942; box-shadow:0 10px 40px rgba(0,0,0,.5); touch-action:none; }
-  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(8,14,26,.88); border-radius:14px; padding:20px; z-index:5; }
-  .overlay h2 { font-size:36px; color:#4ade80; margin-bottom:10px; }
-  .overlay p { font-size:16px; line-height:1.55; max-width:520px; color:#d3e2ff; }
-  .overlay .big { font-size:20px; color:#ffd94d; font-weight:700; margin-top:8px; }
-  .btn { margin-top:18px; background:#22c55e; color:#fff; border:none; font-size:19px; font-weight:700; padding:13px 38px; border-radius:999px; cursor:pointer; box-shadow:0 5px 0 #15803d; }
-  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #15803d; }
-  .hidden { display:none !important; }
-  .hint { margin-top:10px; font-size:13.5px; color:#7e93b8; text-align:center; max-width:720px; line-height:1.5; }
-  .dpad { position:absolute; right:12px; bottom:12px; z-index:4; display:none; grid-template-columns:repeat(3,52px); grid-template-rows:repeat(3,52px); gap:4px; }
-  .dpad div { background:rgba(255,255,255,.13); border:2px solid rgba(255,255,255,.3); border-radius:12px; color:#fff; font-size:20px; display:flex; align-items:center; justify-content:center; user-select:none; }
-  .dpad .empty { background:transparent; border:none; }
-  @media (pointer:coarse) { .dpad { display:grid; } }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0e1626;--panel:#1a2745;--panel2:#2a3d68;--ink:#eef4ff;--dim:#93a9cf;--acc:#3ddc74;--acc2:#ffb020}
+html,body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:10px 12px;overflow-x:hidden}
+.top{width:100%;max-width:760px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.logo{font-weight:900;font-size:1.25rem;letter-spacing:.5px;flex:1}.logo span{color:#ff5d8f}
+.iconbtn{background:var(--panel);color:var(--ink);border:2px solid var(--panel2);width:42px;height:42px;border-radius:12px;font-size:1.05rem;cursor:pointer;font-weight:800}
+.iconbtn:active{transform:translateY(2px)}
+.hud{display:flex;gap:9px;width:100%;max-width:760px;margin-bottom:9px}
+.hud .box{flex:1;background:var(--panel);border:2px solid var(--panel2);border-radius:14px;padding:6px;text-align:center}
+.hud span{display:block;font-size:.62rem;font-weight:800;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase}
+.hud b{font-size:1.2rem}.hud b.gold{color:var(--acc2)}.hud b.low{color:#ff4757}
+#shareBar{display:flex;width:100%;max-width:760px;height:18px;border-radius:99px;overflow:hidden;border:2px solid var(--panel2);margin-bottom:9px;background:#223354}
+#shareBar div{height:100%;transition:width .4s}
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:9px}
+.chip{font-size:.8rem;font-weight:900;padding:4px 13px;border-radius:999px;color:#0b1120}
+.wrap{position:relative;width:min(97vw,760px,calc((100dvh - 228px)*1.467));min-width:280px}
+canvas{display:block;width:100%;aspect-ratio:704/480;background:#1c2942;border-radius:16px;border:3px solid var(--panel2);touch-action:none;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(7,13,26,.92);border-radius:16px;padding:20px;z-index:5}
+.overlay h2{font-size:1.8rem;margin-bottom:8px}.overlay h2 span{color:#ff5d8f}
+.overlay p{color:#d3e2ff;line-height:1.55;font-size:.98rem;max-width:480px}
+.overlay .big{font-size:1.3rem;font-weight:900;color:var(--acc2);margin-top:8px}
+.btn{margin-top:16px;background:var(--acc);color:#06280f;border:none;font-size:1.05rem;font-weight:900;padding:13px 36px;border-radius:999px;cursor:pointer;box-shadow:0 5px 0 #1d9e4b;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1d9e4b}
+.hidden{display:none!important}
+.dpad{position:absolute;right:10px;bottom:10px;z-index:4;display:none;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);gap:4px}
+.dpad div{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:12px;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;user-select:none}
+.dpad .empty{background:transparent;border:none}
+@media(pointer:coarse){.dpad{display:grid}}
+.hint{margin-top:10px;color:var(--dim);font-size:.8rem;text-align:center}
+.credit{margin-top:auto;padding-top:10px;color:#647ca6;font-size:.72rem}
+@media(max-height:560px){.hint,.credit{display:none!important}.top{margin-bottom:6px}.hud,.modes,.scorebar{margin-bottom:6px}body{padding:6px 10px}.overlay p{font-size:.9rem}}
 </style>
 </head>
 <body>
-  <div class="bar">
-    <h1>COLOR <span>TERRITORY</span></h1>
-    <div class="stats">
-      <div>⏱ <b id="uiTime">120</b>s</div>
-      <div>Lives <b id="uiLives">3</b></div>
-      <div>Score <b id="uiScore">0</b></div>
-      <div>Best <b id="uiBest">0</b></div>
-    </div>
+<div class="top"><div class="logo">COLOR <span>TERRITORY</span></div>
+<button class="iconbtn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+<button class="iconbtn" id="btnMute" title="Sound (M)" aria-label="Mute">🔊</button>
+<button class="iconbtn" id="btnRestart" title="Restart (R)" aria-label="Restart">↻</button></div>
+<div class="hud">
+  <div class="box"><span>Time</span><b id="uiTime">120</b></div>
+  <div class="box"><span>Lives</span><b id="uiLives">❤❤❤</b></div>
+  <div class="box"><span>Score</span><b id="uiScore">0</b></div>
+  <div class="box"><span>Best</span><b class="gold" id="uiBest">0</b></div>
+</div>
+<div id="shareBar"></div>
+<div class="chips" id="chips"></div>
+<div class="wrap">
+  <canvas id="cv" width="704" height="480"></canvas>
+  <div class="dpad" id="dpad">
+    <div class="empty"></div><div data-d="up">▲</div><div class="empty"></div>
+    <div data-d="left">◀</div><div class="empty"></div><div data-d="right">▶</div>
+    <div class="empty"></div><div data-d="down">▼</div><div class="empty"></div>
   </div>
-  <div class="chips" id="chips"></div>
-  <div class="wrap">
-    <canvas id="cv" width="704" height="480"></canvas>
-    <div class="dpad" id="dpad">
-      <div class="empty"></div><div data-d="up">▲</div><div class="empty"></div>
-      <div data-d="left">◀</div><div class="empty"></div><div data-d="right">▶</div>
-      <div class="empty"></div><div data-d="down">▼</div><div class="empty"></div>
-    </div>
-    <div class="overlay" id="ovStart">
-      <h2>🎨 Color Territory</h2>
-      <p>Race out of your green zone, draw a loop with your trail, and get back home to <b>claim everything inside it</b>. But beware: if a rival crosses your trail while you're out, you're toast — and you can do the same to them!</p>
-      <p>⌨️ Arrow keys / WASD / swipe to steer • Biggest territory when the clock runs out wins • Reach 45% to win instantly!</p>
-      <button class="btn" id="btnStart">▶ Claim the Arena</button>
-    </div>
-    <div class="overlay hidden" id="ovOver">
-      <h2 id="overTitle">🏁 Time Up!</h2>
-      <p id="overText"></p>
-      <p class="big" id="overScore"></p>
-      <button class="btn" id="btnAgain">↻ Play Again</button>
-    </div>
-    <div class="overlay hidden" id="ovPause">
-      <h2>⏸ Paused</h2>
-      <p>Your trail is safe. For now.</p>
-      <button class="btn" id="btnResume">▶ Resume</button>
-    </div>
-  </div>
-  <p class="hint">Never cross your own trail • Cut rivals' trails to knock them out • P pauses</p>
-
+  <div class="overlay" id="ovStart"><h2>🎨 Color <span>Territory</span></h2>
+    <p>Race out of your <b style="color:#3ddc74">green zone</b>, draw a loop with your trail and get back home to <b>claim everything inside it</b>. If a rival crosses your trail while you're out, you're toast — do it to them first!</p>
+    <p style="margin-top:8px">⌨️ Arrows / WASD · 📱 Swipe or D-pad<br>Biggest territory in 120 seconds wins — reach 45% to win instantly!</p>
+    <button class="btn" id="btnStart">▶ Claim the Arena</button></div>
+  <div class="overlay hidden" id="ovPause"><h2>⏸ Paused</h2><p>Your trail is safe. For now.</p>
+    <button class="btn" id="btnResume">▶ Resume</button></div>
+  <div class="overlay hidden" id="ovOver"><h2 id="overTitle">🏁 Time Up!</h2><p id="overText"></p><p class="big" id="overScore"></p>
+    <button class="btn" id="btnAgain">↻ Play Again</button></div>
+</div>
+<p class="hint">Never cross your own trail · cut rivals' trails to knock them out · P pauses · M mutes</p>
+<p class="credit">Color Territory — an original game by AwaisGames</p>
 <script>
-'use strict';
-const GW = 44, GH = 30, CELL = 16, W = GW * CELL, H = GH * CELL;
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-const DPR = Math.min(window.devicePixelRatio || 1, 2);
-cv.width = W * DPR; cv.height = H * DPR; ctx.scale(DPR, DPR);
-
-const BEST_KEY = 'awg-color-territory-best';
-let best = +(localStorage.getItem(BEST_KEY) || 0);
-document.getElementById('uiBest').textContent = best;
-
-const DEFS = [
-  { name:'You',   color:'#22c55e', trail:'#86efac', sx:5,  sy:24 },
-  { name:'Ruby',  color:'#ef4444', trail:'#fca5a5', sx:38, sy:5 },
-  { name:'Sky',   color:'#3b82f6', trail:'#93c5fd', sx:38, sy:24 },
-  { name:'Sunny', color:'#eab308', trail:'#fde047', sx:5,  sy:5 }
-];
-let state = 'start';
-let owner, trail, ents, timeLeft, lives, kills, score, hudT = 0;
-let particles = [];
-
-function idx(x, y){ return y * GW + x; }
-function inGrid(x, y){ return x >= 0 && y >= 0 && x < GW && y < GH; }
-
-function makeEnt(id){
-  const d = DEFS[id];
-  return { id, cx: d.sx, cy: d.sy, px: d.sx, py: d.sy, dir: {x: id % 2 ? -1 : 1, y: 0}, want: null,
-           acc: 0, speed: id === 0 ? 7.4 : 6.4 + Math.random() * 0.9, alive: true, respawnT: 0,
-           trailCells: [], homeWait: Math.random() * 0.8, trailTarget: 7 + Math.floor(Math.random() * 6), dead: false };
-}
+"use strict";
+const GW=44,GH=30,CELL=16,W=GW*CELL,H=GH*CELL;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const DPR=Math.min(window.devicePixelRatio||1,2);
+cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);
+const BEST_KEY="awg-color-territory-best";
+let best=+(localStorage.getItem(BEST_KEY)||0);
+document.getElementById("uiBest").textContent=best;
+const DEFS=[
+ {name:"You",color:"#22c55e",trail:"#86efac",sx:5,sy:24},
+ {name:"Ruby",color:"#ef4444",trail:"#fca5a5",sx:38,sy:5},
+ {name:"Sky",color:"#3b82f6",trail:"#93c5fd",sx:38,sy:24},
+ {name:"Sunny",color:"#eab308",trail:"#fde047",sx:5,sy:5}];
+let state="start",owner,trail,ents,timeLeft,lives,kills,score,hudT=0,particles=[],popups=[],shake=0,countT=0;
+let AC=null,muted=localStorage.getItem("awg-muted")==="1";
+function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(v||.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.1));
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.1));}catch(e){}}
+function setMute(m){muted=m;localStorage.setItem("awg-muted",m?"1":"0");document.getElementById("btnMute").textContent=m?"🔇":"🔊";}
+setMute(muted);
+const idx=(x,y)=>y*GW+x;
+const inGrid=(x,y)=>x>=0&&y>=0&&x<GW&&y<GH;
+function makeEnt(id){const d=DEFS[id];
+  return{id,cx:d.sx,cy:d.sy,px:d.sx,py:d.sy,dir:{x:id%2?-1:1,y:0},want:null,acc:0,
+   speed:id===0?7.6:6.3+Math.random()*.9,alive:true,respawnT:0,trailCells:[],
+   homeWait:.6+Math.random()*.9,trailTarget:7+((Math.random()*6)|0),shield:id===0?2.5:1};}
 function reset(){
-  owner = new Int8Array(GW * GH).fill(-1);
-  trail = new Int8Array(GW * GH).fill(-1);
-  ents = DEFS.map((d, id) => {
-    for (let y = d.sy - 2; y <= d.sy + 2; y++) for (let x = d.sx - 2; x <= d.sx + 2; x++) owner[idx(x, y)] = id;
-    return makeEnt(id);
-  });
-  timeLeft = 120; lives = 3; kills = 0; score = 0; particles = [];
+  owner=new Int8Array(GW*GH).fill(-1);trail=new Int8Array(GW*GH).fill(-1);
+  ents=DEFS.map((d,id)=>{for(let y=d.sy-2;y<=d.sy+2;y++)for(let x=d.sx-2;x<=d.sx+2;x++)owner[idx(x,y)]=id;
+    return makeEnt(id);});
+  timeLeft=120;lives=3;kills=0;score=0;particles=[];popups=[];
+  document.getElementById("shareBar").innerHTML=DEFS.map(d=>'<div style="background:'+d.color+'"></div>').join("");
   updateHUD(true);
 }
-function pct(id){
-  let n = 0; for (let i = 0; i < owner.length; i++) if (owner[i] === id) n++;
-  return n / (GW * GH) * 100;
+function pct(id){let n=0;for(let i=0;i<owner.length;i++)if(owner[i]===id)n++;return n/(GW*GH)*100;}
+function updateHUD(){
+  const t=Math.max(0,Math.ceil(timeLeft));
+  const timeEl=document.getElementById("uiTime");
+  timeEl.textContent=t;timeEl.classList.toggle("low",t<=15&&state==="play");
+  document.getElementById("uiLives").textContent="❤".repeat(Math.max(0,lives))||"—";
+  score=Math.floor(pct(0)*100)+kills*150;
+  document.getElementById("uiScore").textContent=score;
+  if(score>best){best=score;localStorage.setItem(BEST_KEY,best);}
+  document.getElementById("uiBest").textContent=best;
+  document.getElementById("chips").innerHTML=DEFS.map((d,i)=>
+    '<span class="chip" style="background:'+d.color+'">'+d.name+" "+pct(i).toFixed(1)+"%</span>").join("");
+  const bars=document.getElementById("shareBar").children;
+  DEFS.forEach((d,i)=>{if(bars[i])bars[i].style.width=pct(i)+"%";});
 }
-function updateHUD(force){
-  document.getElementById('uiTime').textContent = Math.ceil(timeLeft);
-  document.getElementById('uiLives').textContent = '❤'.repeat(Math.max(0, lives)) || '—';
-  score = Math.floor(pct(0) * 100) + kills * 150;
-  document.getElementById('uiScore').textContent = score;
-  if (score > best){ best = score; localStorage.setItem(BEST_KEY, best); }
-  document.getElementById('uiBest').textContent = best;
-  document.getElementById('chips').innerHTML = DEFS.map((d, i) =>
-    '<span class="chip" style="background:' + d.color + '">' + d.name + ' ' + pct(i).toFixed(1) + '%</span>').join('');
-}
-function burst(cx, cy, color, n){
-  for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 130;
-    particles.push({ x: cx * CELL + 8, y: cy * CELL + 8, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.5, t: 0, color, r: 2 + Math.random() * 2.5 }); }
-}
-
-function clearTrail(e){
-  for (const i of e.trailCells) trail[i] = -1;
-  e.trailCells = [];
-}
-function killEnt(e, byPlayer){
-  if (!e.alive) return;
-  burst(e.cx, e.cy, DEFS[e.id].color, 22);
-  clearTrail(e);
-  e.alive = false; e.dead = true; e.respawnT = 2.4;
-  if (e.id === 0){
-    lives--; updateHUD(true);
-    if (lives < 0){ endGame(false, 'Out of lives!'); }
-  } else if (byPlayer){ kills++; }
+function burst(cx,cy,color,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*150;
+  particles.push({x:cx*CELL+8,y:cy*CELL+8,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:.5,color,r:2+Math.random()*2.6});}}
+function popup(x,y,text,color){popups.push({x:x*CELL,y:y*CELL-8,text,t:0,color:color||"#fff"});}
+function clearTrail(e){for(const i of e.trailCells)trail[i]=-1;e.trailCells=[];}
+function killEnt(e,byPlayer){
+  if(!e.alive||e.shield>0)return;
+  burst(e.cx,e.cy,DEFS[e.id].color,26);clearTrail(e);
+  e.alive=false;e.respawnT=2.4;
+  if(e.id===0){lives--;shake=8;beep(170,.3,"sawtooth",.07);
+    popup(e.cx,e.cy,lives>0?"OUCH! "+lives+" ❤ left":"OUT OF LIVES!","#ff4757");
+    updateHUD();
+    if(lives<=0)endGame(false,"Out of lives! The rivals cut your trail one time too many.");
+  }else if(byPlayer){kills++;beep(880,.16,"triangle",.09);shake=Math.max(shake,4);
+    popup(e.cx,e.cy,"💥 You knocked out "+DEFS[e.id].name+"! +150","#ffb020");updateHUD();}
+  else popup(e.cx,e.cy,DEFS[e.id].name+" is out!","#d3e2ff");
 }
 function claim(e){
-  // trail becomes territory
-  for (const i of e.trailCells){ owner[i] = e.id; trail[i] = -1; }
-  // flood fill from borders through cells NOT owned by e
-  const seen = new Uint8Array(GW * GH);
-  const stack = [];
-  for (let x = 0; x < GW; x++){ stack.push(idx(x, 0), idx(x, GH - 1)); }
-  for (let y = 0; y < GH; y++){ stack.push(idx(0, y), idx(GW - 1, y)); }
-  while (stack.length){
-    const i = stack.pop();
-    if (seen[i] || owner[i] === e.id) continue;
-    seen[i] = 1;
-    const x = i % GW, y = (i / GW) | 0;
-    if (x > 0) stack.push(i - 1);
-    if (x < GW - 1) stack.push(i + 1);
-    if (y > 0) stack.push(i - GW);
-    if (y < GH - 1) stack.push(i + GW);
-  }
-  let gained = 0;
-  for (let i = 0; i < owner.length; i++) if (!seen[i] && owner[i] !== e.id){ owner[i] = e.id; if (trail[i] !== -1 && trail[i] !== e.id){ const oe = ents[trail[i]]; if (oe) oe.trailCells = oe.trailCells.filter(t => t !== i); } trail[i] = -1; gained++; }
-  e.trailCells = [];
-  e.homeWait = 0.4 + Math.random() * 1.1;
-  e.trailTarget = 6 + Math.floor(Math.random() * 8);
-  if (gained > 0) burst(e.cx, e.cy, DEFS[e.id].trail, 10);
-  if (e.id === 0 && pct(0) >= 45) endGame(true, 'You claimed 45% of the arena!');
+  const before=pct(e.id);
+  for(const i of e.trailCells){owner[i]=e.id;trail[i]=-1;}
+  const seen=new Uint8Array(GW*GH),stack=[];
+  for(let x=0;x<GW;x++)stack.push(idx(x,0),idx(x,GH-1));
+  for(let y=0;y<GH;y++)stack.push(idx(0,y),idx(GW-1,y));
+  while(stack.length){const i=stack.pop();
+    if(seen[i]||owner[i]===e.id)continue;seen[i]=1;
+    const x=i%GW,y=(i/GW)|0;
+    if(x>0)stack.push(i-1);if(x<GW-1)stack.push(i+1);
+    if(y>0)stack.push(i-GW);if(y<GH-1)stack.push(i+GW);}
+  let gained=0;
+  for(let i=0;i<owner.length;i++)if(!seen[i]&&owner[i]!==e.id){
+    owner[i]=e.id;
+    if(trail[i]!==-1&&trail[i]!==e.id){const oe=ents[trail[i]];
+      if(oe)oe.trailCells=oe.trailCells.filter(t=>t!==i);}
+    trail[i]=-1;gained++;}
+  e.trailCells=[];e.homeWait=.4+Math.random()*1.1;e.trailTarget=6+((Math.random()*8)|0);
+  const gainedPct=pct(e.id)-before;
+  if(gained>0)burst(e.cx,e.cy,DEFS[e.id].trail,14);
+  if(e.id===0&&gainedPct>.15){popup(e.cx,e.cy,"+"+gainedPct.toFixed(1)+"% claimed!","#86efac");
+    beep(620,.12,"triangle",.07);setTimeout(()=>beep(830,.12,"triangle",.07),70);updateHUD();}
+  if(e.id===0&&pct(0)>=45)endGame(true,"You claimed 45% of the arena — total domination!");
 }
-
-function enterCell(e, nx, ny){
-  const i = idx(nx, ny);
-  if (trail[i] === e.id){ killEnt(e, false); return; }
-  if (trail[i] !== -1){
-    const victim = ents[trail[i]];
-    if (victim && victim.alive) killEnt(victim, e.id === 0);
-  }
-  if (owner[i] === e.id){
-    if (e.trailCells.length > 0) claim(e);
-  } else {
-    if (trail[i] === -1){ trail[i] = e.id; e.trailCells.push(i); }
-  }
+function enterCell(e,nx,ny){
+  const i=idx(nx,ny);
+  if(trail[i]===e.id){killEnt(e,false);return;}
+  if(trail[i]!==-1){const victim=ents[trail[i]];
+    if(victim&&victim.alive)killEnt(victim,e.id===0);}
+  if(owner[i]===e.id){if(e.trailCells.length>0)claim(e);}
+  else if(trail[i]===-1){trail[i]=e.id;e.trailCells.push(i);}
 }
-
-// ---------- Bot brains ----------
 function botDecide(e){
-  const dirs = [ {x:1,y:0}, {x:-1,y:0}, {x:0,y:1}, {x:0,y:-1} ];
-  const rev = { x: -e.dir.x, y: -e.dir.y };
-  const options = dirs.filter(d => !(d.x === rev.x && d.y === rev.y));
-  const home = DEFS[e.id];
-  const outside = owner[idx(e.cx, e.cy)] !== e.id;
-  const distHome = (x, y) => Math.abs(x - home.sx) + Math.abs(y - home.sy);
-  let bestDir = null, bestScore = -1e9;
-  for (const d of options){
-    const nx = e.cx + d.x, ny = e.cy + d.y;
-    if (!inGrid(nx, ny)) continue;
-    const ni = idx(nx, ny);
-    if (trail[ni] === e.id) continue; // suicide, no thanks
-    let s = Math.random() * 6;
-    if (trail[ni] !== -1 && trail[ni] !== e.id) s += (trail[ni] === 0 && Math.random() < 0.35) ? 60 : -80; // sometimes hunt the player
-    if (!outside){
-      // inside: head outward
-      s += (owner[ni] === e.id ? 0 : 26) - distHome(nx, ny) * 0.4;
-      if (e.homeWait > 0 && owner[ni] !== e.id) s -= 60;
-    } else {
-      // outside: go home when trail is long enough or danger near
-      const wantHome = e.trailCells.length >= e.trailTarget;
-      if (wantHome || owner[ni] === e.id) s += (30 - distHome(nx, ny)) * 2.2;
-      else s += distHome(nx, ny) * 0.5 - (trail[ni] === e.id ? 99 : 0);
-      if (owner[ni] === e.id) s += 40;
+  const dirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+  const home=DEFS[e.id],outside=owner[idx(e.cx,e.cy)]!==e.id;
+  const distHome=(x,y)=>Math.abs(x-home.sx)+Math.abs(y-home.sy);
+  let bestDir=null,bestScore=-1e9;
+  for(const d of dirs){
+    if(d.x===-e.dir.x&&d.y===-e.dir.y)continue;
+    const nx=e.cx+d.x,ny=e.cy+d.y;
+    if(!inGrid(nx,ny))continue;
+    const ni=idx(nx,ny);
+    if(trail[ni]===e.id)continue;
+    let s=Math.random()*6;
+    if(trail[ni]!==-1&&trail[ni]!==e.id)s+=(trail[ni]===0&&Math.random()<.3)?55:-85;
+    if(!outside){
+      s+=(owner[ni]===e.id?0:26)-distHome(nx,ny)*.4;
+      if(e.homeWait>0&&owner[ni]!==e.id)s-=60;
+    }else{
+      const wantHome=e.trailCells.length>=e.trailTarget;
+      if(wantHome||owner[ni]===e.id)s+=(30-distHome(nx,ny))*2.2;
+      else s+=distHome(nx,ny)*.5;
+      if(owner[ni]===e.id)s+=40;
     }
-    if (s > bestScore){ bestScore = s; bestDir = d; }
+    if(s>bestScore){bestScore=s;bestDir=d;}
   }
-  if (bestDir) e.want = bestDir;
+  if(bestDir)e.want=bestDir;
 }
-
-function stepEnt(e, dt){
-  if (!e.alive){
-    e.respawnT -= dt;
-    if (e.respawnT <= 0){
-      const d = DEFS[e.id];
-      if (owner[idx(d.sx, d.sy)] === e.id || true){ e.cx = d.sx; e.cy = d.sy; e.px = e.cx; e.py = e.cy; e.alive = true; e.dead = false; e.trailCells = []; e.dir = { x: e.id % 2 ? -1 : 1, y: 0 }; e.want = null; }
+function stepEnt(e,dt){
+  if(!e.alive){e.respawnT-=dt;
+    if(e.respawnT<=0){const d=DEFS[e.id];
+      e.cx=d.sx;e.cy=d.sy;e.px=e.cx;e.py=e.cy;e.alive=true;e.trailCells=[];
+      e.dir={x:e.id%2?-1:1,y:0};e.want=null;e.shield=1.6;e.homeWait=.8;
+      burst(e.cx,e.cy,DEFS[e.id].trail,10);}
+    return;}
+  e.homeWait=Math.max(0,e.homeWait-dt);
+  e.shield=Math.max(0,e.shield-dt);
+  e.acc+=dt*e.speed;
+  while(e.acc>=1){e.acc-=1;e.px=e.cx;e.py=e.cy;
+    if(e.id!==0)botDecide(e);
+    if(e.want){if(!(e.want.x===-e.dir.x&&e.want.y===-e.dir.y))e.dir=e.want;e.want=null;}
+    let nx=e.cx+e.dir.x,ny=e.cy+e.dir.y;
+    if(!inGrid(nx,ny)){
+      // slide along the wall instead of getting stuck against it
+      const turns=e.dir.x!==0?[{x:0,y:1},{x:0,y:-1}]:[{x:1,y:0},{x:-1,y:0}];
+      let moved=false;
+      for(const t of turns){const tx=e.cx+t.x,ty=e.cy+t.y;
+        if(inGrid(tx,ty)&&trail[idx(tx,ty)]!==e.id){e.dir=t;nx=tx;ny=ty;moved=true;break;}}
+      if(!moved){e.acc=0;break;}
     }
-    return;
-  }
-  e.homeWait = Math.max(0, e.homeWait - dt);
-  e.acc += dt * e.speed;
-  while (e.acc >= 1){
-    e.acc -= 1;
-    e.px = e.cx; e.py = e.cy;
-    if (e.id !== 0) botDecide(e);
-    if (e.want){
-      const isRev = e.want.x === -e.dir.x && e.want.y === -e.dir.y;
-      if (!isRev) e.dir = e.want;
-      e.want = null;
-    }
-    const nx = e.cx + e.dir.x, ny = e.cy + e.dir.y;
-    if (!inGrid(nx, ny)){ if (e.id !== 0) { e.dir = { x: -e.dir.x, y: -e.dir.y }; } break; }
-    e.cx = nx; e.cy = ny;
-    enterCell(e, nx, ny);
-    if (!e.alive) break;
+    e.cx=nx;e.cy=ny;enterCell(e,nx,ny);
+    if(!e.alive)break;
   }
 }
-
-function endGame(won, reason){
-  if (state !== 'play') return;
-  state = 'over';
-  updateHUD(true);
-  const standings = DEFS.map((d, i) => ({ name: d.name, p: pct(i), color: d.color })).sort((a, b) => b.p - a.p);
-  const playerWon = won || standings[0].name === 'You';
-  document.getElementById('overTitle').textContent = playerWon ? '🏆 You Win!' : '🏁 Game Over';
-  document.getElementById('overText').innerHTML = reason + '<br><br>' +
-    standings.map(s => '<b style="color:' + s.color + '">' + s.name + '</b> — ' + s.p.toFixed(1) + '%').join('<br>');
-  document.getElementById('overScore').textContent = 'Score: ' + score + '  •  Best: ' + best;
-  document.getElementById('ovOver').classList.remove('hidden');
+function endGame(won,reason){
+  if(state!=="play")return;state="over";updateHUD();
+  const standings=DEFS.map((d,i)=>({name:d.name,p:pct(i),color:d.color})).sort((a,b)=>b.p-a.p);
+  const playerWon=won||standings[0].name==="You";
+  document.getElementById("overTitle").textContent=playerWon?"🏆 You Win!":"🏁 Game Over";
+  document.getElementById("overText").innerHTML=reason+"<br><br>"+
+    standings.map((s,i)=>(i===0?"👑 ":"")+'<b style="color:'+s.color+'">'+s.name+"</b> — "+s.p.toFixed(1)+"%").join("<br>");
+  document.getElementById("overScore").textContent="Score "+score+" · Knockouts "+kills+" · Best "+best;
+  document.getElementById("ovOver").classList.remove("hidden");
+  if(playerWon)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.08),i*110));
+  else[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.07),i*130));
 }
-
 function step(dt){
-  timeLeft -= dt;
-  if (timeLeft <= 0){ timeLeft = 0; endGame(false, 'Time up! Final standings:'); return; }
-  for (const e of ents) stepEnt(e, dt);
-  for (const pt of particles){ pt.t += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; }
-  particles = particles.filter(pt => pt.t < pt.life);
-  hudT -= dt;
-  if (hudT <= 0){ hudT = 0.25; updateHUD(); }
+  timeLeft-=dt;
+  if(timeLeft<=0){timeLeft=0;updateHUD();endGame(false,"Time up! Final standings:");return;}
+  // gentle speed ramp in the final stretch
+  const ramp=timeLeft<30?1.18:1;
+  for(const e of ents){const base=e.id===0?7.6:e.speed;e.speed=(e.id===0?7.6:base)*1;stepEnt(e,dt*ramp);}
+  for(const p of particles){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}
+  particles=particles.filter(p=>p.t<p.life);
+  for(const p of popups)p.t+=dt;popups=popups.filter(p=>p.t<1.4);
+  hudT-=dt;if(hudT<=0){hudT=.25;updateHUD();}
 }
-
-// ---------- Input ----------
-const DIRS = { up: {x:0,y:-1}, down: {x:0,y:1}, left: {x:-1,y:0}, right: {x:1,y:0} };
-function setWant(name){ const e = ents && ents[0]; if (e && e.alive) e.want = DIRS[name]; }
-window.addEventListener('keydown', e => {
-  if (e.code === 'ArrowUp' || e.code === 'KeyW'){ setWant('up'); e.preventDefault(); }
-  if (e.code === 'ArrowDown' || e.code === 'KeyS'){ setWant('down'); e.preventDefault(); }
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA'){ setWant('left'); e.preventDefault(); }
-  if (e.code === 'ArrowRight' || e.code === 'KeyD'){ setWant('right'); e.preventDefault(); }
-  if (e.code === 'KeyP') togglePause();
-});
-let swipeStart = null;
-cv.addEventListener('pointerdown', e => swipeStart = { x: e.clientX, y: e.clientY });
-cv.addEventListener('pointerup', e => {
-  if (!swipeStart) return;
-  const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
-  if (Math.hypot(dx, dy) > 24) setWant(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
-  swipeStart = null;
-});
-document.querySelectorAll('#dpad div[data-d]').forEach(el => {
-  el.addEventListener('pointerdown', e => { e.preventDefault(); setWant(el.dataset.d); });
-});
-function togglePause(){
-  if (state === 'play'){ state = 'pause'; document.getElementById('ovPause').classList.remove('hidden'); }
-  else if (state === 'pause'){ state = 'play'; document.getElementById('ovPause').classList.add('hidden'); }
-}
-document.getElementById('btnStart').onclick = () => { document.getElementById('ovStart').classList.add('hidden'); reset(); state = 'play'; };
-document.getElementById('btnAgain').onclick = () => { document.getElementById('ovOver').classList.add('hidden'); reset(); state = 'play'; };
-document.getElementById('btnResume').onclick = togglePause;
-
-// ---------- Draw ----------
-function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-function draw(){
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#1c2942'; ctx.fillRect(0, 0, W, H);
-  const pulse = 0.82 + Math.sin(performance.now() / 200) * 0.18;
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
-    const i = idx(x, y), o = owner[i], t = trail[i];
-    if (o !== -1){ ctx.fillStyle = DEFS[o].color; ctx.fillRect(x * CELL, y * CELL, CELL, CELL); }
-    else if ((x + y) % 2 === 0){ ctx.fillStyle = '#223354'; ctx.fillRect(x * CELL, y * CELL, CELL, CELL); }
-    if (t !== -1 && o !== t){ ctx.globalAlpha = pulse; ctx.fillStyle = DEFS[t].trail; ctx.fillRect(x * CELL + 2, y * CELL + 2, CELL - 4, CELL - 4); ctx.globalAlpha = 1; }
-  }
-  for (const e of ents){
-    if (!e.alive) continue;
-    const fx = e.px + (e.cx - e.px) * Math.min(1, e.acc), fy = e.py + (e.cy - e.py) * Math.min(1, e.acc);
-    const x = fx * CELL, y = fy * CELL;
-    ctx.fillStyle = DEFS[e.id].color; rr(x - 2, y - 2, CELL + 4, CELL + 4, 6); ctx.fill();
-    ctx.strokeStyle = '#0b1120'; ctx.lineWidth = 2; rr(x - 2, y - 2, CELL + 4, CELL + 4, 6); ctx.stroke();
-    ctx.fillStyle = '#fff';
-    const ex = e.dir.x * 3, ey = e.dir.y * 3;
-    ctx.beginPath(); ctx.arc(x + CELL/2 - 4 + ex, y + CELL/2 - 2 + ey, 2.6, 0, 7); ctx.arc(x + CELL/2 + 4 + ex, y + CELL/2 - 2 + ey, 2.6, 0, 7); ctx.fill();
-    ctx.fillStyle = '#0b1120';
-    ctx.beginPath(); ctx.arc(x + CELL/2 - 4 + ex * 1.5, y + CELL/2 - 2 + ey * 1.5, 1.3, 0, 7); ctx.arc(x + CELL/2 + 4 + ex * 1.5, y + CELL/2 - 2 + ey * 1.5, 1.3, 0, 7); ctx.fill();
-    if (e.id === 0){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; rr(x - 4, y - 4, CELL + 8, CELL + 8, 8); ctx.stroke(); }
-  }
-  for (const pt of particles){ ctx.globalAlpha = 1 - pt.t / pt.life; ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, 7); ctx.fill(); }
-  ctx.globalAlpha = 1;
-}
-
-let last = performance.now();
-function loop(now){
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (state === 'play') step(dt);
-  draw();
-  requestAnimationFrame(loop);
-}
-reset();
-state = 'start';
-requestAnimationFrame(loop);
+const DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+function setWant(name){const e=ents&&ents[0];if(e&&e.alive&&state==="play")e.want=DIRS[name];}
+window.addEventListener("keydown",e=>{
+  if(e.code==="ArrowUp"||e.code==="KeyW"){setWant("up");e.preventDefault();}
+  else if(e.code==="ArrowDown"||e.code==="KeyS"){setWant("down");e.preventDefault();}
+  else if(e.code==="ArrowLeft"||e.code==="KeyA"){setWant("left");e.preventDefault();}
+  else if(e.code==="ArrowRight"||e.code==="KeyD"){setWant("right");e.preventDefault();}
+  else if(e.code==="KeyP"||e.code==="Escape")togglePause();
+  else if(e.code==="KeyM")setMute(!muted);
+  else if(e.code==="KeyR")startGame();
+  else if((e.code==="Enter"||e.code==="Space")&&state!=="play"&&state!=="pause"){e.preventDefault();startGame();}});
+let swipe=null;
+cv.addEventListener("pointerdown",e=>swipe={x:e.clientX,y:e.clientY});
+cv.addEventListener("pointermove",e=>{if(!swipe)return;
+  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  if(Math.hypot(dx,dy)>26){setWant(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+    swipe={x:e.clientX,y:e.clientY};}});
+cv.addEventListener("pointerup",()=>swipe=null);
+document.querySelectorAll("#dpad div[data-d]").forEach(el=>{
+  el.addEventListener("pointerdown",e=>{e.preventDefault();setWant(el.dataset.d);});});
+function hideOverlays(){["ovStart","ovOver","ovPause"].forEach(id=>document.getElementById(id).classList.add("hidden"));}
+function startGame(){hideOverlays();reset();state="play";countT=1.2;beep(660,.12,"triangle",.07);}
+function togglePause(){if(state==="play"){state="pause";document.getElementById("ovPause").classList.remove("hidden");}
+  else if(state==="pause"){state="play";document.getElementById("ovPause").classList.add("hidden");}}
+document.getElementById("btnStart").onclick=startGame;
+document.getElementById("btnAgain").onclick=startGame;
+document.getElementById("btnRestart").onclick=startGame;
+document.getElementById("btnPause").onclick=togglePause;
+document.getElementById("btnResume").onclick=togglePause;
+document.getElementById("btnMute").onclick=()=>setMute(!muted);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")togglePause();});
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function draw(){ctx.save();ctx.clearRect(0,0,W,H);
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  ctx.fillStyle="#1c2942";ctx.fillRect(-10,-10,W+20,H+20);
+  const pulse=.8+Math.sin(performance.now()/190)*.2;
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const i=idx(x,y),o=owner[i],t=trail[i];
+    if(o!==-1){ctx.fillStyle=DEFS[o].color;ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
+      ctx.fillStyle="rgba(255,255,255,.10)";ctx.fillRect(x*CELL,y*CELL,CELL,4);}
+    else if((x+y)%2===0){ctx.fillStyle="#223354";ctx.fillRect(x*CELL,y*CELL,CELL,CELL);}
+    if(t!==-1&&o!==t){ctx.globalAlpha=pulse;ctx.fillStyle=DEFS[t].trail;
+      rr(x*CELL+2,y*CELL+2,CELL-4,CELL-4,4);ctx.fill();ctx.globalAlpha=1;}}
+  for(const e of ents){if(!e.alive)continue;
+    const f=Math.min(1,e.acc);
+    const fx=e.px+(e.cx-e.px)*f,fy=e.py+(e.cy-e.py)*f;
+    const x=fx*CELL,y=fy*CELL;
+    if(e.shield>0){ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(x+CELL/2,y+CELL/2,CELL*.85,0,7);ctx.stroke();}
+    ctx.fillStyle=DEFS[e.id].color;rr(x-2,y-2,CELL+4,CELL+4,6);ctx.fill();
+    ctx.strokeStyle="#0b1120";ctx.lineWidth=2;rr(x-2,y-2,CELL+4,CELL+4,6);ctx.stroke();
+    const ex=e.dir.x*3,ey=e.dir.y*3;
+    ctx.fillStyle="#fff";
+    ctx.beginPath();ctx.arc(x+CELL/2-4+ex,y+CELL/2-2+ey,2.7,0,7);
+    ctx.arc(x+CELL/2+4+ex,y+CELL/2-2+ey,2.7,0,7);ctx.fill();
+    ctx.fillStyle="#0b1120";
+    ctx.beginPath();ctx.arc(x+CELL/2-4+ex*1.5,y+CELL/2-2+ey*1.5,1.35,0,7);
+    ctx.arc(x+CELL/2+4+ex*1.5,y+CELL/2-2+ey*1.5,1.35,0,7);ctx.fill();
+    if(e.id===0){ctx.strokeStyle="#fff";ctx.lineWidth=2;rr(x-4.5,y-4.5,CELL+9,CELL+9,8);ctx.stroke();
+      // danger: long trail exposed
+      if(e.trailCells.length>=14){ctx.fillStyle="#ffb020";ctx.font="900 15px Arial";ctx.textAlign="center";
+        ctx.fillText("⚠",x+CELL/2,y-10);}}}
+  for(const p of particles){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+  ctx.globalAlpha=1;ctx.textAlign="center";
+  for(const p of popups){ctx.globalAlpha=Math.max(0,1-p.t/1.4);ctx.fillStyle=p.color;
+    ctx.font="900 19px 'Segoe UI',Arial";
+    ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=4;
+    ctx.strokeText(p.text,p.x,p.y-p.t*38);ctx.fillText(p.text,p.x,p.y-p.t*38);}
+  if(countT>0&&state==="play"){ctx.globalAlpha=Math.min(1,countT);
+    ctx.fillStyle="#fff";ctx.font="900 54px 'Segoe UI',Arial";
+    ctx.fillText("GO! 🏁",W/2,H/2);ctx.globalAlpha=1;}
+  ctx.globalAlpha=1;ctx.restore();}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(state==="play"){step(dt);countT=Math.max(0,countT-dt);}
+  shake=Math.max(0,shake-dt*30);
+  draw();requestAnimationFrame(loop);}
+reset();state="start";requestAnimationFrame(loop);
+window.__awg={get state(){return state},start:startGame,pause:togglePause,setWant,
+  demo(){startGame();countT=0;timeLeft=84;lives=2;kills=1;
+    // stage a mid-game arena: bigger zones + live trails
+    const zone=(id,x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)owner[idx(x,y)]=id;};
+    zone(0,0,18,13,29);zone(0,0,24,18,29);
+    zone(1,31,0,43,10);zone(1,36,0,43,14);
+    zone(2,32,20,43,29);zone(3,0,0,11,9);zone(3,0,0,7,13);
+    const putTrail=(id,pts)=>{const e=ents[id];e.trailCells=[];
+      pts.forEach(([x,y])=>{trail[idx(x,y)]=id;e.trailCells.push(idx(x,y));});
+      const[x,y]=pts[pts.length-1];e.cx=x;e.cy=y;e.px=x;e.py=y;};
+    putTrail(0,[[14,22],[15,22],[16,22],[17,22],[18,22],[19,22],[19,21],[19,20],[19,19],[19,18],[18,18],[17,18]]);
+    ents[0].dir={x:-1,y:0};
+    putTrail(1,[[30,8],[29,8],[28,8],[27,8],[27,9],[27,10]]);ents[1].dir={x:0,y:1};
+    putTrail(2,[[31,23],[30,23],[29,23],[29,22],[29,21]]);ents[2].dir={x:0,y:-1};
+    ents[3].cx=9;ents[3].cy=11;ents[3].px=9;ents[3].py=11;ents[3].dir={x:1,y:0};
+    popup(17,17,"+4.2% claimed!","#86efac");updateHUD();}};
 </script>
 </body>
 </html>

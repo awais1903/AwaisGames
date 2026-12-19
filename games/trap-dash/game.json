@@ -1,7 +1,7 @@
 {
   "name": "Trap Dash",
   "cat": "arcade",
-  "desc": "A platformer that cheats: bridges vanish, spikes pop up and even the exit door runs away. Reach it through 5 castle halls.",
+  "desc": "This castle cheats: floors vanish, spikes pop out of nowhere and even the exit door moves. Survive all 5 trap-filled levels.",
   "how": "Run with the arrow keys and jump with Space through 5 castle halls — but the level cheats: bridges vanish, spikes pop up and even the exit door runs away. Reach the door!",
   "controls": "Arrow keys · Spacebar to jump",
   "diff": "Expert",

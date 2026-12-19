@@ -1,7 +1,7 @@
 {
   "name": "Color Territory",
   "cat": "puzzle",
-  "desc": "Leave your zone to draw a glowing trail, then loop back home to claim everything inside it. Biggest territory in 120 seconds wins.",
+  "desc": "Race out of your zone, draw a glowing loop and get back home to claim everything inside — cross a rival's trail to knock them out. Biggest territory in 120 seconds wins.",
   "how": "Steer with arrows, WASD or swipe. Leave your zone to draw a glowing trail, then return home to claim everything inside your loop — cross a rival's trail to knock them out. Biggest territory in 120 seconds wins!",
   "controls": "Arrow keys · WASD · Swipe",
   "diff": "Normal",

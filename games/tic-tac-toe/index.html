@@ -1,71 +1,209 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tic Tac Toe — Play Free on AwaisGames</title>
-<meta name="description" content="Tic Tac Toe: play vs the computer or pass-and-play with a friend. An original AwaisGames build.">
+<meta name="description" content="Tic Tac Toe: outsmart the computer on Easy, Medium or unbeatable Hard, or pass-and-play with a friend. An original AwaisGames build.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
-.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
-.top h1{font-size:1.25rem;flex:1;text-align:center}
-.btn{background:#0891b2;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
-.modes{display:flex;gap:8px;margin-bottom:14px}
-.modes button{background:#2d1a58;color:#f5f0ff;border:1.5px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;font-family:inherit}
-.modes button.active{background:#0891b2;border-color:transparent}
-.bar{display:flex;gap:10px;width:100%;max-width:380px;margin-bottom:14px}
-.box{flex:1;background:#241447;border-radius:12px;padding:8px;text-align:center}
-.box b{font-size:1.2rem}.box span{display:block;font-size:.7rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px}
-#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(88vw,330px)}
-.cell{aspect-ratio:1;border:none;border-radius:16px;background:#241447;font-size:clamp(2.2rem,11vw,3.2rem);font-weight:900;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
-.cell:hover{background:#2d1a58}
-.cell.x{color:#fda4af}.cell.o{color:#fde047}
+:root{--bg:#0f1f22;--panel:#18333a;--ink:#ecfeff;--mut:#8fb8bf;--x:#fb7185;--o:#2dd4bf;--gold:#fbbf24}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px}
+.top{width:100%;max-width:560px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top a{color:var(--mut);text-decoration:none;font-weight:700;font-size:.9rem}
+.top h1{font-size:clamp(1.1rem,4vw,1.5rem);flex:1;text-align:center;letter-spacing:.5px}
+.top h1 .x{color:var(--x)}.top h1 .o{color:var(--o)}
+.iconbtn{background:var(--panel);color:var(--ink);border:1px solid #27505a;border-radius:10px;width:42px;height:42px;font-size:1.05rem;cursor:pointer;font-family:inherit}
+.iconbtn:active{transform:scale(.94)}
+.modes,.diffs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:center}
+.modes button,.diffs button{background:var(--panel);color:var(--ink);border:1.5px solid #27505a;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem}
+.modes button.active{background:#0e7490;border-color:transparent}
+.diffs button{padding:7px 15px;font-size:.88rem}
+.diffs button.active{background:var(--gold);color:#451a03;border-color:transparent}
+.bar{display:flex;gap:8px;width:100%;max-width:440px;margin-bottom:12px}
+.box{flex:1;background:var(--panel);border:1px solid #1f4049;border-radius:12px;padding:8px 4px;text-align:center;transition:box-shadow .2s}
+.box b{font-size:1.25rem}.box span{display:block;font-size:.65rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.1px}
+.box.turnX{box-shadow:0 0 0 2.5px var(--x)}.box.turnO{box-shadow:0 0 0 2.5px var(--o)}
+#boardWrap{position:relative;width:min(92vw,420px)}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{aspect-ratio:1;border:none;border-radius:18px;background:var(--panel);cursor:pointer;font-family:inherit;
+ display:flex;align-items:center;justify-content:center;padding:16%;transition:background .15s,transform .1s}
+.cell:hover:not(:disabled){background:#1f424c;transform:scale(1.03)}
+.cell:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cell:disabled{cursor:default}
+.cell svg{width:100%;height:100%;overflow:visible}
+.cell .stroke{fill:none;stroke-width:13;stroke-linecap:round;stroke-dasharray:86;stroke-dashoffset:86;animation:draw .3s ease forwards}
+.cell.o .stroke{stroke-dasharray:200;stroke-dashoffset:200;animation-duration:.42s}
+.cell .stroke2{animation-delay:.14s}
+.cell.x .stroke{stroke:var(--x)}.cell.o .stroke{stroke:var(--o)}
+@keyframes draw{to{stroke-dashoffset:0}}
 .cell.win{background:#14532d}
-#msg{margin-top:16px;font-weight:700;min-height:1.3em;text-align:center;font-size:1.05rem}
-.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
-</style>
-</head>
-<body>
-<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Tic Tac Toe</h1><button class="btn" id="restart">Restart</button></div>
+.cell.ghostX:hover:not(:disabled)::after,.cell.ghostO:hover:not(:disabled)::after{font-size:2.6rem;font-weight:900;opacity:.28}
+.cell.ghostX:hover:not(:disabled)::after{content:"✕";color:var(--x)}
+.cell.ghostO:hover:not(:disabled)::after{content:"○";color:var(--o)}
+#lineSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#lineSvg line{stroke:var(--gold);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:130;stroke-dashoffset:130;transition:stroke-dashoffset .45s ease .15s}
+#msg{margin-top:16px;font-weight:800;min-height:1.4em;text-align:center;font-size:1.12rem}
+#streak{margin-top:4px;color:var(--gold);font-weight:700;min-height:1.25em;text-align:center;font-size:.95rem}
+.btn{margin-top:14px;background:#0e7490;color:#ecfeff;border:none;font-size:1.05rem;font-weight:800;padding:13px 34px;border-radius:999px;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 #164e63}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #164e63}
+.hidden{display:none!important}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(10,24,27,.92);padding:22px;z-index:9}
+.ov h2{font-size:2rem;margin-bottom:8px}.ov p{color:#c9e8ec}
+.hint{margin-top:12px;color:var(--mut);font-size:.85rem;text-align:center}
+.credit{margin-top:auto;padding-top:14px;color:#4d737a;font-size:.75rem}
+.confetti{position:fixed;width:9px;height:13px;z-index:8;pointer-events:none;border-radius:2px}
+</style></head><body>
+<div class="top"><a href="../../index.html" target="_top">← Games</a>
+<h1><span class="x">TIC</span> TAC <span class="o">TOE</span></h1>
+<button class="iconbtn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+<button class="iconbtn" id="btnMute" title="Mute (M)" aria-label="Mute">🔊</button>
+<button class="iconbtn" id="btnRestart" title="New round (R)" aria-label="New round">↻</button></div>
 <div class="modes">
-  <button id="modeAI" class="active">🤖 Vs Computer</button>
-  <button id="mode2P">👥 2 Players</button>
-</div>
-<div class="bar"><div class="box"><span>X wins</span><b id="wx">0</b></div><div class="box"><span>Draws</span><b id="wd">0</b></div><div class="box"><span>O wins</span><b id="wo">0</b></div></div>
-<div id="board"></div>
-<div id="msg">X goes first — tap a square.</div>
-<p class="credit">Original build by AwaisGames · classic tic-tac-toe mechanics.</p>
+<button id="modeAI" class="active">🤖 Vs Computer</button>
+<button id="mode2P">👥 2 Players</button></div>
+<div class="diffs" id="diffs">
+<button data-d="easy">😊 Easy</button>
+<button data-d="medium" class="active">🧠 Medium</button>
+<button data-d="hard">👑 Hard — unbeatable?</button></div>
+<div class="bar">
+<div class="box" id="boxX"><span id="lblX">You (✕)</span><b id="wx">0</b></div>
+<div class="box"><span>Draws</span><b id="wd">0</b></div>
+<div class="box" id="boxO"><span id="lblO">Computer (○)</span><b id="wo">0</b></div></div>
+<div id="boardWrap"><div id="board"></div>
+<svg id="lineSvg" viewBox="0 0 100 100" preserveAspectRatio="none"><line id="winLine" x1="0" y1="0" x2="0" y2="0" style="display:none"/></svg></div>
+<div id="msg">Your move — tap a square to place ✕.</div>
+<div id="streak"></div>
+<button class="btn hidden" id="btnNext">▶ Next Round</button>
+<p class="hint">Get three in a row · keys 1–9 place a mark · P pause · M mute · R new round</p>
+<p class="credit">Original build by AwaisGames.</p>
+<div class="ov hidden" id="ovPause"><h2>⏸ Paused</h2><p>Take your time. The board isn't going anywhere.</p>
+<button class="btn" id="btnResume">▶ Resume</button></div>
 <script>
 "use strict";
-const boardEl=document.getElementById("board"),msg=document.getElementById("msg");
+const $=id=>document.getElementById(id);
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let b,turn,over,mode="ai",tally={X:0,O:0,D:0};
+let AC=null,muted=localStorage.getItem("awg-muted")==="1";
+function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ g.gain.setValueAtTime(v||.055,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function setMute(m){muted=m;localStorage.setItem("awg-muted",m?"1":"0");$("btnMute").textContent=m?"🔇":"🔊";}
+setMute(muted);
+let b,turn,over,mode="ai",diff="medium",round=1,aiTimer=null,paused=false;
+let tally=JSON.parse(localStorage.getItem("awg-ttt-tally")||'{"X":0,"O":0,"D":0}');
+let streak=+(localStorage.getItem("awg-ttt-streak")||0);
+let bestStreak=+(localStorage.getItem("awg-ttt-best-streak")||0);
 const cells=[];
-for(let i=0;i<9;i++){const btn=document.createElement("button");btn.className="cell";btn.addEventListener("click",()=>play(i));boardEl.appendChild(btn);cells.push(btn);}
-function winner(board){for(const L of LINES){const[a,c,d]=L;if(board[a]&&board[a]===board[c]&&board[a]===board[d])return{p:board[a],line:L};}return board.every(v=>v)?{p:"D"}:null;}
-function paint(){cells.forEach((c,i)=>{c.textContent=b[i]||"";c.className="cell"+(b[i]?" "+b[i].toLowerCase():"");});}
-function finish(w){over=true;if(w.line)w.line.forEach(i=>cells[i].classList.add("win"));
-  if(w.p==="D"){tally.D++;msg.textContent="🤝 It's a draw!";}
-  else{tally[w.p]++;msg.textContent=(w.p==="X"?"❌":"⭕")+" wins the round!";}
-  document.getElementById("wx").textContent=tally.X;document.getElementById("wd").textContent=tally.D;document.getElementById("wo").textContent=tally.O;}
-function play(i){if(over||b[i])return;if(mode==="ai"&&turn==="O")return;
-  b[i]=turn;paint();const w=winner(b);if(w)return finish(w);
-  turn=turn==="X"?"O":"X";msg.textContent=turn+"'s turn.";
-  if(mode==="ai"&&turn==="O")setTimeout(aiMove,380);}
+const XSVG='<svg viewBox="0 0 100 100"><line class="stroke" x1="22" y1="22" x2="78" y2="78"/><line class="stroke stroke2" x1="78" y1="22" x2="22" y2="78"/></svg>';
+const OSVG='<svg viewBox="0 0 100 100"><circle class="stroke" cx="50" cy="50" r="31"/></svg>';
+for(let i=0;i<9;i++){const btn=document.createElement("button");btn.className="cell";
+ btn.setAttribute("aria-label","Square "+(i+1));
+ btn.addEventListener("click",()=>play(i));$("board").appendChild(btn);cells.push(btn);}
+function winner(board){for(const L of LINES){const[a,c,d]=L;
+  if(board[a]&&board[a]===board[c]&&board[a]===board[d])return{p:board[a],line:L};}
+ return board.every(v=>v)?{p:"D"}:null;}
+function save(){localStorage.setItem("awg-ttt-tally",JSON.stringify(tally));
+ localStorage.setItem("awg-ttt-streak",streak);localStorage.setItem("awg-ttt-best-streak",bestStreak);}
+function paint(){cells.forEach((c,i)=>{const was=c.dataset.mark||"";
+  if(was!==b[i]){c.innerHTML=b[i]==="X"?XSVG:b[i]==="O"?OSVG:"";c.dataset.mark=b[i];}
+  c.className="cell"+(b[i]?" "+b[i].toLowerCase():"")+
+   (!b[i]&&!over&&!(mode==="ai"&&turn==="O")?(turn==="X"?" ghostX":" ghostO"):"")+
+   (c.classList.contains("win")?" win":"");
+  c.disabled=!!b[i]||over;});
+ $("boxX").className="box"+(!over&&turn==="X"?" turnX":"");
+ $("boxO").className="box"+(!over&&turn==="O"?" turnO":"");
+ $("wx").textContent=tally.X;$("wd").textContent=tally.D;$("wo").textContent=tally.O;
+ $("streak").textContent=mode==="ai"?(streak>1?"🔥 Win streak: "+streak+"  •  Best streak: "+bestStreak
+   :"Best win streak vs computer: "+bestStreak):"";}
+function confetti(){const cols=["#fb7185","#2dd4bf","#fbbf24","#38bdf8","#e879f9"];
+ for(let i=0;i<42;i++){const el=document.createElement("div");el.className="confetti";
+  el.style.background=cols[i%cols.length];el.style.left=(38+Math.random()*24)+"vw";el.style.top="42vh";
+  document.body.appendChild(el);
+  const dx=(Math.random()-.5)*520,dy=-(120+Math.random()*260),rot=(Math.random()-.5)*720;
+  el.animate([{transform:"translate(0,0) rotate(0)",opacity:1},
+   {transform:"translate("+dx+"px,"+(dy+460)+"px) rotate("+rot+"deg)",opacity:0}],
+   {duration:1100+Math.random()*500,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>el.remove();}}
+function finish(w){over=true;
+ if(w.line){w.line.forEach(i=>cells[i].classList.add("win"));
+  const c=i=>({x:(i%3)*33.33+16.67,y:((i/3)|0)*33.33+16.67});
+  const a=c(w.line[0]),z=c(w.line[2]),ln=$("winLine");
+  ln.setAttribute("x1",a.x);ln.setAttribute("y1",a.y);ln.setAttribute("x2",z.x);ln.setAttribute("y2",z.y);
+  ln.style.display="";requestAnimationFrame(()=>ln.style.strokeDashoffset="0");}
+ if(w.p==="D"){tally.D++;if(mode==="ai")streak=0;
+  $("msg").textContent="🤝 It's a draw! Nobody blinked.";beep(440,.2,"sine",.05);}
+ else{tally[w.p]++;
+  if(mode==="ai"){if(w.p==="X"){streak++;bestStreak=Math.max(bestStreak,streak);confetti();}
+   else streak=0;}
+  const who=mode==="ai"?(w.p==="X"?"🎉 You win":"🤖 Computer wins")
+   :(w.p==="X"?"✕ Player X wins":"○ Player O wins");
+  $("msg").textContent=who+" round "+round+"!";
+  if(w.p==="X"){beep(659,.15,"triangle",.07);setTimeout(()=>beep(880,.2,"triangle",.07),130);}
+  else beep(262,.3,"triangle",.06);}
+ save();paint();$("btnNext").classList.remove("hidden");$("btnNext").focus({preventScroll:true});}
+function play(i){if(over||b[i]||paused)return;if(mode==="ai"&&turn==="O")return;
+ b[i]=turn;beep(turn==="X"?620:520,.09,"sine",.05);
+ const w=winner(b);paint();if(w)return finish(w);
+ turn=turn==="X"?"O":"X";
+ $("msg").textContent=mode==="ai"?(turn==="O"?"🤖 Computer is thinking…":"Your move (✕).")
+  :(turn==="X"?"✕ Player X — your move.":"○ Player O — your move.");
+ paint();
+ if(mode==="ai"&&turn==="O"){const myRound=round;
+  aiTimer=setTimeout(()=>{if(myRound===round&&!over)aiMove();},420+Math.random()*320);}}
+function minimax(board,isMax,depth){const w=winner(board);
+ if(w)return w.p==="O"?10-depth:w.p==="X"?depth-10:0;
+ let best=isMax?-99:99;
+ for(let i=0;i<9;i++)if(!board[i]){board[i]=isMax?"O":"X";
+  const s=minimax(board,!isMax,depth+1);board[i]="";
+  best=isMax?Math.max(best,s):Math.min(best,s);}
+ return best;}
 function aiMove(){if(over)return;
-  const tryLine=p=>{for(const L of LINES){const vals=L.map(i=>b[i]);if(vals.filter(v=>v===p).length===2&&vals.includes(""))return L[vals.indexOf("")];}return -1;};
-  let i=tryLine("O");if(i<0)i=tryLine("X");
+ const free=b.map((v,j)=>v?null:j).filter(v=>v!==null);
+ const tryLine=p=>{for(const L of LINES){const vals=L.map(i=>b[i]);
+   if(vals.filter(v=>v===p).length===2&&vals.includes(""))return L[vals.indexOf("")];}return -1;};
+ let i=-1;
+ if(diff==="easy"){i=Math.random()<.72?free[(Math.random()*free.length)|0]:tryLine("O");}
+ else if(diff==="medium"){i=tryLine("O");if(i<0)i=tryLine("X");
+  if(i<0&&Math.random()<.3)i=free[(Math.random()*free.length)|0];
   if(i<0&&!b[4])i=4;
-  if(i<0){const free=b.map((v,j)=>v?null:j).filter(v=>v!==null);i=free[(Math.random()*free.length)|0];}
-  b[i]="O";paint();const w=winner(b);if(w)return finish(w);turn="X";msg.textContent="Your turn (X).";}
-function reset(){b=Array(9).fill("");turn="X";over=false;paint();msg.textContent="X goes first — tap a square.";}
-function setMode(m){mode=m;document.getElementById("modeAI").classList.toggle("active",m==="ai");document.getElementById("mode2P").classList.toggle("active",m==="2p");reset();}
-document.getElementById("modeAI").addEventListener("click",()=>setMode("ai"));
-document.getElementById("mode2P").addEventListener("click",()=>setMode("2p"));
-document.getElementById("restart").addEventListener("click",reset);
-reset();
-</script>
-</body>
-</html>
+  if(i<0){const corners=[0,2,6,8].filter(j=>!b[j]);
+   i=corners.length?corners[(Math.random()*corners.length)|0]:free[0];}}
+ else{let best=-99;for(const j of free){b[j]="O";const s=minimax(b,false,0);b[j]="";
+   if(s>best){best=s;i=j;}}}
+ if(i<0)i=free[0];
+ b[i]="O";beep(520,.09,"sine",.05);
+ const w=winner(b);paint();if(w)return finish(w);
+ turn="X";$("msg").textContent="Your move (✕).";paint();}
+function reset(next){clearTimeout(aiTimer);if(next)round++;
+ b=Array(9).fill("");turn="X";over=false;
+ cells.forEach(c=>{c.classList.remove("win");c.dataset.mark="";c.innerHTML="";});
+ const ln=$("winLine");ln.style.display="none";ln.style.strokeDashoffset="130";
+ $("btnNext").classList.add("hidden");
+ $("msg").textContent=mode==="ai"?"Round "+round+" — your move, place ✕."
+  :"Round "+round+" — ✕ Player X goes first.";
+ paint();}
+function setMode(m){mode=m;$("modeAI").classList.toggle("active",m==="ai");
+ $("mode2P").classList.toggle("active",m==="2p");
+ $("diffs").style.display=m==="ai"?"flex":"none";
+ $("lblX").textContent=m==="ai"?"You (✕)":"Player X (✕)";
+ $("lblO").textContent=m==="ai"?"Computer (○)":"Player O (○)";
+ round=1;reset(false);}
+document.querySelectorAll("#diffs button").forEach(btn=>btn.onclick=()=>{
+ diff=btn.dataset.d;
+ document.querySelectorAll("#diffs button").forEach(x=>x.classList.toggle("active",x===btn));
+ round=1;reset(false);
+ $("msg").textContent=diff==="hard"?"👑 Hard mode: the computer never loses… can you force a draw?"
+  :diff==="easy"?"😊 Easy mode — a gentle warm-up. Your move (✕)."
+  :"🧠 Medium mode — it blocks your wins. Your move (✕).";});
+$("modeAI").onclick=()=>setMode("ai");$("mode2P").onclick=()=>setMode("2p");
+$("btnNext").onclick=()=>reset(true);
+$("btnRestart").onclick=()=>reset(false);
+function togglePause(){paused=!paused;$("ovPause").classList.toggle("hidden",!paused);}
+$("btnPause").onclick=togglePause;$("btnResume").onclick=togglePause;
+$("btnMute").onclick=()=>setMute(!muted);
+addEventListener("keydown",e=>{
+ if(e.key>="1"&&e.key<="9")play(+e.key-1);
+ if(e.code==="KeyP"||e.code==="Escape")togglePause();
+ if(e.code==="KeyM")setMute(!muted);
+ if(e.code==="KeyR")reset(false);
+ if(e.code==="Enter"&&over)reset(true);});
+reset(false);
+</script></body></html>

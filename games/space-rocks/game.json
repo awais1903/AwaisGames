@@ -1,7 +1,7 @@
 {
   "name": "Space Rocks",
   "cat": "arcade",
-  "desc": "Pilot your ship through an asteroid field, blast the rocks apart and survive as long as you can.",
+  "desc": "Blast the asteroids apart — big rocks split into fast little ones. Chain hits without missing to raise your combo across sectors.",
   "how": "Arrow keys or on-screen buttons to fly and shoot. Blast the asteroids, don't get hit.",
   "controls": "Arrow keys · On-screen buttons",
   "diff": "Normal",

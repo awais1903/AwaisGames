@@ -7,85 +7,211 @@
 <meta name="description" content="Rapid Reflex: 30 seconds, targets everywhere — tap the gold, dodge the bombs, chain combos. An AwaisGames original game.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
-.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
-.top h1{font-size:1.25rem;flex:1;text-align:center}
-.btn{background:#d97706;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
-.bar{display:flex;gap:10px;width:100%;max-width:400px;margin-bottom:12px}
-.box{flex:1;background:#241447;border-radius:12px;padding:8px;text-align:center}
-.box b{font-size:1.25rem}.box span{display:block;font-size:.7rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px}
-#arena{position:relative;width:min(94vw,400px);aspect-ratio:1/1.06;background:#1e1440;border-radius:20px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.4);touch-action:manipulation}
-.target{position:absolute;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:900;color:#451a03;transform:translate(-50%,-50%);animation:pop .16s ease-out;font-family:inherit}
-@keyframes pop{from{scale:.4}to{scale:1}}
-.target.gold{background:#facc15;box-shadow:0 0 0 5px rgba(250,204,21,.3),0 6px 14px rgba(0,0,0,.4)}
-.target.star{background:#f472b6;color:#fff;box-shadow:0 0 0 5px rgba(244,114,182,.3),0 6px 14px rgba(0,0,0,.4)}
-.target.bomb{background:#1f2937;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.5)}
-.pop-score{position:absolute;font-weight:900;color:#facc15;pointer-events:none;transform:translate(-50%,-50%);animation:rise .7s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.6);font-size:1.05rem}
-@keyframes rise{to{transform:translate(-50%,-190%);opacity:0}}
-#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(13,6,32,.82);text-align:center;padding:20px}
-#overlay h2{font-size:1.5rem}
-#overlay p{color:#b9a8e8;max-width:300px}
-#overlay button{padding:13px 30px;font-size:1.02rem}
-#msg{margin-top:12px;font-weight:700;min-height:1.3em;text-align:center}
-.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
+:root{--bg:#170b00;--panel:#2b1a05;--accent:#f59e0b;--pink:#f472b6;--ink:#fff7e6;--mut:#d8b98a}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:12px 12px 8px;overflow-x:hidden}
+.top{width:100%;max-width:460px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top a{color:var(--mut);text-decoration:none;font-weight:700;font-size:.9rem;white-space:nowrap}
+.top h1{font-size:1.3rem;flex:1;text-align:center;letter-spacing:.5px}
+.top h1 em{font-style:normal;color:var(--accent)}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);background:var(--panel);color:var(--ink);font-size:1.05rem;cursor:pointer;font-family:inherit;flex:none}
+.iconbtn:active{transform:scale(.94)}
+.hud{display:flex;gap:8px;width:100%;max-width:460px;margin-bottom:8px}
+.chip{flex:1;background:var(--panel);border:1.5px solid rgba(255,255,255,.09);border-radius:14px;padding:6px 4px;text-align:center}
+.chip span{display:block;font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.4px;font-weight:700}
+.chip b{font-size:1.25rem;line-height:1.15}
+.chip b.hot{color:var(--pink)}
+.chip b.low{color:#f87171}
+#timebar{width:100%;max-width:460px;height:10px;background:#3a2408;border-radius:99px;overflow:hidden;margin-bottom:10px}
+#timefill{height:100%;width:100%;background:var(--accent);border-radius:99px;transition:width .12s linear}
+#timefill.low{background:#ef4444}
+.stage{position:relative;line-height:0}
+#arena{position:relative;width:min(94vw,420px);max-height:calc(100dvh - 290px);aspect-ratio:420/440;height:auto;background:#241304;border:3px solid #92600a;border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);touch-action:manipulation}
+.dot{position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(245,158,11,.16)}
+.target{position:absolute;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:900;transform:translate(-50%,-50%);font-family:inherit;padding:0}
+.target.gold{background:#facc15;color:#713f12;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.target.star{background:var(--pink);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.target.bomb{background:#1f2937;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.55);border:2px solid #4b5563}
+.target svg{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);transform:rotate(-90deg);pointer-events:none}
+.target svg circle{fill:none;stroke-width:4;stroke-linecap:round}
+.pop-score{position:absolute;font-weight:900;pointer-events:none;transform:translate(-50%,-50%);animation:rise .7s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.65);font-size:1.1rem;z-index:5}
+@keyframes rise{to{transform:translate(-50%,-200%);opacity:0}}
+.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(24,12,0,.9);text-align:center;padding:22px;line-height:1.45;z-index:9}
+.overlay h2{font-size:1.9rem}.overlay h2 em{font-style:normal;color:var(--accent)}
+.overlay p{color:var(--mut);max-width:320px;font-size:.95rem}
+.overlay .big{font-size:2.8rem;font-weight:900;line-height:1}
+.overlay .newbest{color:var(--pink);font-weight:900;letter-spacing:1px}
+.stats{display:flex;gap:8px}
+.stats div{background:#3a2408;border-radius:12px;padding:8px 14px}
+.stats span{display:block;font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.stats b{font-size:1.15rem}
+.btn{background:var(--accent);color:#2b1a05;border:none;border-radius:14px;padding:14px 34px;font-weight:900;font-size:1.05rem;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 #92600a}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #92600a}
+.legend{display:flex;gap:14px;font-size:.85rem;font-weight:700}
+#msg{margin-top:10px;font-weight:800;min-height:1.35em;text-align:center}
+.credit{margin-top:auto;padding-top:12px;color:#9a7a4a;font-size:.75rem;text-align:center}
+@media(max-height:560px){.credit{display:none}.top h1{font-size:1.05rem}}
 </style>
 </head>
 <body>
-<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Rapid Reflex</h1><button class="btn" id="restart">Restart</button></div>
-<div class="bar"><div class="box"><span>Score</span><b id="score">0</b></div><div class="box"><span>Time</span><b id="time">30</b></div><div class="box"><span>Best</span><b id="best">0</b></div></div>
-<div id="arena">
-  <div id="overlay">
-    <h2>⚡ Rapid Reflex</h2>
-    <p>Tap the <b style="color:#facc15">gold targets</b> for points and the <b style="color:#f472b6">pink stars</b> for big points. Never tap a <b>bomb</b> — it costs you 40! Chain hits to build your combo multiplier.</p>
-    <button class="btn" id="startBtn">▶ Start — 30 seconds</button>
-  </div>
+<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Rapid <em>Reflex</em></h1>
+<button class="iconbtn" id="muteBtn" aria-label="Mute">🔊</button>
+<button class="iconbtn" id="pauseBtn" aria-label="Pause">⏸</button>
+<button class="iconbtn" id="restartBtn" aria-label="Restart">↻</button></div>
+<div class="hud">
+<div class="chip"><span>Score</span><b id="score">0</b></div>
+<div class="chip"><span>Combo</span><b id="combo">×1</b></div>
+<div class="chip"><span>Time</span><b id="time">30</b></div>
+<div class="chip"><span>Best</span><b id="best">0</b></div>
 </div>
+<div id="timebar"><div id="timefill"></div></div>
+<div class="stage"><div id="arena"><div class="overlay" id="overlay"></div></div></div>
 <div id="msg">How fast are your fingers?</div>
 <p class="credit">Rapid Reflex — an original game designed &amp; built by AwaisGames.</p>
 <script>
 "use strict";
 const arena=document.getElementById("arena"),overlay=document.getElementById("overlay"),msg=document.getElementById("msg");
-let score,combo,timeLeft,state="idle",spawnTimer,tickTimer,best=+(localStorage.getItem("reflex-best")||0);
-document.getElementById("best").textContent=best;
+const $=id=>document.getElementById(id);
+const ROUND=30;
+let score,combo,bestCombo,hits,misses,bombs,timeLeft,state="menu",targets=[],spawnIn=0,last=0,level=1;
+let best=+(localStorage.getItem("reflex-best")||0);
+$("best").textContent=best;
+for(let i=0;i<28;i++){const d=document.createElement("div");d.className="dot";
+ d.style.left=(4+((i*37)%92))+"%";d.style.top=(4+((i*53)%92))+"%";arena.appendChild(d);}
+/* synth */
+let AC=null,muted=localStorage.getItem("ag-muted")==="1";
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();}
+function tone(f,d,type,v,slide){if(muted||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),AC.currentTime+d);
+ g.gain.setValueAtTime(v||.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+function noise(d,v){if(muted||!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),ch=b.getChannelData(0);
+ for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+ const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=700;
+ s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start();}
+const sfx={hit:c=>tone(520+Math.min(c,24)*26,.09,"triangle",.11,240),
+ star:()=>{tone(880,.12,"triangle",.12);setTimeout(()=>tone(1318,.16,"triangle",.12),70);},
+ bomb:()=>{noise(.35,.25);tone(80,.35,"sawtooth",.14,-40);},
+ tick:()=>tone(990,.05,"square",.05),end:()=>[659,523,784].forEach((f,i)=>setTimeout(()=>tone(f,.2,"triangle",.11),i*120))};
+function setMute(m){muted=m;localStorage.setItem("ag-muted",m?"1":"0");$("muteBtn").textContent=m?"🔇":"🔊";}
+setMute(muted);
+$("muteBtn").addEventListener("click",()=>{audio();setMute(!muted);});
+function mult(){return 1+Math.floor(combo/6);}
+function hud(){$("score").textContent=score;$("best").textContent=best;
+ const c=$("combo");c.textContent="×"+mult()+(combo>=6?" 🔥":"");c.className=combo>=6?"hot":"";
+ const t=Math.max(0,Math.ceil(timeLeft)),te=$("time");te.textContent=t;te.className=t<=5&&state==="play"?"low":"";
+ const f=$("timefill");f.style.width=(Math.max(0,timeLeft)/ROUND*100)+"%";f.className=t<=5?"low":"";f.id="timefill";}
+function showOverlay(h){overlay.innerHTML=h;overlay.style.display="flex";}
+function hideOverlay(){overlay.style.display="none";}
+function menu(){state="menu";score=0;combo=0;timeLeft=ROUND;clearTargets();hud();
+ showOverlay('<h2>⚡ Rapid <em>Reflex</em></h2>'+
+ '<p>30 seconds. Tap targets before their ring runs out, chain hits for combo multipliers — and never touch a bomb.</p>'+
+ '<div class="legend"><span style="color:#facc15">● Gold +10</span><span style="color:#f472b6">★ Star +30</span><span>💣 Bomb −40</span></div>'+
+ (best?'<p>Best score: <b style="color:#fff">'+best+'</b></p>':'')+
+ '<button class="btn" id="startBtn">▶ Start — 30 seconds</button>');
+ $("startBtn").addEventListener("click",start);
+ msg.textContent="How fast are your fingers?";}
+function clearTargets(){targets.forEach(t=>t.el.remove());targets=[];}
+function start(){audio();score=0;combo=0;bestCombo=0;hits=0;misses=0;bombs=0;
+ timeLeft=ROUND;level=1;spawnIn=0;state="play";clearTargets();hideOverlay();hud();
+ msg.textContent="GO! Tap gold and pink — dodge the bombs!";}
+function endRound(){state="over";clearTargets();sfx.end();
+ const isBest=score>best;
+ if(isBest){best=score;localStorage.setItem("reflex-best",best);}
+ hud();
+ const acc=hits+misses+bombs?Math.round(hits/(hits+misses+bombs)*100):100;
+ showOverlay('<h2>⏰ Time!</h2>'+(isBest?'<div class="newbest">★ NEW BEST ★</div>':'')+
+ '<div class="big">'+score+'</div>'+
+ '<div class="stats"><div><span>Hits</span><b>'+hits+'</b></div><div><span>Accuracy</span><b>'+acc+'%</b></div>'+
+ '<div><span>Best combo</span><b>'+bestCombo+'</b></div><div><span>Best</span><b>'+best+'</b></div></div>'+
+ '<button class="btn" id="againBtn">↻ Play again</button><p style="font-size:.8rem">or press Space</p>');
+ $("againBtn").addEventListener("click",start);
+ msg.textContent="Round over — can you beat "+best+"?";}
+function floatText(x,y,text,col){const s=document.createElement("span");s.className="pop-score";
+ s.textContent=text;s.style.left=x+"px";s.style.top=y+"px";s.style.color=col;
+ arena.appendChild(s);setTimeout(()=>s.remove(),720);}
 function spawn(){
-  if(state!=="play")return;
-  const roll=Math.random();
-  const kind=roll<.14?"bomb":roll<.3?"star":"gold";
-  const size=kind==="star"?44:52+Math.random()*16;
-  const el=document.createElement("button");
-  el.className="target "+kind;el.textContent=kind==="bomb"?"💣":kind==="star"?"★":"+";
-  el.style.width=el.style.height=size+"px";el.style.fontSize=(size*.42)+"px";
-  el.style.left=(10+Math.random()*80)+"%";el.style.top=(10+Math.random()*80)+"%";
-  const life=kind==="star"?750:Math.max(620,1150-score*.35);
-  const killer=setTimeout(()=>{el.remove();if(kind!=="bomb"&&state==="play"){combo=0;}},life);
-  el.addEventListener("pointerdown",e=>{e.preventDefault();clearTimeout(killer);el.remove();
-    const x=e.clientX-arena.getBoundingClientRect().left,y=e.clientY-arena.getBoundingClientRect().top;
-    if(kind==="bomb"){score=Math.max(0,score-40);combo=0;floatText(x,y,"−40","#f87171");msg.textContent="💣 Bomb! −40 and your combo is gone.";}
-    else{combo++;const mult=1+Math.floor(combo/6);const pts=(kind==="star"?30:10)*mult;score+=pts;
-      floatText(x,y,"+"+pts,kind==="star"?"#f472b6":"#facc15");
-      msg.textContent=mult>1?"🔥 Combo ×"+mult+" — keep going!":"Nice hit! Combo "+combo;}
-    document.getElementById("score").textContent=score;});
-  arena.appendChild(el);
-  spawnTimer=setTimeout(spawn,Math.max(240,560-score*.22));
+ const roll=Math.random();
+ const kind=roll<.13+level*.012?"bomb":roll<.3?"star":"gold";
+ const size=kind==="star"?46:54+Math.random()*14;
+ let x=12+Math.random()*76,y=12+Math.random()*76,tries=0;
+ while(targets.some(t=>Math.abs(t.x-x)<17&&Math.abs(t.y-y)<17)&&tries++<8){
+  x=12+Math.random()*76;y=12+Math.random()*76;}
+ const el=document.createElement("button");
+ el.className="target "+kind;
+ el.innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="'+
+  (kind==="bomb"?"#6b7280":kind==="star"?"#f472b6":"#facc15")+'"/></svg>'+
+  (kind==="bomb"?"💣":kind==="star"?"★":"+");
+ el.style.width=el.style.height=size+"px";el.style.fontSize=(size*.42)+"px";
+ el.style.left=x+"%";el.style.top=y+"%";
+ el.setAttribute("aria-label",kind);
+ const life=(kind==="star"?.8:Math.max(.62,1.18-level*.13))*(0.92+Math.random()*.16);
+ const t={el,kind,x,y,age:0,life,ring:el.querySelector("circle")};
+ t.ring.style.strokeDasharray=289;
+ el.addEventListener("pointerdown",e=>{e.preventDefault();audio();hit(t,e);});
+ arena.appendChild(el);targets.push(t);
 }
-function floatText(x,y,text,col){const s=document.createElement("span");s.className="pop-score";s.textContent=text;s.style.left=x+"px";s.style.top=y+"px";s.style.color=col;arena.appendChild(s);setTimeout(()=>s.remove(),720);}
-function start(){score=0;combo=0;timeLeft=30;state="play";
-  document.getElementById("score").textContent=0;document.getElementById("time").textContent=30;
-  overlay.style.display="none";arena.querySelectorAll(".target").forEach(t=>t.remove());
-  msg.textContent="GO! Tap gold and pink — dodge the bombs!";
-  spawn();
-  clearInterval(tickTimer);
-  tickTimer=setInterval(()=>{timeLeft--;document.getElementById("time").textContent=Math.max(0,timeLeft);
-    if(timeLeft<=0){state="over";clearTimeout(spawnTimer);clearInterval(tickTimer);
-      arena.querySelectorAll(".target").forEach(t=>t.remove());
-      if(score>best){best=score;localStorage.setItem("reflex-best",best);document.getElementById("best").textContent=best;}
-      overlay.innerHTML="<h2>⏰ Time!</h2><p>Final score <b style='color:#facc15;font-size:1.3rem'>"+score+"</b><br>Best: "+best+"</p><button class='btn' id='againBtn'>↻ Play Again</button>";
-      overlay.style.display="flex";
-      document.getElementById("againBtn").addEventListener("click",start);
-      msg.textContent="Round over — can you beat "+best+"?";}},1000);}
-document.getElementById("startBtn").addEventListener("click",start);
-document.getElementById("restart").addEventListener("click",()=>{if(state!=="idle")start();});
+function hit(t,e){
+ if(state!=="play")return;
+ const i=targets.indexOf(t);if(i<0)return;
+ targets.splice(i,1);t.el.remove();
+ const r=arena.getBoundingClientRect();
+ const x=e.clientX-r.left,y=e.clientY-r.top;
+ if(t.kind==="bomb"){bombs++;score=Math.max(0,score-40);combo=0;sfx.bomb();
+  floatText(x,y,"−40","#f87171");msg.textContent="💣 Bomb! −40 and your combo is gone.";
+  arena.classList.remove("shake");void arena.offsetWidth;arena.classList.add("shake");}
+ else{combo++;bestCombo=Math.max(bestCombo,combo);hits++;
+  const pts=(t.kind==="star"?30:10)*mult();score+=pts;
+  if(t.kind==="star")sfx.star();else sfx.hit(combo);
+  floatText(x,y,"+"+pts,t.kind==="star"?"#f472b6":"#facc15");
+  msg.textContent=mult()>1?"🔥 Combo ×"+mult()+" — keep going!":"Nice hit! Combo "+combo;}
+ hud();
+}
+function step(dtSec){
+ if(state!=="play")return;
+ const prevCeil=Math.ceil(timeLeft);
+ timeLeft-=dtSec;
+ if(Math.ceil(timeLeft)!==prevCeil&&timeLeft<=5.5&&timeLeft>0)sfx.tick();
+ const newLevel=timeLeft>20?1:timeLeft>10?2:3;
+ if(newLevel!==level){level=newLevel;
+  msg.textContent="⚡ Level "+level+" — faster now!";tone(740,.14,"square",.07,300);}
+ spawnIn-=dtSec;
+ if(spawnIn<=0){spawn();spawnIn=Math.max(.24,.56-level*.1-score*.00012);}
+ for(let i=targets.length-1;i>=0;i--){const t=targets[i];t.age+=dtSec;
+  const frac=Math.max(0,1-t.age/t.life);
+  t.ring.style.strokeDashoffset=289*(1-frac);
+  const pop=Math.min(1,t.age/.13),shrink=frac<.25?.82+.18*(frac/.25):1;
+  t.el.style.transform="translate(-50%,-50%) scale("+(pop*shrink)+")";
+  if(t.age>=t.life){targets.splice(i,1);t.el.remove();
+   if(t.kind!=="bomb"){misses++;if(combo>=6)msg.textContent="Combo lost — a target slipped away!";
+    combo=0;hud();}}}
+ hud();
+ if(timeLeft<=0){timeLeft=0;hud();endRound();}
+}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+ if(state!=="pause")step(dt);requestAnimationFrame(loop);}
+function togglePause(){
+ if(state==="play"){state="pause";$("pauseBtn").textContent="▶";
+  showOverlay('<h2>Paused</h2><p>Score '+score+' · '+Math.ceil(timeLeft)+'s left</p><button class="btn" id="resumeBtn">▶ Resume</button>');
+  $("resumeBtn").addEventListener("click",togglePause);}
+ else if(state==="pause"){state="play";$("pauseBtn").textContent="⏸";hideOverlay();}}
+$("pauseBtn").addEventListener("click",()=>{audio();togglePause();});
+$("restartBtn").addEventListener("click",()=>{audio();$("pauseBtn").textContent="⏸";start();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")togglePause();});
+document.addEventListener("keydown",e=>{
+ if(e.key===" "||e.key==="Enter"){audio();e.preventDefault();
+  if(state==="menu"||state==="over")start();else if(state==="pause")togglePause();}
+ else if(e.key==="p"||e.key==="P"||e.key==="Escape")togglePause();
+ else if(e.key==="m"||e.key==="M"){audio();setMute(!muted);}});
+window.AG={get state(){return state},start,
+ stage(){start();score=340;combo=13;bestCombo=13;hits=22;timeLeft=17.4;level=2;clearTargets();
+  [["gold",24,26],["star",72,22],["bomb",52,52],["gold",22,72],["gold",78,74],["star",46,84]]
+  .forEach(([k,x,y])=>{const keep=Math.random;Math.random=()=>k==="bomb"?.05:k==="star"?.2:.6;
+   spawn();Math.random=keep;const t=targets[targets.length-1];
+   t.x=x;t.y=y;t.el.style.left=x+"%";t.el.style.top=y+"%";t.age=t.life*.3;});
+  hud();}};
+menu();requestAnimationFrame(loop);
 </script>
 </body>
 </html>

@@ -2,69 +2,249 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Connect Four — Play Free on AwaisGames</title>
-<meta name="description" content="Connect Four: two players, one device — drop discs and connect four in a line. An original AwaisGames build.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Four Discs Duel — Play Free on AwaisGames</title>
+<meta name="description" content="Four Discs Duel: drop your discs and line up four in a row — battle a friend on one device or take on the computer. An original AwaisGames build.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
-.top{width:100%;max-width:460px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
-.top h1{font-size:1.25rem;flex:1;text-align:center}
-.btn{background:#1d4ed8;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
-.modes{display:flex;gap:8px;margin-bottom:14px}
-.modes button{background:#2d1a58;color:#f5f0ff;border:1.5px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;font-family:inherit}
-.modes button.active{background:#1d4ed8;border-color:transparent}
-#board{background:#2563eb;border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(7,1fr);gap:7px;width:min(94vw,430px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.slot{aspect-ratio:1;border-radius:50%;background:#172554;border:none;cursor:pointer;padding:0;position:relative}
-.slot.r::after,.slot.y::after{content:"";position:absolute;inset:7%;border-radius:50%}
-.slot.r::after{background:#ef4444;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
-.slot.y::after{background:#facc15;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
-.slot.win::after{box-shadow:0 0 0 3px #fff,inset 0 -5px 0 rgba(0,0,0,.25)}
-#msg{margin-top:16px;font-weight:700;min-height:1.3em;text-align:center;font-size:1.05rem}
-.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
+:root{--bg:#101c3f;--panel:#1a2c5e;--panel2:#2a4390;--ink:#f2f6ff;--dim:#a9bde8;--acc:#ffb020;--red:#ff4757;--yel:#ffc21c}
+html,body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:10px 12px;overflow-x:hidden}
+.top{width:100%;max-width:560px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.logo{font-weight:900;font-size:1.3rem;letter-spacing:.5px;flex:1}.logo span{color:var(--acc)}
+.iconbtn{background:var(--panel);color:var(--ink);border:2px solid var(--panel2);width:42px;height:42px;border-radius:12px;font-size:1.05rem;cursor:pointer;font-weight:800}
+.iconbtn:active{transform:translateY(2px)}
+.modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.modes button{background:var(--panel);color:var(--ink);border:2px solid var(--panel2);border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.9rem}
+.modes button.active{background:var(--acc);color:#241a00;border-color:transparent}
+.scorebar{display:flex;gap:9px;width:100%;max-width:560px;margin-bottom:10px}
+.pcard{flex:1;border-radius:14px;padding:7px;text-align:center;border:3px solid transparent;background:var(--panel);transition:border-color .2s,transform .2s}
+.pcard span{display:block;font-size:.68rem;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
+.pcard b{font-size:1.35rem}
+.pcard.red b{color:var(--red)}.pcard.yel b{color:var(--yel)}
+.pcard.turn{border-color:#fff;transform:scale(1.03)}
+.wrap{position:relative;width:min(96vw,520px,calc((100dvh - 262px)*1.16));min-width:215px}
+#hoverRow{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;padding:0 12px;height:34px}
+#hoverRow div{display:flex;align-items:center;justify-content:center}
+.ghost{width:26px;height:26px;border-radius:50%;opacity:0;transition:opacity .12s}
+.ghost.show{opacity:.95;animation:bob .7s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+#board{background:#2456c8;border-radius:20px;padding:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:7px;box-shadow:0 16px 36px rgba(0,0,0,.5);border:3px solid #173a8a}
+.slot{aspect-ratio:1;border-radius:50%;background:#0d1f4d;border:none;cursor:pointer;padding:0;position:relative;box-shadow:inset 0 4px 8px rgba(0,0,0,.55)}
+.slot .disc{position:absolute;inset:6%;border-radius:50%}
+.slot.r .disc{background:var(--red);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),inset 0 5px 0 rgba(255,255,255,.35)}
+.slot.y .disc{background:var(--yel);box-shadow:inset 0 -6px 0 rgba(0,0,0,.22),inset 0 5px 0 rgba(255,255,255,.45)}
+.slot.drop .disc{animation:fall .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fall{from{transform:translateY(-320%)}to{transform:translateY(0)}}
+.slot.win .disc{box-shadow:0 0 0 4px #fff,inset 0 -6px 0 rgba(0,0,0,.25);animation:pulse .55s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+.slot.colhi{background:#12306e}
+#msg{margin-top:13px;font-weight:900;min-height:1.4em;text-align:center;font-size:1.08rem}
+.actions{display:flex;gap:9px;margin-top:8px}
+.actions button{background:var(--panel);color:var(--ink);border:2px solid var(--panel2);border-radius:999px;padding:9px 20px;font-weight:800;cursor:pointer;font-family:inherit}
+.actions button:active{transform:translateY(2px)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(8,15,40,.93);border-radius:20px;padding:20px;z-index:5}
+.overlay h2{font-size:1.8rem;margin-bottom:8px}.overlay h2 span{color:var(--acc)}
+.overlay p{color:#dbe6ff;line-height:1.55;font-size:.98rem;max-width:400px}
+.overlay .big{font-size:1.25rem;font-weight:900;color:var(--acc);margin-top:8px}
+.btn{margin-top:16px;background:var(--acc);color:#241a00;border:none;font-size:1.05rem;font-weight:900;padding:13px 36px;border-radius:999px;cursor:pointer;box-shadow:0 5px 0 #b97a00;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b97a00}
+.hidden{display:none!important}
+.hint{margin-top:10px;color:var(--dim);font-size:.8rem;text-align:center}
+.credit{margin-top:auto;padding-top:10px;color:#7288c4;font-size:.72rem}
+.particle{position:absolute;width:9px;height:9px;border-radius:3px;pointer-events:none;z-index:6}
+@media(max-height:560px){.hint,.credit{display:none!important}.top{margin-bottom:6px}.hud,.modes,.scorebar{margin-bottom:6px}body{padding:6px 10px}.overlay p{font-size:.9rem}}
+@media(max-height:560px){.modes button{padding:5px 12px;font-size:.82rem}.pcard{padding:3px}.pcard b{font-size:1.05rem}#hoverRow{height:24px}.actions{margin-top:4px}.actions button{padding:6px 14px}#msg{margin-top:7px;font-size:.95rem}}
 </style>
 </head>
 <body>
-<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Connect Four</h1><button class="btn" id="restart">Restart</button></div>
-<div class="modes"><button id="mode2P" class="active">👥 2 Players</button><button id="modeAI">🤖 Vs Computer</button></div>
-<div id="board"></div>
-<div id="msg">🔴 Red's turn — tap a column to drop.</div>
-<p class="credit">Original build by AwaisGames · classic connect-four mechanics.</p>
+<div class="top"><div class="logo">CONNECT <span>FOUR</span></div>
+<button class="iconbtn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+<button class="iconbtn" id="btnMute" title="Sound (M)" aria-label="Mute">🔊</button>
+<button class="iconbtn" id="btnRestart" title="New round (R)" aria-label="Restart">↻</button></div>
+<div class="modes">
+  <button id="modeAI" class="active">🤖 Vs Computer</button>
+  <button id="mode2P">👥 2 Players</button>
+  <button id="diffBtn">Difficulty: Medium</button>
+</div>
+<div class="scorebar">
+  <div class="pcard red" id="cardR"><span>🔴 Red wins</span><b id="winsR">0</b></div>
+  <div class="pcard yel" id="cardY"><span>🟡 Yellow wins</span><b id="winsY">0</b></div>
+</div>
+<div class="wrap" id="wrap">
+  <div id="hoverRow"></div>
+  <div id="board"></div>
+  <div class="overlay" id="ovStart"><h2>🔴 Connect <span>Four</span></h2>
+    <p>Drop your discs into the columns and be first to line up <b>four in a row</b> — across, down or diagonally. Watch out: your rival is trying to block you!</p>
+    <p style="margin-top:8px">🖱️ Click / tap a column · ⌨️ ← → + Enter, or keys 1–7</p>
+    <button class="btn" id="btnStart">▶ Start Game</button></div>
+  <div class="overlay hidden" id="ovPause"><h2>⏸ Paused</h2><p>Board hidden — no peeking, rival!</p>
+    <button class="btn" id="btnResume">▶ Resume</button></div>
+  <div class="overlay hidden" id="ovOver"><h2 id="overTitle">🏆 Red Wins!</h2><p id="overText"></p><p class="big" id="overScore"></p>
+    <button class="btn" id="btnAgain">↻ Next Round</button></div>
+</div>
+<div id="msg">🔴 Red's turn — pick a column!</div>
+<div class="actions"><button id="btnUndo">↩ Undo</button><button id="btnNewMatch">Reset Match</button></div>
+<p class="hint">First to 5 round wins takes the match · P pauses · M mutes</p>
+<p class="credit">Four Discs Duel — an original build by AwaisGames</p>
 <script>
 "use strict";
-const R=6,C=7,boardEl=document.getElementById("board"),msg=document.getElementById("msg");
-let grid,turn,over,mode="2p",slots=[];
-for(let i=0;i<R*C;i++){const b=document.createElement("button");b.className="slot";b.addEventListener("click",()=>drop(i%C));boardEl.appendChild(b);slots.push(b);}
-function paint(winLine){slots.forEach((s,i)=>{const r=(i/C)|0,c=i%C;const v=grid[r][c];
-  s.className="slot"+(v===1?" r":v===2?" y":"")+((winLine&&winLine.includes(i))?" win":"");});}
-function dropRow(c){for(let r=R-1;r>=0;r--)if(!grid[r][c])return r;return -1;}
-function winsAt(r,c,p){const dirs=[[0,1],[1,0],[1,1],[1,-1]];
+const R=6,C=7,$=id=>document.getElementById(id);
+const boardEl=$("board"),msg=$("msg"),hoverRow=$("hoverRow"),wrap=$("wrap");
+let grid,turn,over=false,mode="ai",diff=1,state="start",history=[],selCol=3,animating=false;
+let wins={1:0,2:0};
+try{const s=JSON.parse(localStorage.getItem("awg-connect-four-wins")||"null");if(s)wins=s;}catch(e){}
+let slots=[],ghosts=[];
+for(let c=0;c<C;c++){const d=document.createElement("div");const g=document.createElement("div");
+  g.className="ghost";d.appendChild(g);hoverRow.appendChild(d);ghosts.push(g);}
+for(let i=0;i<R*C;i++){const b=document.createElement("button");b.className="slot";
+  b.setAttribute("aria-label","Column "+(i%C+1));
+  b.innerHTML='<span class="disc"></span>';
+  b.addEventListener("click",()=>drop(i%C));
+  b.addEventListener("pointerenter",()=>{selCol=i%C;paintHover();});
+  boardEl.appendChild(b);slots.push(b);}
+let AC=null,muted=localStorage.getItem("awg-muted")==="1";
+function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(v||.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.1));
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.1));}catch(e){}}
+function setMute(m){muted=m;localStorage.setItem("awg-muted",m?"1":"0");$("btnMute").textContent=m?"🔇":"🔊";}
+setMute(muted);
+function dropRow(g,c){for(let r=R-1;r>=0;r--)if(!g[r][c])return r;return -1;}
+function winLine(g,r,c,p){const dirs=[[0,1],[1,0],[1,1],[1,-1]];
   for(const[dr,dc]of dirs){const line=[r*C+c];
-    for(const s of[1,-1]){let nr=r+dr*s,nc=c+dc*s;while(nr>=0&&nr<R&&nc>=0&&nc<C&&grid[nr][nc]===p){line.push(nr*C+nc);nr+=dr*s;nc+=dc*s;}}
-    if(line.length>=4)return line;}
+    for(const s of[1,-1]){let nr=r+dr*s,nc=c+dc*s;
+      while(nr>=0&&nr<R&&nc>=0&&nc<C&&g[nr][nc]===p){line.push(nr*C+nc);nr+=dr*s;nc+=dc*s;}}
+    if(line.length>=4)return line.slice(0,4);}
   return null;}
-function drop(c){if(over)return;if(mode==="ai"&&turn===2)return;
-  const r=dropRow(c);if(r<0)return;grid[r][c]=turn;const w=winsAt(r,c,turn);paint(w);
-  if(w)return finish(turn);
+function paint(win){slots.forEach((s,i)=>{const r=(i/C)|0,c=i%C,v=grid[r][c];
+  s.className="slot"+(v===1?" r":v===2?" y":"")+((win&&win.includes(i))?" win":"")+(c===selCol&&state==="play"&&!over?" colhi":"");});
+  $("cardR").classList.toggle("turn",!over&&turn===1);
+  $("cardY").classList.toggle("turn",!over&&turn===2);
+  $("winsR").textContent=wins[1];$("winsY").textContent=wins[2];paintHover();}
+function paintHover(){ghosts.forEach((g,c)=>{
+  const show=state==="play"&&!over&&c===selCol&&dropRow(grid,c)>=0&&!(mode==="ai"&&turn===2);
+  g.classList.toggle("show",!!show);
+  g.style.background=turn===1?"#ff4757":"#ffc21c";});}
+function confetti(){const cols=["#ff4757","#ffc21c","#3ddc74","#22c3ee","#fff"];
+  for(let i=0;i<42;i++){const p=document.createElement("div");p.className="particle";
+    p.style.background=cols[i%cols.length];p.style.left="50%";p.style.top="30%";wrap.appendChild(p);
+    const a=Math.random()*6.28,d=110+Math.random()*220;
+    p.animate([{transform:"translate(0,0) rotate(0)",opacity:1},
+      {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+170}px) rotate(${Math.random()*540}deg)`,opacity:0}],
+      {duration:850+Math.random()*450,easing:"ease-out"}).onfinish=()=>p.remove();}}
+function place(c,p){const r=dropRow(grid,c);if(r<0)return null;
+  grid[r][c]=p;history.push({r,c,p});
+  const w=winLine(grid,r,c,p);paint(w);
+  const slot=slots[r*C+c];slot.classList.add("drop");
+  setTimeout(()=>slot.classList.remove("drop"),460);
+  beep(p===1?380:300,.09,"triangle",.07);
+  setTimeout(()=>beep(150,.07,"sine",.08),300);
+  return{w,r};}
+function finish(p){over=true;paint(p?winLineCache:null);
+  if(p){wins[p]++;localStorage.setItem("awg-connect-four-wins",JSON.stringify(wins));confetti();
+    [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,"triangle",.08),i*100));}
+  paint(winLineCache);
+  const name=p===1?"🔴 Red":p===2?"🟡 Yellow":null;
+  msg.textContent=p?name+" connects four and wins the round! 🏆":"🤝 Board full — it's a draw!";
+  const matchWinner=wins[1]>=5?1:wins[2]>=5?2:0;
+  $("overTitle").textContent=p?(matchWinner?"👑 "+name+" Wins the Match!":"🏆 "+name+" Wins!"):"🤝 Draw!";
+  $("overText").textContent=matchWinner?"First to 5 round wins — champion! Start a fresh match?":
+    p?"Four in a line! One more round?":"Nobody could connect four. Run it back?";
+  $("overScore").textContent="Match score — Red "+wins[1]+" · Yellow "+wins[2];
+  $("btnAgain").textContent=matchWinner?"↻ New Match":"↻ Next Round";
+  setTimeout(()=>{if(over)$("ovOver").classList.remove("hidden");},1150);}
+let winLineCache=null;
+function drop(c){if(state!=="play"||over||animating)return;
+  if(mode==="ai"&&turn===2)return;
+  if(dropRow(grid,c)<0){msg.textContent="That column is full — pick another!";beep(160,.12,"sawtooth",.05);return;}
+  selCol=c;const res=place(c,turn);if(!res)return;winLineCache=res.w;
+  if(res.w)return finish(turn);
   if(grid.every(row=>row.every(v=>v)))return finish(0);
-  turn=turn===1?2:1;msg.textContent=(turn===1?"🔴 Red":"🟡 Yellow")+"'s turn — tap a column to drop.";
-  if(mode==="ai"&&turn===2)setTimeout(aiDrop,420);}
-function aiDrop(){if(over)return;
-  const tryFor=p=>{for(let c=0;c<C;c++){const r=dropRow(c);if(r<0)continue;grid[r][c]=p;const w=winsAt(r,c,p);grid[r][c]=0;if(w)return c;}return -1;};
-  let c=tryFor(2);if(c<0)c=tryFor(1);
-  if(c<0){const order=[3,2,4,1,5,0,6].filter(x=>dropRow(x)>=0);c=order[(Math.random()*order.length)|0];}
-  const r=dropRow(c);grid[r][c]=2;const w=winsAt(r,c,2);paint(w);
-  if(w)return finish(2);
+  turn=turn===1?2:1;
+  msg.textContent=(turn===1?"🔴 Red":"🟡 Yellow")+"'s turn — pick a column!";paint(null);
+  if(mode==="ai"&&turn===2){animating=true;msg.textContent="🤖 Computer is thinking…";
+    setTimeout(()=>{animating=false;aiDrop();},480+Math.random()*380);}}
+// --- computer opponent: win/block checks + minimax on hard ---
+function scoreWindow(w,p){const o=p===1?2:1;let s=0;
+  const mine=w.filter(v=>v===p).length,opp=w.filter(v=>v===o).length,empty=w.filter(v=>!v).length;
+  if(mine===4)s+=100000;else if(mine===3&&empty===1)s+=120;else if(mine===2&&empty===2)s+=14;
+  if(opp===3&&empty===1)s-=110;else if(opp===2&&empty===2)s-=10;
+  return s;}
+function evalBoard(g,p){let s=0;
+  for(let r=0;r<R;r++)if(g[r][3]===p)s+=6;
+  const win=(r,c,dr,dc)=>[0,1,2,3].map(i=>g[r+dr*i][c+dc*i]);
+  for(let r=0;r<R;r++)for(let c=0;c<C-3;c++)s+=scoreWindow(win(r,c,0,1),p);
+  for(let r=0;r<R-3;r++)for(let c=0;c<C;c++)s+=scoreWindow(win(r,c,1,0),p);
+  for(let r=0;r<R-3;r++)for(let c=0;c<C-3;c++)s+=scoreWindow(win(r,c,1,1),p);
+  for(let r=3;r<R;r++)for(let c=0;c<C-3;c++)s+=scoreWindow(win(r,c,-1,1),p);
+  return s;}
+function minimax(g,depth,maxing){const cols=[3,2,4,1,5,0,6].filter(c=>dropRow(g,c)>=0);
+  // terminal check via last-move scan
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(g[r][c]&&winLine(g,r,c,g[r][c]))
+    return{score:g[r][c]===2?1000000+depth*1000:-1000000-depth*1000};
+  if(!cols.length||depth===0)return{score:evalBoard(g,2)};
+  let best=maxing?{score:-1e18}:{score:1e18};
+  for(const c of cols){const r=dropRow(g,c);g[r][c]=maxing?2:1;
+    const res=minimax(g,depth-1,!maxing);g[r][c]=0;
+    if(maxing?res.score>best.score:res.score<best.score)best={score:res.score,col:c};}
+  return best;}
+function aiPick(){const cols=[0,1,2,3,4,5,6].filter(c=>dropRow(grid,c)>=0);
+  if(diff===0&&Math.random()<.55)return cols[(Math.random()*cols.length)|0];
+  if(diff===2)return minimax(grid.map(r=>r.slice()),5,true).col;
+  // medium: win, block, else best 1-ply eval with a little randomness
+  const tryFor=p=>{for(const c of cols){const r=dropRow(grid,c);grid[r][c]=p;
+    const w=winLine(grid,r,c,p);grid[r][c]=0;if(w)return c;}return -1;};
+  let c=tryFor(2);if(c>=0)return c;c=tryFor(1);if(c>=0)return c;
+  let best=-1e18,bc=cols[0];
+  for(const col of cols){const r=dropRow(grid,col);grid[r][col]=2;
+    const s=evalBoard(grid,2)+Math.random()*18;grid[r][col]=0;
+    if(s>best){best=s;bc=col;}}
+  return bc;}
+function aiDrop(){if(over||state!=="play")return;const c=aiPick();selCol=c;
+  const res=place(c,2);if(!res)return;winLineCache=res.w;
+  if(res.w)return finish(2);
   if(grid.every(row=>row.every(v=>v)))return finish(0);
-  turn=1;msg.textContent="🔴 Red's turn — tap a column to drop.";}
-function finish(p){over=true;msg.textContent=p===0?"🤝 It's a draw — board full!":(p===1?"🔴 Red":"🟡 Yellow")+" connects four and wins! 🏆";}
-function reset(){grid=Array.from({length:R},()=>Array(C).fill(0));turn=1;over=false;paint(null);msg.textContent="🔴 Red's turn — tap a column to drop.";}
-function setMode(m){mode=m;document.getElementById("mode2P").classList.toggle("active",m==="2p");document.getElementById("modeAI").classList.toggle("active",m==="ai");reset();}
-document.getElementById("mode2P").addEventListener("click",()=>setMode("2p"));
-document.getElementById("modeAI").addEventListener("click",()=>setMode("ai"));
-document.getElementById("restart").addEventListener("click",reset);
-reset();
+  turn=1;msg.textContent="🔴 Your turn — pick a column!";paint(null);}
+function resetRound(){grid=Array.from({length:R},()=>Array(C).fill(0));turn=1;over=false;history=[];winLineCache=null;selCol=3;
+  msg.textContent=mode==="ai"?"🔴 Your turn — pick a column!":"🔴 Red's turn — pick a column!";paint(null);}
+function hideOverlays(){["ovStart","ovOver","ovPause"].forEach(id=>$(id).classList.add("hidden"));}
+function startGame(){hideOverlays();
+  if(wins[1]>=5||wins[2]>=5){wins={1:0,2:0};localStorage.setItem("awg-connect-four-wins",JSON.stringify(wins));}
+  resetRound();state="play";beep(660,.1,"triangle",.06);}
+function togglePause(){if(state==="play"){state="pause";$("ovPause").classList.remove("hidden");}
+  else if(state==="pause"){state="play";$("ovPause").classList.add("hidden");paint(null);}}
+function setMode(m){mode=m;$("modeAI").classList.toggle("active",m==="ai");
+  $("mode2P").classList.toggle("active",m==="2p");startGame();}
+$("modeAI").onclick=()=>setMode("ai");$("mode2P").onclick=()=>setMode("2p");
+$("diffBtn").onclick=()=>{diff=(diff+1)%3;
+  $("diffBtn").textContent="Difficulty: "+["Easy","Medium","Hard"][diff];beep(520,.07,"triangle",.05);};
+$("btnStart").onclick=startGame;$("btnAgain").onclick=startGame;$("btnRestart").onclick=startGame;
+$("btnPause").onclick=togglePause;$("btnResume").onclick=togglePause;
+$("btnMute").onclick=()=>setMute(!muted);
+$("btnNewMatch").onclick=()=>{wins={1:0,2:0};localStorage.setItem("awg-connect-four-wins",JSON.stringify(wins));startGame();};
+$("btnUndo").onclick=()=>{if(state!=="play"||!history.length)return;
+  $("ovOver").classList.add("hidden");over=false;winLineCache=null;
+  const n=mode==="ai"?Math.min(2,history.length):1;
+  for(let i=0;i<n;i++){const h=history.pop();grid[h.r][h.c]=0;}
+  turn=history.length%2===0?1:2;
+  msg.textContent=(turn===1?"🔴 Red":"🟡 Yellow")+"'s turn — pick a column!";paint(null);beep(300,.07,"triangle",.05);};
+document.addEventListener("keydown",e=>{
+  if(e.code==="ArrowLeft"){selCol=Math.max(0,selCol-1);paint(null);e.preventDefault();}
+  else if(e.code==="ArrowRight"){selCol=Math.min(C-1,selCol+1);paint(null);e.preventDefault();}
+  else if(e.code==="Enter"||e.code==="Space"||e.code==="ArrowDown"){
+    e.preventDefault();if(state==="play")drop(selCol);else if(state!=="pause")startGame();}
+  else if(/^[1-7]$/.test(e.key))drop(+e.key-1);
+  else if(e.code==="KeyP"||e.code==="Escape")togglePause();
+  else if(e.code==="KeyM")setMute(!muted);
+  else if(e.code==="KeyR")startGame();});
+grid=Array.from({length:R},()=>Array(C).fill(0));turn=1;paint(null);
+window.__awg={get state(){return state},start:startGame,drop,pause:togglePause,
+  demo(){startGame();wins={1:2,2:1};
+    const seq=[[5,0,1],[5,1,2],[5,2,1],[4,1,2],[5,3,1],[5,4,2],[4,3,1],[5,5,2],[4,4,2],[3,3,2],[4,5,1],[5,6,2],[4,6,1]];
+    seq.forEach(([r,c,p])=>{grid[r][c]=p;});
+    history=seq.map(([r,c,p])=>({r,c,p}));turn=1;selCol=2;
+    msg.textContent="🔴 Your turn — pick a column!";paint(null);}};
 </script>
 </body>
 </html>

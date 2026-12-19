@@ -1,7 +1,7 @@
 {
   "name": "Sky Hopper",
   "cat": "arcade",
-  "desc": "Bounce from platform to platform and climb as high as you can in this cheerful vertical jumper.",
+  "desc": "Steer the bounce and climb through the sky zones, collecting stars — one missed platform and the long fall begins.",
   "how": "Arrow keys or tilt by dragging to bounce left and right. Land on platforms, climb as high as you can.",
   "controls": "Arrow keys · Drag",
   "diff": "Normal",

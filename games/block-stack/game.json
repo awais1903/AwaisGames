@@ -1,7 +1,7 @@
 {
   "name": "Block Stack",
   "cat": "puzzle",
-  "desc": "Drop the falling blocks, rotate them into place and clear full rows before the stack reaches the top.",
+  "desc": "Guide the falling blocks, fill a whole row to clear it, and chase the huge 4-row combo before the stack reaches the top.",
   "how": "Arrow keys to move and rotate, Down to drop faster. Fill a full row to clear it.",
   "controls": "Arrow keys",
   "diff": "Normal",

@@ -2,95 +2,201 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Color Rush — an AwaisGames Original</title>
-<meta name="description" content="Color Rush: the word lies, the colour tells the truth. Tap the ink colour before the timer drains. An AwaisGames original game.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Color Rush — Play Free on AwaisGames</title>
+<meta name="description" content="Color Rush: the word lies, the ink tells the truth. Tap the ink colour fast, build streaks and beat your best. An original AwaisGames game.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
-.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
-.top h1{font-size:1.25rem;flex:1;text-align:center}
-.btn{background:#db2777;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
-.bar{display:flex;gap:10px;width:100%;max-width:400px;margin-bottom:10px}
-.box{flex:1;background:#241447;border-radius:12px;padding:8px;text-align:center}
-.box b{font-size:1.25rem}.box span{display:block;font-size:.7rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px}
-.timer-wrap{width:min(94vw,400px);height:14px;background:#241447;border-radius:99px;overflow:hidden;margin-bottom:8px}
-#timerBar{height:100%;width:100%;background:#4ade80;border-radius:99px;transition:width .05s linear}
-#timerBar.low{background:#ef4444}
-#stage{width:min(94vw,400px);background:#1e1440;border-radius:20px;padding:30px 12px 26px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
-#stage.shake{animation:shk .3s}
-@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-#word{font-size:clamp(2.6rem,13vw,4rem);font-weight:900;letter-spacing:1px;min-height:1.15em}
-#combo{min-height:1.4em;font-weight:800;color:#facc15;margin-top:6px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(94vw,400px);margin-top:14px}
-.choice{border:none;border-radius:14px;padding:17px 8px;font-size:1.08rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.35)}
-.choice:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
-#msg{margin-top:14px;font-weight:700;min-height:1.3em;text-align:center;max-width:400px}
-#startBtn{margin-top:8px;padding:13px 30px;font-size:1.02rem}
-.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
+:root{--bg:#141033;--panel:#221a52;--panel2:#372a7d;--ink:#f6f2ff;--dim:#b3a6e8;--acc:#ffb020}
+html,body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:10px 12px;overflow-x:hidden}
+.top{width:100%;max-width:560px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.logo{font-weight:900;font-size:1.3rem;letter-spacing:.5px;flex:1}.logo span{color:var(--acc)}
+.iconbtn{background:var(--panel);color:var(--ink);border:2px solid var(--panel2);width:42px;height:42px;border-radius:12px;font-size:1.05rem;cursor:pointer;font-weight:800}
+.iconbtn:active{transform:translateY(2px)}
+.hud{display:flex;gap:9px;width:100%;max-width:560px;margin-bottom:10px}
+.hud .box{flex:1;background:var(--panel);border:2px solid var(--panel2);border-radius:14px;padding:6px;text-align:center}
+.hud span{display:block;font-size:.62rem;font-weight:800;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase}
+.hud b{font-size:1.25rem}.hud b.gold{color:var(--acc)}
+.wrap{position:relative;width:min(96vw,560px)}
+.timerwrap{height:16px;background:var(--panel);border:2px solid var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:10px}
+#timerBar{height:100%;width:100%;background:#3ddc74;border-radius:99px}
+#timerBar.low{background:#ff4d5e}
+#stage{background:#1d1650;border:3px solid var(--panel2);border-radius:20px;padding:26px 12px 20px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45);position:relative;overflow:hidden}
+#stage.shake{animation:shk .32s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#stage.good{border-color:#3ddc74}#stage.bad{border-color:#ff4d5e}
+#lvlTag{font-size:.72rem;font-weight:900;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+#word{font-size:clamp(3rem,14vw,4.6rem);font-weight:900;letter-spacing:2px;line-height:1.12;min-height:1.12em}
+#combo{min-height:1.5em;font-weight:900;color:var(--acc);font-size:1.05rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.choice{border:none;border-radius:16px;padding:19px 8px;font-size:1.15rem;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.4);position:relative;letter-spacing:1px}
+.choice small{position:absolute;top:6px;left:10px;font-size:.68rem;opacity:.75;font-weight:800}
+.choice:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.choice.right{outline:4px solid #fff}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(14,9,40,.94);border-radius:20px;padding:20px;z-index:5}
+.overlay h2{font-size:1.8rem;margin-bottom:8px}.overlay h2 span{color:var(--acc)}
+.overlay p{color:#e2d9ff;line-height:1.55;font-size:.98rem;max-width:430px}
+.overlay .big{font-size:1.3rem;font-weight:900;color:var(--acc);margin-top:8px}
+.btn{margin-top:16px;background:var(--acc);color:#241a00;border:none;font-size:1.05rem;font-weight:900;padding:13px 36px;border-radius:999px;cursor:pointer;box-shadow:0 5px 0 #b97a00;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b97a00}
+.hidden{display:none!important}
+.demoWord{font-size:2.6rem;font-weight:900;color:#ef4444;letter-spacing:2px;margin:6px 0 2px}
+.hint{margin-top:10px;color:var(--dim);font-size:.8rem;text-align:center}
+.credit{margin-top:auto;padding-top:10px;color:#7d6fc0;font-size:.72rem}
+.particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none}
+@media(max-height:560px){.hint,.credit{display:none!important}.top{margin-bottom:6px}.hud,.modes,.scorebar{margin-bottom:6px}body{padding:6px 10px}.overlay p{font-size:.9rem}}
+@media(max-height:560px){#word{font-size:2.6rem}#stage{padding:12px 10px 10px}.choice{padding:12px 6px}.choices{gap:8px;margin-top:9px}.timerwrap{height:11px;margin-bottom:7px}}
 </style>
 </head>
 <body>
-<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Color Rush</h1><button class="btn" id="restart">Restart</button></div>
-<div class="bar"><div class="box"><span>Score</span><b id="score">0</b></div><div class="box"><span>Streak</span><b id="streak">0</b></div><div class="box"><span>Best</span><b id="best">0</b></div></div>
-<div class="timer-wrap"><div id="timerBar"></div></div>
-<div id="stage"><div id="word">READY?</div><div id="combo">Tap the INK colour — not the word!</div></div>
-<div class="choices" id="choices"></div>
-<div id="msg">The word says one colour, the ink shows another. Trust the ink!</div>
-<button class="btn" id="startBtn">▶ Start Rush</button>
-<p class="credit">Color Rush — an original game designed &amp; built by AwaisGames.</p>
+<div class="top"><div class="logo">COLOR <span>RUSH</span></div>
+<button class="iconbtn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+<button class="iconbtn" id="btnMute" title="Sound (M)" aria-label="Mute">🔊</button>
+<button class="iconbtn" id="btnRestart" title="Restart (R)" aria-label="Restart">↻</button></div>
+<div class="hud">
+  <div class="box"><span>Score</span><b id="uiScore">0</b></div>
+  <div class="box"><span>Streak</span><b id="uiStreak">0</b></div>
+  <div class="box"><span>Lives</span><b id="uiLives">❤❤❤</b></div>
+  <div class="box"><span>Best</span><b class="gold" id="uiBest">0</b></div>
+</div>
+<div class="wrap">
+  <div class="timerwrap"><div id="timerBar"></div></div>
+  <div id="stage">
+    <div id="lvlTag">Trust the ink, not the word</div>
+    <div id="word">READY?</div>
+    <div id="combo">Tap the colour the word is written in!</div>
+    <div class="overlay" id="ovStart"><h2>🎨 Color <span>Rush</span></h2>
+      <p>The word lies — <b>trust the ink!</b> This word says BLUE but it's written in red ink, so the answer is…</p>
+      <div class="demoWord">BLUE</div>
+      <p><b style="color:#ef4444">RED</b> ✔ &nbsp;·&nbsp; Answer fast for bonus points, build streaks, and don't lose your 3 hearts. It speeds up every level!</p>
+      <button class="btn" id="btnStart">▶ Start Rush</button></div>
+    <div class="overlay hidden" id="ovPause"><h2>⏸ Paused</h2><p>The timer is frozen. Breathe.</p>
+      <button class="btn" id="btnResume">▶ Resume</button></div>
+    <div class="overlay hidden" id="ovOver"><h2>🏁 Rush Over!</h2><p id="overText"></p><p class="big" id="overScore"></p>
+      <button class="btn" id="btnAgain">↻ Rush Again</button></div>
+  </div>
+  <div class="choices" id="choices"></div>
+</div>
+<p class="hint">Keys 1–4 also answer · P pauses · M mutes</p>
+<p class="credit">Color Rush — an original game by AwaisGames</p>
 <script>
 "use strict";
-const COLORS=[{n:"RED",c:"#ef4444"},{n:"BLUE",c:"#3b82f6"},{n:"GREEN",c:"#22c55e"},{n:"YELLOW",c:"#eab308"},{n:"PINK",c:"#ec4899"},{n:"ORANGE",c:"#f97316"}];
-const wordEl=document.getElementById("word"),comboEl=document.getElementById("combo"),barEl=document.getElementById("timerBar"),
-      choicesEl=document.getElementById("choices"),msgEl=document.getElementById("msg"),stage=document.getElementById("stage");
-let score,streak,answer,state="idle",timeLeft,maxTime,lastTs,best=+(localStorage.getItem("colorrush-best")||0);
-document.getElementById("best").textContent=best;
+const COLORS=[{n:"RED",c:"#ef4444"},{n:"BLUE",c:"#3b82f6"},{n:"GREEN",c:"#22c55e"},
+{n:"YELLOW",c:"#d9a400"},{n:"PINK",c:"#ec4899"},{n:"ORANGE",c:"#f97316"},{n:"PURPLE",c:"#8b5cf6"}];
+const $=id=>document.getElementById(id);
+const wordEl=$("word"),comboEl=$("combo"),barEl=$("timerBar"),choicesEl=$("choices"),stage=$("stage");
+let score,streak,bestStreak,lives,correct,attempts,level,answer,state="start",timeLeft,maxTime,lastTs=0,locked=false;
+let best=+(localStorage.getItem("colorrush-best")||0);
+$("uiBest").textContent=best;
+let AC=null,muted=localStorage.getItem("awg-muted")==="1";
+function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(v||.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.1));
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.1));}catch(e){}}
+function setMute(m){muted=m;localStorage.setItem("awg-muted",m?"1":"0");$("btnMute").textContent=m?"🔇":"🔊";}
+setMute(muted);
+function updateHUD(){$("uiScore").textContent=score;$("uiStreak").textContent=streak>1?"🔥"+streak:streak;
+  $("uiLives").textContent="❤".repeat(Math.max(0,lives))||"—";
+  $("lvlTag").textContent="Level "+level+" · Trust the ink, not the word";
+  if(score>best){best=score;localStorage.setItem("colorrush-best",best);$("uiBest").textContent=best;}}
+function confetti(color){for(let i=0;i<14;i++){const p=document.createElement("div");p.className="particle";
+  p.style.background=i%3?color:"#ffb020";p.style.left="50%";p.style.top="45%";stage.appendChild(p);
+  const a=Math.random()*6.28,d=70+Math.random()*130;
+  p.animate([{transform:"translate(0,0)",opacity:1},
+    {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+50}px)`,opacity:0}],
+    {duration:520+Math.random()*260,easing:"ease-out"}).onfinish=()=>p.remove();}}
 function round(){
+  locked=false;
   const inkI=(Math.random()*COLORS.length)|0;
   let wordI=(Math.random()*COLORS.length)|0;
-  if(Math.random()<.22)wordI=inkI; // sometimes the word tells the truth — stay sharp!
+  if(Math.random()<.18)wordI=inkI; // sometimes the word tells the truth — stay sharp!
   answer=COLORS[inkI];
   wordEl.textContent=COLORS[wordI].n;wordEl.style.color=answer.c;
-  // build 4 choices incl. answer
+  wordEl.animate([{transform:"scale(.82)"},{transform:"scale(1)"}],{duration:150,easing:"ease-out"});
   const pool=COLORS.filter(c=>c!==answer).sort(()=>Math.random()-.5).slice(0,3);
   const opts=[answer,...pool].sort(()=>Math.random()-.5);
   choicesEl.innerHTML="";
-  opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.textContent=o.n;b.style.background=o.c;
-    b.addEventListener("click",()=>pick(o));choicesEl.appendChild(b);});
-  maxTime=Math.max(950,2400-score*22);timeLeft=maxTime;
+  opts.forEach((o,i)=>{const b=document.createElement("button");b.className="choice";
+    b.innerHTML="<small>"+(i+1)+"</small>"+o.n;b.style.background=o.c;b.dataset.name=o.n;
+    b.addEventListener("click",()=>pick(o,b));choicesEl.appendChild(b);});
+  maxTime=Math.max(1050,3000-(level-1)*260);timeLeft=maxTime;
+  barEl.style.width="100%";barEl.classList.remove("low");
 }
-function pick(o){
-  if(state!=="play")return;
-  if(o===answer){const bonus=Math.round(timeLeft/maxTime*50);score+=50+bonus+Math.min(60,streak*6);streak++;
-    document.getElementById("score").textContent=score;document.getElementById("streak").textContent=streak;
-    comboEl.textContent=streak>=3?"🔥 Streak ×"+streak+" — on fire!":"✔ Correct! +"+(50+bonus);
-    round();}
-  else{streak=0;document.getElementById("streak").textContent=0;timeLeft-=600;
-    comboEl.textContent="✖ Wrong ink! −0.6s";stage.classList.remove("shake");void stage.offsetWidth;stage.classList.add("shake");}
+function pick(o,btn){
+  if(state!=="play"||locked)return;
+  attempts++;
+  if(o===answer){
+    const bonus=Math.round(timeLeft/maxTime*60),mult=1+Math.min(4,Math.floor(streak/5));
+    const pts=(50+bonus)*mult;score+=pts;streak++;correct++;bestStreak=Math.max(bestStreak,streak);
+    comboEl.textContent=streak>=5?"🔥 Streak ×"+streak+" — multiplier ×"+mult+"!  +"+pts:"✔ Correct! +"+pts;
+    stage.classList.remove("bad");stage.classList.add("good");
+    setTimeout(()=>stage.classList.remove("good"),180);
+    beep(620+Math.min(500,streak*28),.09,"triangle",.07);confetti(answer.c);
+    const nl=1+Math.floor(correct/8);
+    if(nl>level){level=nl;comboEl.textContent="⚡ LEVEL "+level+" — faster!";beep(980,.16,"triangle",.09);}
+    updateHUD();round();
+  }else{
+    lives--;streak=0;locked=true;
+    comboEl.textContent="✖ That was "+answer.n+" ink! −1 ❤";
+    stage.classList.remove("shake","good");void stage.offsetWidth;stage.classList.add("shake","bad");
+    [...choicesEl.children].forEach(b=>{if(b.dataset.name===answer.n)b.classList.add("right");});
+    beep(170,.2,"sawtooth",.06);updateHUD();
+    setTimeout(()=>{stage.classList.remove("bad");if(lives<=0)gameOver();else round();},750);
+  }
 }
+function timeOut(){
+  if(locked)return;locked=true;attempts++;lives--;streak=0;
+  comboEl.textContent="⏰ Too slow — the ink was "+answer.n+"! −1 ❤";
+  stage.classList.remove("shake");void stage.offsetWidth;stage.classList.add("shake","bad");
+  [...choicesEl.children].forEach(b=>{if(b.dataset.name===answer.n)b.classList.add("right");});
+  beep(170,.22,"sawtooth",.06);updateHUD();
+  setTimeout(()=>{stage.classList.remove("bad");if(lives<=0)gameOver();else round();},800);
+}
+function gameOver(){state="over";updateHUD();
+  [523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.08),i*110));
+  const acc=attempts?Math.round(correct/attempts*100):0;
+  wordEl.textContent="DONE!";wordEl.style.color="#f6f2ff";
+  $("overText").innerHTML="You nailed <b>"+correct+"</b> colours with <b>"+acc+"%</b> accuracy<br>Best streak 🔥"+bestStreak+" · Reached level "+level;
+  $("overScore").textContent="Score "+score+" · Best "+best;
+  $("ovOver").classList.remove("hidden");}
 function loop(ts){
-  if(state==="play"){
+  if(state==="play"&&!locked){
     if(lastTs)timeLeft-=ts-lastTs;
     barEl.style.width=Math.max(0,timeLeft/maxTime*100)+"%";
     barEl.classList.toggle("low",timeLeft<maxTime*.3);
-    if(timeLeft<=0){state="over";
-      if(score>best){best=score;localStorage.setItem("colorrush-best",best);document.getElementById("best").textContent=best;}
-      wordEl.textContent="TIME!";wordEl.style.color="#f5f0ff";
-      comboEl.textContent="The ink was "+answer.n+".";
-      msgEl.textContent="⏰ Time up! Final score "+score+" · Best "+best+".";
-      document.getElementById("startBtn").textContent="↻ Play Again";document.getElementById("startBtn").style.display="";}
+    if(timeLeft<=0)timeOut();
   }
   lastTs=ts;requestAnimationFrame(loop);
 }
-function start(){score=0;streak=0;state="play";lastTs=0;
-  document.getElementById("score").textContent=0;document.getElementById("streak").textContent=0;
-  msgEl.textContent="Trust the ink, not the word!";document.getElementById("startBtn").style.display="none";round();}
-document.getElementById("startBtn").addEventListener("click",start);
-document.getElementById("restart").addEventListener("click",start);
-document.addEventListener("keydown",e=>{const n=+e.key;if(state==="play"&&n>=1&&n<=4){const b=choicesEl.children[n-1];if(b)b.click();}});
+function hideOverlays(){["ovStart","ovOver","ovPause"].forEach(id=>$(id).classList.add("hidden"));}
+function startGame(){hideOverlays();score=0;streak=0;bestStreak=0;lives=3;correct=0;attempts=0;level=1;
+  state="play";lastTs=0;comboEl.textContent="Tap the INK colour — not the word!";updateHUD();round();
+  beep(660,.1,"triangle",.06);}
+function togglePause(){if(state==="play"){state="pause";$("ovPause").classList.remove("hidden");}
+  else if(state==="pause"){state="play";lastTs=0;$("ovPause").classList.add("hidden");}}
+$("btnStart").onclick=startGame;$("btnAgain").onclick=startGame;$("btnRestart").onclick=startGame;
+$("btnPause").onclick=togglePause;$("btnResume").onclick=togglePause;
+$("btnMute").onclick=()=>setMute(!muted);
+document.addEventListener("keydown",e=>{
+  const n=+e.key;
+  if(state==="play"&&n>=1&&n<=4){const b=choicesEl.children[n-1];if(b)b.click();}
+  else if(e.code==="KeyP"||e.code==="Escape")togglePause();
+  else if(e.code==="KeyM")setMute(!muted);
+  else if(e.code==="KeyR")startGame();
+  else if((e.code==="Enter"||e.code==="Space")&&state!=="play"&&state!=="pause"){e.preventDefault();startGame();}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")togglePause();});
+score=0;streak=0;lives=3;level=1;updateHUD();
 requestAnimationFrame(loop);
+window.__awg={get state(){return state},start:startGame,pause:togglePause,
+  demo(){startGame();score=1870;streak=7;bestStreak=7;correct=15;level=3;updateHUD();
+    answer=COLORS[0];wordEl.textContent="BLUE";wordEl.style.color="#ef4444";
+    comboEl.textContent="🔥 Streak ×7 — multiplier ×2!";
+    choicesEl.innerHTML="";
+    [COLORS[2],COLORS[0],COLORS[5],COLORS[1]].forEach((o,i)=>{const b=document.createElement("button");
+      b.className="choice";b.innerHTML="<small>"+(i+1)+"</small>"+o.n;b.style.background=o.c;
+      b.dataset.name=o.n;b.addEventListener("click",()=>pick(o,b));choicesEl.appendChild(b);});
+    maxTime=2480;timeLeft=1750;barEl.style.width="70%";locked=true;}};
 </script>
 </body>
 </html>

@@ -16,7 +16,7 @@
   .stats b { color:#ffd94d; }
   .wrap { position:relative; width:100%; max-width:960px; }
   canvas { width:100%; display:block; border-radius:14px; background:#7dd3fc; box-shadow:0 10px 40px rgba(0,0,0,.5); touch-action:none; }
-  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(8,25,40,.87); border-radius:14px; padding:20px; z-index:5; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow-y:auto; text-align:center; background:rgba(8,25,40,.87); border-radius:14px; padding:20px; z-index:5; }
   .overlay h2 { font-size:38px; color:#4ade80; margin-bottom:10px; }
   .overlay p { font-size:16px; line-height:1.55; max-width:520px; color:#d6ecff; }
   .overlay .big { font-size:20px; color:#ffd94d; font-weight:700; margin-top:8px; }
@@ -26,7 +26,19 @@
   .hint { margin-top:10px; font-size:13.5px; color:#7fa8c9; text-align:center; max-width:960px; line-height:1.5; }
   .pedal { position:absolute; bottom:14px; width:76px; height:76px; border-radius:50%; background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.4); color:#fff; font-size:15px; font-weight:800; z-index:4; display:none; align-items:center; justify-content:center; user-select:none; text-align:center; }
   #pedalBrake { left:14px; } #pedalGas { right:14px; background:rgba(74,222,128,.3); }
-  @media (pointer:coarse) { .pedal { display:flex; } }
+  .pedal { display:flex; }
+  @media (hover:hover) and (pointer:fine) { .pedal { opacity:.55; width:64px; height:64px; font-size:13px; } .pedal:hover { opacity:.95; } }
+  .iconbtn { background:#14344d; color:#eef7ff; border:1px solid #24506f; border-radius:10px; width:42px; height:42px; font-size:17px; cursor:pointer; font-family:inherit; }
+  .iconbtn:active { transform:scale(.94); }
+  @media (max-width:620px){
+    .bar h1{font-size:18px} .stats{font-size:13px;gap:9px}
+    .overlay{position:fixed;inset:0;border-radius:0;z-index:20;justify-content:center;padding:20px}
+    .overlay h2{font-size:24px;margin-bottom:6px}
+    .overlay p{font-size:13.5px;line-height:1.45}
+    .overlay .big{font-size:16px}
+    .btn{font-size:16px;padding:11px 28px;margin-top:12px}
+    .hint{font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -37,6 +49,12 @@
       <div>Coins <b id="uiCoins">0</b></div>
       <div>Score <b id="uiScore">0</b></div>
       <div>Best <b id="uiBest">0</b></div>
+      <div>Speed <b id="uiSpeed">0</b></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+      <button class="iconbtn" id="btnMute" title="Mute (M)" aria-label="Mute">🔊</button>
+      <button class="iconbtn" id="btnRestart" title="Restart (R)" aria-label="Restart">↻</button>
     </div>
   </div>
   <div class="wrap">
@@ -61,7 +79,7 @@
       <button class="btn" id="btnResume">▶ Resume</button>
     </div>
   </div>
-  <p class="hint">Balance is everything — ease off the gas on crests, lean back on big jumps • P pauses</p>
+  <p class="hint">Balance is everything — ease off the gas on crests, lean back on big jumps, full flips earn +100 • P pause • M mute • R restart</p>
 
 <script>
 'use strict';
@@ -73,12 +91,22 @@ cv.width = W * DPR; cv.height = H * DPR; ctx.scale(DPR, DPR);
 const BEST_KEY = 'awg-wobble-wheels-best';
 let best = +(localStorage.getItem(BEST_KEY) || 0);
 document.getElementById('uiBest').textContent = best;
+let AC=null, muted=localStorage.getItem('awg-muted')==='1';
+function beep(f,d,type,v,slide){ if(muted) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  const o=AC.createOscillator(), g=AC.createGain(); o.type=type||'triangle'; o.frequency.value=f;
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide), AC.currentTime+d);
+  g.gain.setValueAtTime(v||.05, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime+d);
+  o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+d); }catch(e){} }
+function setMute(m){ muted=m; localStorage.setItem('awg-muted', m?'1':'0'); document.getElementById('btnMute').textContent=m?'🔇':'🔊'; }
+let flips=0, airSpin=0, airTime=0, floats=[];
 
 // rolling hills: layered sines, smooth forever
 function groundY(x){
+  // hills grow taller the further you drive (smooth, deterministic ramp)
+  const amp = 1 + Math.min(0.62, Math.max(0, x - 900) / 24000);
   return 415
-    - Math.sin(x * 0.0042) * 58
-    - Math.sin(x * 0.0107 + 1.7) * 34
+    - Math.sin(x * 0.0042) * 58 * amp
+    - Math.sin(x * 0.0107 + 1.7) * 34 * amp
     - Math.sin(x * 0.026 + 0.4) * 11;
 }
 
@@ -90,7 +118,7 @@ const input = { gas:false, brake:false };
 
 function reset(){
   T.x = 120; T.y = groundY(120) - 60; T.vx = 0; T.vy = 0; T.ang = 0; T.angV = 0; T.grounded = false;
-  coins = []; coinCount = 0; nextCoinX = 520; score = 0; shake = 0; dead = false; particles = [];
+  coins = []; coinCount = 0; nextCoinX = 520; score = 0; shake = 0; dead = false; particles = []; flips=0; airSpin=0; airTime=0; floats=[];
   updateHUD();
 }
 function updateHUD(){
@@ -99,6 +127,7 @@ function updateHUD(){
   document.getElementById('uiScore').textContent = score;
   if (score > best){ best = score; localStorage.setItem(BEST_KEY, best); }
   document.getElementById('uiBest').textContent = best;
+  document.getElementById('uiSpeed').textContent = Math.round(Math.abs(T.vx)/6) + ' km/h';
 }
 function burst(x, y, color, n, spd){
   for (let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, s = (0.3+Math.random()*0.7)*spd;
@@ -108,9 +137,9 @@ function wrapA(a){ while (a > Math.PI) a -= Math.PI*2; while (a < -Math.PI) a +=
 
 function crash(){
   if (dead) return; dead = true; state = 'over'; shake = 14;
-  burst(T.x, T.y, '#f97316', 34, 340); burst(T.x, T.y, '#facc15', 18, 240);
+  beep(150,.5,'sawtooth',.09,-90); burst(T.x, T.y, '#f97316', 34, 340); burst(T.x, T.y, '#facc15', 18, 240);
   document.getElementById('overText').textContent =
-    'You travelled ' + Math.max(0, Math.floor((T.x - 120) / 20)) + 'm and collected ' + coinCount + ' coin' + (coinCount === 1 ? '' : 's') + '. The hills win this round!';
+    'You travelled ' + Math.max(0, Math.floor((T.x - 120) / 20)) + 'm, collected ' + coinCount + ' coin' + (coinCount === 1 ? '' : 's') + (flips ? ' and landed ' + flips + ' full flip' + (flips===1?'':'s') + ' 🤸' : '') + '. The hills win this round!';
   document.getElementById('overScore').textContent = 'Score: ' + score + '  •  Best: ' + best;
   document.getElementById('ovOver').classList.remove('hidden');
 }
@@ -119,7 +148,9 @@ function crash(){
 window.addEventListener('keydown', e => {
   if (e.code === 'ArrowRight' || e.code === 'KeyD'){ input.gas = true; e.preventDefault(); }
   if (e.code === 'ArrowLeft' || e.code === 'KeyA'){ input.brake = true; e.preventDefault(); }
-  if (e.code === 'KeyP') togglePause();
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (e.code === 'KeyM') setMute(!muted);
+  if (e.code === 'KeyR' && state !== 'start'){ document.getElementById('ovOver').classList.add('hidden'); document.getElementById('ovPause').classList.add('hidden'); reset(); state='play'; }
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'ArrowRight' || e.code === 'KeyD') input.gas = false;
@@ -135,9 +166,14 @@ function togglePause(){
   if (state === 'play'){ state = 'pause'; document.getElementById('ovPause').classList.remove('hidden'); }
   else if (state === 'pause'){ state = 'play'; document.getElementById('ovPause').classList.add('hidden'); }
 }
-document.getElementById('btnStart').onclick = () => { document.getElementById('ovStart').classList.add('hidden'); reset(); state = 'play'; };
+document.getElementById('btnStart').onclick = () => { document.getElementById('ovStart').classList.add('hidden'); reset(); state = 'play'; beep(196,.25,'sawtooth',.05,220); };
 document.getElementById('btnAgain').onclick = () => { document.getElementById('ovOver').classList.add('hidden'); reset(); state = 'play'; };
 document.getElementById('btnResume').onclick = togglePause;
+document.getElementById('btnPause').onclick = togglePause;
+document.getElementById('btnMute').onclick = () => setMute(!muted);
+document.getElementById('btnRestart').onclick = () => { if(state!=='start'){ document.getElementById('ovOver').classList.add('hidden'); document.getElementById('ovPause').classList.add('hidden'); reset(); state='play'; } };
+setMute(muted);
+document.addEventListener('visibilitychange', () => { if(document.hidden && state==='play') togglePause(); });
 
 const WHEEL_DX = 38, WHEEL_R = 17, AXLE_DROP = 14;
 function step(dt){
@@ -174,7 +210,20 @@ function step(dt){
     T.vx *= Math.pow(0.92, dt);
   }
   T.angV *= Math.pow(0.35, dt);
+  const prevAng = T.ang;
   T.ang = wrapA(T.ang + T.angV * dt);
+  if (!T.grounded){
+    airSpin += wrapA(T.ang - prevAng); airTime += dt;
+    if (Math.abs(airSpin) >= Math.PI * 2){
+      airSpin = 0; flips++; score += 100;
+      floats.push({x:T.x, y:T.y-64, txt:(flips>1?flips+'× ':'')+'FLIP! +100', t:0});
+      burst(T.x, T.y-30, '#fbbf24', 18, 220); beep(880,.2,'sine',.07,320);
+    }
+  } else {
+    if (airTime > 1.15){ const bonus = Math.round(airTime*20); score += bonus;
+      floats.push({x:T.x, y:T.y-56, txt:'BIG AIR +'+bonus, t:0}); beep(740,.16,'sine',.06); }
+    airSpin = 0; airTime = 0;
+  }
   T.vx = Math.max(-190, Math.min(maxSpeed, T.vx));
   T.x += T.vx * dt + (T.grounded ? 0 : 0);
   T.y += T.vy * dt;
@@ -195,11 +244,12 @@ function step(dt){
     nextCoinX += 340 + Math.random() * 420;
   }
   for (const c of coins){
-    if (!c.taken && Math.hypot(c.x - T.x, c.y - T.y) < 46){ c.taken = true; coinCount++; score += 25; burst(c.x, c.y, '#ffd94d', 8, 150); }
+    if (!c.taken && Math.hypot(c.x - T.x, c.y - T.y) < 46){ c.taken = true; coinCount++; score += 25; beep(1318,.1,'sine',.045); burst(c.x, c.y, '#ffd94d', 8, 150); }
   }
   coins = coins.filter(c => c.x > T.x - 300 && !c.taken);
-  score = Math.max(score, Math.floor((T.x - 120) / 20) + coinCount * 25);
+  score = Math.max(score, Math.floor((T.x - 120) / 20) + coinCount * 25 + flips * 100);
   updateHUD();
+  for (const f of floats){ f.t += dt; f.y -= 42*dt; } floats = floats.filter(f=>f.t<1.1);
   for (const pt of particles){ pt.t += dt; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.vy += 420*dt; }
   particles = particles.filter(pt => pt.t < pt.life);
   if (shake > 0) shake = Math.max(0, shake - dt * 30);
@@ -238,6 +288,30 @@ function draw(){
   ctx.fillStyle = '#4d7c0f';
   for (let sx = 24; sx < W; sx += 74){ const wx = camX + sx; ctx.fillRect(sx, groundY(wx) + 22 + (wx % 37), 16, 5); }
 
+  // distance signposts every 100m + pine trees (deterministic by segment)
+  ctx.textAlign = 'center';
+  for (let sx = -80; sx < W + 80; sx += 40){
+    const wx = camX + sx, seg = Math.floor(wx / 230);
+    const tx = seg * 230 + ((seg * 137) % 90) - camX;
+    if (tx > -60 && tx < W + 60 && seg % 2 === 0){
+      const gy2 = groundY(seg * 230 + ((seg * 137) % 90));
+      ctx.fillStyle = '#7c4a21'; ctx.fillRect(tx - 3, gy2 - 26, 6, 26);
+      ctx.fillStyle = '#166534';
+      ctx.beginPath(); ctx.moveTo(tx, gy2 - 78); ctx.lineTo(tx - 19, gy2 - 34); ctx.lineTo(tx + 19, gy2 - 34); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.moveTo(tx, gy2 - 62); ctx.lineTo(tx - 15, gy2 - 26); ctx.lineTo(tx + 15, gy2 - 26); ctx.closePath(); ctx.fill();
+    }
+  }
+  const firstSign = Math.max(1, Math.ceil((camX - 120) / 2000));
+  for (let m = firstSign; m < firstSign + 2; m++){
+    const wx = 120 + m * 2000, sx = wx - camX; if (sx < -70 || sx > W + 70) continue;
+    const gy2 = groundY(wx);
+    ctx.fillStyle = '#7c4a21'; ctx.fillRect(sx - 3, gy2 - 52, 6, 52);
+    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.roundRect(sx - 34, gy2 - 86, 68, 36, 7); ctx.fill();
+    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#92400e'; ctx.font = '800 17px system-ui';
+    ctx.fillText((m * 100) + 'm', sx, gy2 - 62);
+  }
   // coins
   const t = performance.now() / 280;
   for (const c of coins){
@@ -273,6 +347,10 @@ function draw(){
   // speed lines when flying fast
   if (!T.grounded && T.vy < -260){ ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3;
     for (let i = 0; i < 4; i++){ const ly = 120 + i * 60; ctx.beginPath(); ctx.moveTo(T.x - camX - 90, ly); ctx.lineTo(T.x - camX - 130, ly); ctx.stroke(); } }
+  ctx.textAlign = 'center';
+  for (const f of floats){ ctx.globalAlpha = 1 - f.t/1.1; ctx.fillStyle = '#92400e';
+    ctx.font = '900 26px system-ui'; ctx.fillText(f.txt, f.x - camX, f.y); }
+  ctx.globalAlpha = 1;
 }
 
 let last = performance.now();

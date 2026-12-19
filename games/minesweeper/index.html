@@ -1,73 +1,189 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Mine Sweeper — Play Free on AwaisGames</title>
-<meta name="description" content="Mine Sweeper: reveal safe squares, flag the mines, clear the board. An original AwaisGames build.">
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Minefield Logic — Play Free on AwaisGames</title>
+<meta name="description" content="Minefield Logic: read the numbers, flag the mines, clear the board. Three difficulties, first click always safe. An original AwaisGames build.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
-.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
-.top h1{font-size:1.25rem;flex:1;text-align:center}
-.btn{background:#0f766e;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
-.bar{display:flex;gap:10px;width:100%;max-width:440px;margin-bottom:10px;align-items:stretch}
-.box{flex:1;background:#241447;border-radius:12px;padding:8px;text-align:center}
-.box b{font-size:1.2rem}.box span{display:block;font-size:.7rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#0b1f22;color:#ecfdf5;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+.top{width:100%;max-width:540px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top a{color:#99f6e4;text-decoration:none;font-weight:800;font-size:.9rem;background:#123a3f;padding:8px 12px;border-radius:999px}
+.top h1{font-size:clamp(1.05rem,5vw,1.45rem);flex:1;text-align:center}.top h1 span{color:#2dd4bf}
+.icobtn{width:42px;height:42px;border-radius:12px;border:none;background:#123a3f;color:#fff;font-size:1.05rem;cursor:pointer;font-weight:900}
+.icobtn:active{transform:scale(.94)}
+.bar{display:flex;gap:8px;width:100%;max-width:540px;margin-bottom:10px;align-items:stretch}
+.box{flex:1;background:#10333a;border:2px solid #1c4d55;border-radius:14px;padding:7px 4px;text-align:center}
+.box b{font-size:1.15rem}.box span{display:block;font-size:.62rem;color:#8fd8cf;text-transform:uppercase;letter-spacing:1px;font-weight:800}
+#flagMode{flex:1.2;border:none;border-radius:14px;background:#0f766e;color:#fff;font-weight:900;cursor:pointer;font-family:inherit;font-size:.95rem}
 #flagMode.active{background:#dc2626}
-#grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;width:min(94vw,400px)}
-.sq{aspect-ratio:1;border:none;border-radius:7px;background:#3b2f6e;color:#fff;font-weight:900;font-size:clamp(.85rem,4vw,1.1rem);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
-.sq:hover{background:#4c3d8a}
-.sq.open{background:#1e1440;cursor:default}
-.sq.mine{background:#dc2626}
-.sq.flag{background:#7c3aed}
-#msg{margin-top:12px;font-weight:700;min-height:1.3em;text-align:center}
-.hint{color:#b9a8e8;font-size:.85rem;text-align:center;max-width:400px}
-.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
-</style>
-</head>
-<body>
-<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Mine Sweeper</h1><button class="btn" id="restart">Restart</button></div>
+.diffs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
+.diff{border:2px solid #1c4d55;background:#10333a;color:#99f6e4;font-weight:900;padding:8px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:.88rem}
+.diff.on{background:#0f766e;border-color:#2dd4bf;color:#fff}
+.wrap{position:relative;width:min(94vw,500px)}
+#grid{display:grid;gap:4px;width:100%}
+.sq{aspect-ratio:1;border:none;border-radius:8px;background:#1d5c57;color:#fff;font-weight:900;
+ font-size:clamp(.8rem,4.2vw,1.15rem);cursor:pointer;display:flex;align-items:center;justify-content:center;
+ font-family:inherit;box-shadow:0 3px 0 #0c3833;transition:background .12s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sq:hover{background:#26736c}
+.sq.open{background:#0e2b30;box-shadow:inset 0 0 0 1px #1c4d55;cursor:default;animation:pop .18s ease}
+@keyframes pop{from{scale:.7}}
+.sq.mine{background:#dc2626}.sq.boom{background:#7f1d1d;box-shadow:0 0 0 3px #facc15 inset}
+.sq.flag{background:#7c3aed;box-shadow:0 3px 0 #4c1d95}
+.sq.wrongflag{background:#7f1d1d}
+.n1{color:#38bdf8}.n2{color:#4ade80}.n3{color:#f87171}.n4{color:#a78bfa}
+.n5{color:#fb923c}.n6{color:#2dd4bf}.n7{color:#f472b6}.n8{color:#e2e8f0}
+.sq:focus-visible{outline:3px solid #facc15;outline-offset:1px}
+.ov{position:absolute;inset:-6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(5,26,29,.92);border-radius:18px;padding:18px;z-index:5}
+.ov h2{font-size:clamp(1.5rem,6vw,2.1rem);color:#2dd4bf;margin-bottom:8px}
+.ov p{color:#ccfbf1;line-height:1.55;max-width:380px}
+.bigbtn{margin-top:16px;background:#0f766e;color:#fff;border:none;font-size:1.05rem;font-weight:900;padding:13px 32px;border-radius:999px;cursor:pointer;box-shadow:0 5px 0 #083f3a;font-family:inherit}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #083f3a}
+.hidden{display:none!important}
+.stats{display:flex;gap:22px;margin-top:10px;font-weight:800}.stats b{color:#5eead4;font-size:1.3rem}
+#msg{margin-top:14px;font-weight:800;min-height:1.3em;text-align:center}
+.hint{color:#7fb8b0;font-size:.83rem;text-align:center;max-width:500px;margin-top:4px;line-height:1.5}
+.credit{margin-top:auto;padding-top:14px;color:#5b8a85;font-size:.75rem}
+</style></head><body>
+<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>MINE <span>SWEEPER</span></h1>
+<button class="icobtn" id="btnPause" title="Pause (P)" aria-label="Pause">❚❚</button>
+<button class="icobtn" id="btnMute" title="Mute (M)" aria-label="Mute">🔊</button>
+<button class="icobtn" id="btnRestart" title="Restart (R)" aria-label="Restart">↻</button></div>
 <div class="bar">
-  <div class="box"><span>Mines</span><b id="minesLeft">10</b></div>
-  <div class="box"><span>Time</span><b id="time">0</b></div>
-  <button class="btn" id="flagMode">🚩 Flag: Off</button>
-</div>
+<div class="box"><span>💣 Mines</span><b id="minesLeft">10</b></div>
+<div class="box"><span>⏱ Time</span><b id="time">0</b></div>
+<div class="box"><span>🏆 Best</span><b id="best">–</b></div>
+<button id="flagMode">🚩 Flag: Off</button></div>
+<div class="diffs">
+<button class="diff on" data-d="easy">Beginner 9×9 · 10</button>
+<button class="diff" data-d="medium">Tricky 12×12 · 24</button>
+<button class="diff" data-d="hard">Expert 14×14 · 40</button></div>
+<div class="wrap">
 <div id="grid"></div>
-<div id="msg">First click is always safe. Good luck!</div>
-<p class="hint">Tap a square to reveal it. Turn Flag mode on (or right-click) to mark a mine. Numbers = mines touching that square.</p>
-<p class="credit">Original build by AwaisGames · classic mine-sweeping mechanics.</p>
+<div class="ov hidden" id="ovEnd"><h2 id="endTitle">🏆 Board Cleared!</h2><p id="endText"></p>
+<div class="stats"><div>Time<br><b id="endTime">0s</b></div><div>Best<br><b id="endBest">–</b></div></div>
+<button class="bigbtn" id="btnAgain">↻ Play Again</button></div>
+<div class="ov hidden" id="ovPause"><h2>⏸ Paused</h2><p>Board hidden, timer stopped. No memorising! 😉</p>
+<button class="bigbtn" id="btnResume">▶ Resume</button></div>
+</div>
+<div id="msg">First click is always safe. Good luck, sweeper!</div>
+<p class="hint">Tap = reveal · <b>long-press</b> / right-click / Flag mode = 🚩 · tap a number whose flags are placed to chord-reveal its neighbours. Numbers = mines touching that square.</p>
+<p class="credit">Original build by AwaisGames</p>
 <script>
 "use strict";
-const N=9,MINES=10,gridEl=document.getElementById("grid");
-let mines,open,flags,started,over,time,timerId,flagMode=false;
-function neighbours(i){const r=(i/N)|0,c=i%N,out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const nr=r+dr,nc=c+dc;if(nr>=0&&nr<N&&nc>=0&&nc<N)out.push(nr*N+nc);}return out;}
+const $=id=>document.getElementById(id),gridEl=$("grid");
+let muted=localStorage.getItem("awg-muted")==="1";
+let AC=null;function beep(f,d,type,v,slide){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);g.gain.setValueAtTime(v||.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+const sDig=()=>beep(420,.06,"triangle",.06),sFlag=()=>beep(760,.08,"triangle",.08),
+sBoom=()=>beep(140,.5,"sawtooth",.16,45),sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2,"triangle",.12),i*115));};
+function paintMute(){$("btnMute").textContent=muted?"🔇":"🔊";}paintMute();
+const DIFFS={easy:{n:9,mines:10},medium:{n:12,mines:24},hard:{n:14,mines:40}};
+let diff="easy",N,MINES,mines,open,flags,started,over,time,timerId,flagMode=false,paused=false,boomAt=-1;
+function neighbours(i){const r=(i/N)|0,c=i%N,out=[];
+ for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;
+  const nr=r+dr,nc=c+dc;if(nr>=0&&nr<N&&nc>=0&&nc<N)out.push(nr*N+nc);}return out;}
 function count(i){return neighbours(i).filter(j=>mines.has(j)).length;}
-function reset(){mines=new Set();open=new Set();flags=new Set();started=false;over=false;time=0;clearInterval(timerId);
-  document.getElementById("time").textContent=0;document.getElementById("minesLeft").textContent=MINES;
-  document.getElementById("msg").textContent="First click is always safe. Good luck!";build();}
-function build(){gridEl.innerHTML="";for(let i=0;i<N*N;i++){const b=document.createElement("button");b.className="sq";b.dataset.i=i;
-  b.addEventListener("click",()=>tap(i));b.addEventListener("contextmenu",e=>{e.preventDefault();toggleFlag(i);});gridEl.appendChild(b);}paint();}
-function plant(safe){while(mines.size<MINES){const i=(Math.random()*N*N)|0;if(i!==safe&&!neighbours(safe).includes(i))mines.add(i);}}
-function paint(){[...gridEl.children].forEach((el,i)=>{
+function bestKey(){return "minesweeper-best-"+diff;}
+function reset(){
+ N=DIFFS[diff].n;MINES=DIFFS[diff].mines;
+ mines=new Set();open=new Set();flags=new Set();started=false;over=false;time=0;paused=false;boomAt=-1;
+ clearInterval(timerId);
+ $("time").textContent=0;$("minesLeft").textContent=MINES;
+ const b=+(localStorage.getItem(bestKey())||0);$("best").textContent=b?b+"s":"–";
+ $("msg").textContent="First click is always safe. Good luck, sweeper!";
+ $("ovEnd").classList.add("hidden");$("ovPause").classList.add("hidden");
+ gridEl.style.gridTemplateColumns="repeat("+N+",1fr)";gridEl.innerHTML="";
+ for(let i=0;i<N*N;i++){
+  const b=document.createElement("button");b.className="sq";b.dataset.i=i;b.setAttribute("aria-label","square");
+  let pressT=null,longFired=false;
+  b.addEventListener("pointerdown",e=>{longFired=false;
+    pressT=setTimeout(()=>{longFired=true;toggleFlag(i);if(navigator.vibrate)navigator.vibrate(25);},420);});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(pressT)));
+  b.addEventListener("click",e=>{if(longFired){longFired=false;return;}tap(i);});
+  b.addEventListener("contextmenu",e=>{e.preventDefault();toggleFlag(i);});
+  b.addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFlag(i);}});
+  gridEl.appendChild(b);}
+ paint();
+}
+function plant(safe){const banned=new Set([safe,...neighbours(safe)]);
+ while(mines.size<MINES){const i=(Math.random()*N*N)|0;if(!banned.has(i))mines.add(i);}}
+function paint(){
+ [...gridEl.children].forEach((el,i)=>{
   el.className="sq";el.textContent="";
-  if(open.has(i)){el.classList.add("open");if(mines.has(i)){el.classList.add("mine");el.textContent="💣";}else{const n=count(i);if(n)el.textContent=n;}}
-  else if(flags.has(i)){el.classList.add("flag");el.textContent="🚩";}
-  else if(over&&mines.has(i)){el.textContent="💣";}});}
-function reveal(i){if(open.has(i)||flags.has(i))return;open.add(i);if(!mines.has(i)&&count(i)===0)neighbours(i).forEach(reveal);}
-function tap(i){if(over)return;
-  if(flagMode){toggleFlag(i);return;}
-  if(flags.has(i))return;
-  if(!started){started=true;plant(i);timerId=setInterval(()=>{time++;document.getElementById("time").textContent=time;},1000);}
-  if(mines.has(i)){open.add(i);over=true;clearInterval(timerId);paint();document.getElementById("msg").textContent="💥 Boom! That was a mine. Restart to try again.";return;}
-  reveal(i);paint();
-  if(open.size===N*N-MINES){over=true;clearInterval(timerId);document.getElementById("msg").textContent="🏆 You cleared the board in "+time+"s!";}}
-function toggleFlag(i){if(over||open.has(i))return;flags.has(i)?flags.delete(i):flags.add(i);document.getElementById("minesLeft").textContent=MINES-flags.size;paint();}
-const fm=document.getElementById("flagMode");
-fm.addEventListener("click",()=>{flagMode=!flagMode;fm.textContent=flagMode?"🚩 Flag: On":"🚩 Flag: Off";fm.classList.toggle("active",flagMode);});
-document.getElementById("restart").addEventListener("click",reset);
+  if(open.has(i)){el.classList.add("open");
+    if(mines.has(i)){el.classList.add("mine");if(i===boomAt)el.classList.add("boom");el.textContent="💣";}
+    else{const n=count(i);if(n){el.textContent=n;el.classList.add("n"+n);}}}
+  else if(flags.has(i)){el.classList.add("flag");el.textContent="🚩";
+    if(over&&started&&!mines.has(i))el.classList.add("wrongflag");}
+  else if(over&&mines.has(i)){el.textContent="💣";}});
+ $("minesLeft").textContent=MINES-flags.size;
+}
+function reveal(i){ // iterative flood fill
+ const stack=[i];
+ while(stack.length){const j=stack.pop();
+  if(open.has(j)||flags.has(j))continue;open.add(j);
+  if(!mines.has(j)&&count(j)===0)neighbours(j).forEach(k=>{if(!open.has(k))stack.push(k);});}}
+function endGame(won){
+ over=true;clearInterval(timerId);
+ if(won){sWin();flags=new Set(mines);
+  const prev=+(localStorage.getItem(bestKey())||0),isBest=!prev||time<prev;
+  if(isBest)localStorage.setItem(bestKey(),time);
+  $("endTitle").textContent=isBest?"🏆 New Best Time!":"🏆 Board Cleared!";
+  $("endText").textContent="Every safe square revealed. The mines never stood a chance.";
+  $("endTime").textContent=time+"s";$("endBest").textContent=(isBest?time:prev)+"s";
+  $("best").textContent=(isBest?time:prev)+"s";
+  $("msg").textContent="🏆 You cleared the board in "+time+"s!";
+ }else{sBoom();if(navigator.vibrate)navigator.vibrate(120);
+  $("endTitle").textContent="💥 Boom!";
+  $("endText").textContent="That square was hiding a mine. Red 🚩 marks flags that were wrong — study the board, then sweep again.";
+  $("endTime").textContent=time+"s";
+  const prev=+(localStorage.getItem(bestKey())||0);$("endBest").textContent=prev?prev+"s":"–";
+  $("msg").textContent="💥 Boom! That was a mine.";
+ }
+ paint();
+ setTimeout(()=>{if(over)$("ovEnd").classList.remove("hidden");},won?500:1100);
+}
+function tap(i){
+ if(over||paused)return;
+ if(flagMode){toggleFlag(i);return;}
+ if(flags.has(i))return;
+ if(open.has(i)){chord(i);return;}
+ if(!started){started=true;plant(i);
+  timerId=setInterval(()=>{if(!paused){time++;$("time").textContent=time;}},1000);}
+ if(mines.has(i)){boomAt=i;open.add(i);endGame(false);return;}
+ reveal(i);sDig();paint();checkWin();
+}
+function chord(i){ // tap a satisfied number to reveal the rest around it
+ const n=count(i);if(!n)return;
+ const nb=neighbours(i),fl=nb.filter(j=>flags.has(j)).length;
+ if(fl!==n){$("msg").textContent="🚩 That "+n+" needs "+n+" flags around it ("+fl+" placed).";return;}
+ let dug=false;
+ for(const j of nb){if(open.has(j)||flags.has(j))continue;
+  if(mines.has(j)){boomAt=j;open.add(j);endGame(false);return;}
+  reveal(j);dug=true;}
+ if(dug){sDig();paint();checkWin();}
+}
+function checkWin(){if(open.size===N*N-MINES)endGame(true);
+ else{const left=N*N-MINES-open.size;
+  if(left<=12)$("msg").textContent="🔍 Only "+left+" safe squares left — nearly there!";}}
+function toggleFlag(i){
+ if(over||paused||open.has(i))return;
+ flags.has(i)?flags.delete(i):flags.add(i);sFlag();paint();}
+function togglePause(){
+ if(over)return;paused=!paused;$("ovPause").classList.toggle("hidden",!paused);}
+const fm=$("flagMode");
+fm.addEventListener("click",()=>{flagMode=!flagMode;
+ fm.textContent=flagMode?"🚩 Flag: On":"🚩 Flag: Off";fm.classList.toggle("active",flagMode);
+ $("msg").textContent=flagMode?"🚩 Flag mode: tap squares to mark mines.":"⛏ Dig mode: tap squares to reveal.";});
+document.querySelectorAll(".diff").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".diff").forEach(x=>x.classList.remove("on"));btn.classList.add("on");
+ diff=btn.dataset.d;reset();}));
+function toggleMute(){muted=!muted;localStorage.setItem("awg-muted",muted?"1":"0");paintMute();}
+$("btnMute").onclick=toggleMute;$("btnPause").onclick=togglePause;
+$("btnRestart").onclick=reset;$("btnAgain").onclick=reset;$("btnResume").onclick=togglePause;
+document.addEventListener("keydown",e=>{
+ if(e.key==="p"||e.key==="P"||e.key==="Escape")togglePause();
+ if(e.key==="m"||e.key==="M")toggleMute();
+ if(e.key==="r"||e.key==="R")reset();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&started&&!over&&!paused)togglePause();});
 reset();
-</script>
-</body>
-</html>
+</script></body></html>

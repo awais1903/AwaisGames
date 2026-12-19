@@ -1,7 +1,7 @@
 {
-  "name": "Connect Four",
+  "name": "Four Discs Duel",
   "cat": "2player",
-  "desc": "Drop your discs and be the first to line up four in a row — play against a friend or the computer.",
+  "desc": "Drop your discs and line up four in a row before your rival — play a friend on one device or take on the computer at three difficulties.",
   "how": "Two players, one device. Take turns dropping discs — first to connect four in a line wins.",
   "controls": "Mouse · Touch",
   "diff": "Easy",

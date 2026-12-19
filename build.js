@@ -201,7 +201,7 @@ ${g.thumb ? `<meta property="og:image" content="${BASE}/${g.thumb}">
 </div>
 
 <footer class="footer">
-  <p><strong>AwaisGames</strong> — a small, free game portal. Every game here is an original or openly-licensed build that runs fully in your browser. See <a href="../CREDITS.md">CREDITS.md</a> for sources and licences.</p>
+  <p><strong>AwaisGames</strong> — a small, free game portal. Every game here is an original or openly-licensed build that runs fully in your browser.</p>
   <p class="footer-links"><a href="../index.html">Home</a> · <a href="../library.html">Library</a></p>
 </footer>
 

@@ -229,3 +229,9 @@ main{padding-top:4px}
   .cat-emoji{font-size:1.4rem}
   .stage{height:58vh}
 }
+
+/* Main logo (AwaisGames crown/controller artwork) */
+.logo{flex:none}
+.logo-img{width:58px;height:58px;object-fit:contain;display:block;border-radius:14px}
+.footer-logo{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 10px;border-radius:18px}
+@media (max-width:1023px){.logo-img{width:46px;height:46px;border-radius:11px}.footer-logo{width:72px;height:72px}}

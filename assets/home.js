@@ -4,32 +4,24 @@
 const CAT_ICONS = { "3d":"🧊", puzzle:"🧩", racing:"🏎️", arcade:"🕹️", board:"♟️", "2player":"👥" };
 const CAT_COLORS = { "3d":"#2563eb", puzzle:"#7c3aed", racing:"#dc2626", arcade:"#0891b2", board:"#b45309", "2player":"#0f766e" };
 const CAT_IMGS = { "3d":"cat-3d", puzzle:"cat-puzzle", racing:"cat-racing", arcade:"cat-arcade", board:"cat-board", "2player":"cat-2player" };
-const FEATURED = ["neon-2048", "road-hopper", "block-stack"];
 
-function sectionHTML(id, title, sub, games, moreHref){
+/* Poki-style mosaic: every ~9th tile becomes a big 2x2 tile. */
+function mosaic(games){
+  return games.map((g, i) => wgTileHTML(i % 9 === 0 && games.length > 6 ? Object.assign({}, g, { big:true }) : g)).join("");
+}
+
+function renderChips(){
+  const el = document.getElementById("homeChips");
+  el.innerHTML = `<a class="chip active" href="library.html"><i>🎮</i>All Games</a>` +
+    CATEGORIES.filter(c => c.id !== "all").map(c =>
+      `<a class="chip" data-c="${c.id}" href="library.html?cat=${c.id}"><i>${CAT_ICONS[c.id]}</i>${c.label}</a>`).join("");
+}
+
+function sectionHTML(id, title, sub, games, moreHref, big){
   if (!games.length) return "";
   return `<section class="section" id="${id}"><div class="section-head"><h2>${title}</h2><span>${sub}</span>${
     moreHref ? `<a href="${moreHref}">See all →</a>` : ""}</div>
-    <div class="grid">${games.map(wgTileHTML).join("")}</div></section>`;
-}
-
-function renderHero(){
-  const day = Math.floor(Date.now() / 86400000);
-  const g = wgGame(FEATURED[day % FEATURED.length]);
-  const el = document.getElementById("hero");
-  el.innerHTML = `
-    <img class="hero-bg" src="assets/hero.webp" alt="" fetchpriority="high">
-    <div class="hero-text">
-      <span class="hero-kicker">⚡ ${GAMES.length} free games · No downloads · No sign-up</span>
-      <h1>Welcome to <span class="grad">Awais Games</span></h1>
-      <p>Instant-play browser games — puzzles, racing, real 3D, board classics and 2-player duels. Pick a game and you're playing in seconds, on phone or desktop.</p>
-      <div class="hero-featured">
-        <span>Featured today: <b>${g.name}</b></span>
-        <span class="meta-chip">${CAT_LABEL[g.cat]}</span>
-        <span class="meta-chip diff-${g.diff.toLowerCase()}">${g.diff}</span>
-      </div>
-      <a class="play-btn" href="game/${g.slug}.html"><svg viewBox="0 0 24 24"><path d="M6 3l16 9-16 9z" fill="currentColor"/></svg>Start Playing</a>
-    </div>`;
+    <div class="grid">${big ? mosaic(games) : games.map(wgTileHTML).join("")}</div></section>`;
 }
 
 function renderHome(){
@@ -43,10 +35,11 @@ function renderHome(){
 
   document.getElementById("shelves").innerHTML =
     sectionHTML("continue", "Continue Playing", "Pick up where you left off", cont) +
-    sectionHTML("trending", "Trending", "Hot on AwaisGames right now", trending, "library.html") +
-    sectionHTML("most-played", "Most Played", "The games players keep coming back to", byPop, "library.html") +
-    sectionHTML("recent", "Recently Added", "Newest games on the portal", recent, "library.html") +
-    sectionHTML("picks", "Editor's Picks", "Hand-picked favourites", picks, "library.html") +
+    sectionHTML("play-now", "🎮 Play Now", "Every game on AwaisGames", [...GAMES].sort((a,b) => (a.pop||99) - (b.pop||99) || b.added - a.added), "library.html", true) +
+    sectionHTML("trending", "🔥 Trending", "Hot on AwaisGames right now", trending, "library.html") +
+    sectionHTML("most-played", "⭐ Most Played", "The games players keep coming back to", byPop, "library.html") +
+    sectionHTML("recent", "🎁 New Games", "Newest games on the portal", recent, "library.html") +
+    sectionHTML("picks", "👍 Editor's Picks", "Hand-picked favourites", picks, "library.html") +
     sectionHTML("favorites", "Your Favorites", "Saved by you, on this device", favs);
 
   const cats = CATEGORIES.filter(c => c.id !== "all");
@@ -75,8 +68,8 @@ function renderSearch(){
 searchEl.addEventListener("input", renderSearch);
 
 document.getElementById("gameCount").textContent = GAMES.length + " games";
-renderHero();
 renderHome();
+renderChips();
 wgRenderSide();
 
 /* Deep link: ?q= from search engines / shared links */

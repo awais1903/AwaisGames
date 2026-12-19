@@ -1,0 +1,10 @@
+{
+  "name": "Mine Sweeper",
+  "cat": "puzzle",
+  "desc": "A grid of hidden mines and only logic to protect you. Read the numbers, flag the danger and clear the whole board.",
+  "how": "Click a square to reveal it. Numbers tell how many mines touch it — flag the mines, clear the board.",
+  "controls": "Mouse · Touch",
+  "diff": "Hard",
+  "added": 6,
+  "credit": "Original build · AwaisGames"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Memory Match",
+  "cat": "puzzle",
+  "desc": "Flip the cards two at a time and hunt down every matching pair in as few moves as you can.",
+  "how": "Flip two cards at a time and find all the matching pairs in as few moves as you can.",
+  "controls": "Mouse · Touch",
+  "diff": "Easy",
+  "best": "memory-best",
+  "added": 7,
+  "credit": "Original build · AwaisGames"
+}

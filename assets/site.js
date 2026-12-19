@@ -97,10 +97,11 @@ function wgClaimChallenge(){
 
 /* ---- tile rendering (shared by home, library and related-games) ---- */
 function wgTileArt(g){
+  if (!g.art) return `<svg viewBox="0 0 152 152" aria-hidden="true"><rect width="152" height="152" fill="#232950"/></svg>`;
   return `<svg viewBox="0 0 152 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="152" height="152" fill="${g.art[0]}"/>${g.art[2]}</svg>`;
 }
 function wgTileHTML(g){
-  const cover = g.cover ? `<img class="tile-cover" src="${WG_BASE}covers/${g.slug}.jpg" alt="${g.name} game artwork" loading="lazy" onerror="this.remove()">` : "";
+  const cover = g.thumb ? `<img class="tile-cover" src="${WG_BASE}${g.thumb}" alt="${g.name} game thumbnail" loading="lazy" onerror="this.remove()">` : "";
   return `<a class="tile${g.big ? " big" : ""}" href="${WG_BASE}game/${g.slug}.html" aria-label="Play ${g.name}">
     <span class="tile-art">${wgTileArt(g)}${cover}
     ${g.trending ? '<span class="tile-badge">Hot</span>' : ""}

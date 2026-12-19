@@ -1,0 +1,231 @@
+/* AwaisGames — portal theme (Poki / CrazyGames style).
+   Loaded AFTER style.css, so it overrides the older neon shell.
+   Look: flat dark-indigo canvas, slim icon sidebar, big pill search,
+   colourful category pills, borderless rounded game tiles with a hover
+   title + zoom, dense mosaic grid with big 2x2 tiles, player + "more games"
+   column on game pages. */
+
+:root{
+  --bg:#0d1024;
+  --bg-soft:#12162f;
+  --panel:#1a1f40;
+  --panel-2:#232950;
+  --line:#272d57;
+  --line-2:#323a6b;
+  --ink:#f4f6ff;
+  --muted:#a2abd6;
+  --accent:#6c47ff;
+  --accent-2:#8f73ff;
+  --lime:#b6f23a;
+  --radius:20px;
+}
+
+body{
+  background:var(--bg);
+  background-image:none;
+  font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  background:var(--bg);border-bottom:1px solid var(--line);box-shadow:none;
+  padding:10px 22px;gap:16px;min-height:68px;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.logo-mark{box-shadow:none;border-radius:14px;width:44px;height:44px}
+.logo-text{font-size:1.55rem;font-weight:900;letter-spacing:-.3px}
+.logo-text em{background:none;color:var(--lime);-webkit-text-fill-color:var(--lime)}
+.topnav{display:none}
+.game-count{display:none}
+.search-wrap{max-width:640px;flex:1;margin:0 auto}
+.search-wrap input{
+  background:var(--panel);border:2px solid transparent;border-radius:999px;
+  padding:14px 20px 14px 50px;font-size:1rem;font-weight:700;
+}
+.search-wrap input:focus{border-color:var(--accent-2);box-shadow:none;background:var(--panel-2)}
+.search-icon{left:19px;width:21px;height:21px;color:var(--accent-2)}
+.profile-chip{background:var(--panel);border:2px solid transparent}
+.profile-chip:hover{border-color:var(--accent-2);box-shadow:none}
+.profile-chip .plvl{color:var(--lime)}
+
+/* ---------- Layout: slim icon rail (desktop) ---------- */
+@media (min-width:1024px){
+  .layout,.layout.no-rail{grid-template-columns:92px minmax(0,1fr);gap:26px;max-width:1800px;padding:20px 26px 8px}
+  .rail{display:none}
+  .sidebar{top:88px;gap:6px;align-items:stretch}
+  .side-link{
+    flex-direction:column;justify-content:center;gap:4px;height:68px;padding:6px 2px;border-radius:16px;
+    font-size:.7rem;font-weight:800;text-align:center;line-height:1.1;color:var(--muted);
+  }
+  .side-link .si{font-size:1.45rem;width:auto}
+  .side-link:hover{background:var(--panel);border-color:transparent;color:var(--ink)}
+  .side-link.active{background:var(--accent);color:#fff;box-shadow:none}
+  .side-sep{margin:6px 14px}
+  .sidebar .challenge-card,.sidebar .side-note{display:none}
+}
+.side-link.active{background:var(--accent);box-shadow:none}
+
+/* ---------- Home: hero replaced by category pills + mosaic ---------- */
+.hero{display:none}
+main{padding-top:4px}
+
+.chips{
+  display:flex;flex-wrap:nowrap;gap:10px;margin:2px 0 10px;overflow-x:auto;padding:4px 2px 8px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;
+  border:0;background:var(--panel);color:var(--ink);font-weight:900;font-size:.95rem;white-space:nowrap;
+  transition:transform .15s ease, background .15s ease;
+}
+.chip i{font-style:normal;font-size:1.15rem;line-height:1}
+.chip:hover{transform:translateY(-2px);background:var(--panel-2);border:0;box-shadow:none}
+.chip.active{background:var(--accent);color:#fff;border:0;box-shadow:none}
+.chip[data-c="3d"]:hover{background:#2f6bff}
+.chip[data-c="puzzle"]:hover{background:#8a4bff}
+.chip[data-c="racing"]:hover{background:#ff4d5e}
+.chip[data-c="arcade"]:hover{background:#00a6c8}
+.chip[data-c="board"]:hover{background:#d98a1f}
+.chip[data-c="2player"]:hover{background:#12a58a}
+
+/* ---------- Sections ---------- */
+.section{margin:26px 0 4px}
+.section-head{margin-bottom:12px;gap:10px}
+.section-head h2{font-size:1.5rem;font-weight:900;letter-spacing:-.2px}
+.section-head h2::before{display:none}
+.section-head span{display:none}
+.section-head a{
+  margin-left:auto;background:var(--panel);color:var(--ink);padding:8px 16px;border-radius:999px;
+  font-size:.82rem;font-weight:900;text-decoration:none;
+}
+.section-head a:hover{background:var(--accent)}
+#shelves .section:first-child .section-head span{display:none}
+
+/* ---------- Game tiles ---------- */
+.grid{
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;grid-auto-flow:dense;align-items:stretch;
+}
+@media (min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
+@media (min-width:1500px){.grid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}}
+
+.tile{
+  position:relative;display:block;padding:0;border:0;border-radius:var(--radius);background:transparent;
+  overflow:hidden;isolation:isolate;aspect-ratio:1/1;
+  transition:transform .22s cubic-bezier(.2,.8,.3,1), box-shadow .22s ease;
+}
+.tile.big{aspect-ratio:auto;grid-column:span 2;grid-row:span 2}
+.tile-art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:var(--radius);box-shadow:none}
+.tile-cover,.tile-art svg{transition:transform .35s ease}
+.tile:hover,.tile:focus-visible{
+  transform:scale(1.045);border:0;z-index:3;
+  box-shadow:0 0 0 3px var(--lime),0 18px 36px rgba(0,0,0,.55);
+}
+.tile:hover .tile-cover,.tile:hover .tile-art svg{transform:scale(1.08)}
+.tile-name{
+  position:absolute;left:0;right:0;bottom:0;margin:0;z-index:2;padding:34px 12px 11px;
+  background:linear-gradient(180deg,rgba(8,10,28,0) 0%,rgba(8,10,28,.88) 100%);
+  font-size:.98rem;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transform:translateY(8px);transition:opacity .18s ease, transform .18s ease;
+}
+.tile.big .tile-name{font-size:1.3rem;padding:56px 18px 16px}
+.tile:hover .tile-name,.tile:focus-visible .tile-name{opacity:1;transform:none}
+.tile-meta{display:none}
+.tile-play{
+  top:auto;right:12px;bottom:46px;background:var(--lime);color:#14200a;
+  padding:8px 14px 8px 11px;box-shadow:0 6px 16px rgba(0,0,0,.4);
+}
+.tile.big .tile-play{bottom:70px;right:18px}
+.tile-badge{
+  top:10px;left:10px;background:#ff4d5e;color:#fff;font-size:.66rem;padding:4px 9px;box-shadow:none;
+  letter-spacing:.8px;
+}
+@media (hover:none){
+  .tile-name{opacity:1;transform:none;font-size:.85rem;padding:28px 9px 8px}
+  .tile-play{display:none}
+}
+
+/* ---------- Category tiles ---------- */
+.cat-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.cat-card{
+  flex-direction:row;text-align:left;gap:14px;padding:14px 16px;border:0;border-radius:var(--radius);
+  background:var(--panel);
+}
+.cat-card:hover{background:var(--panel-2);border:0;box-shadow:none;transform:translateY(-3px)}
+.cat-art{width:64px;height:64px;border-radius:18px;box-shadow:none}
+.cat-emoji{font-size:1.8rem}
+.cat-card b{font-size:1.05rem;font-weight:900}
+
+/* ---------- Footer ---------- */
+.footer{max-width:1800px;border-top:1px solid var(--line);color:var(--muted)}
+.footer a{color:var(--accent-2)}
+
+/* ---------- Search results / toolbar ---------- */
+.toolbar{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:none}
+.toolbar select{background:var(--bg-soft);border:2px solid var(--line-2)}
+.toolbar .fav-toggle input{accent-color:var(--accent)}
+
+/* ---------- Side-panels, rail cards, drawer ---------- */
+.rail-card,.game-about{background:var(--panel);border:0;border-radius:var(--radius)}
+.challenge-card{background:var(--panel);border:2px solid rgba(182,242,58,.35);box-shadow:none}
+.claim-btn,.play-btn{background:var(--accent);box-shadow:none}
+.claim-btn:hover:not(:disabled),.play-btn:hover{filter:brightness(1.12);box-shadow:none}
+
+/* ---------- Game page: player + "more games" column ---------- */
+.game-main{max-width:none}
+.breadcrumb{margin-bottom:8px}
+.game-title{font-size:clamp(1.5rem,3vw,2.1rem);text-shadow:none}
+.stage{
+  background:#000;border:0;border-radius:var(--radius);aspect-ratio:16/9;max-height:calc(100vh - 150px);width:100%;
+  box-shadow:0 0 0 3px var(--panel-2),0 24px 60px rgba(0,0,0,.55);
+}
+.stage-bar{
+  background:var(--panel);border-radius:999px;padding:8px 10px;gap:6px;margin:14px 0 4px;width:max-content;max-width:100%;
+}
+.sbtn{background:transparent;border:0;border-radius:999px;padding:10px 16px}
+.sbtn:hover{background:var(--panel-2);box-shadow:none}
+.sbtn.fav[aria-pressed="true"]{background:#ff4d5e;color:#fff}
+.meta-chip{background:var(--panel);border:0}
+
+@media (min-width:1200px){
+  .game-main{display:grid;grid-template-columns:minmax(0,1fr) 372px;column-gap:26px;align-items:start}
+  .game-main>*{grid-column:1}
+  .game-main>.section{
+    grid-column:2;grid-row:1 / span 7;position:sticky;top:88px;margin:0;align-self:start;
+    max-height:calc(100vh - 108px);overflow-y:auto;scrollbar-width:thin;padding-right:4px;
+  }
+  .game-main>.section .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .game-main>.section .tile.big{grid-column:span 2}
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width:1023px){
+  .topbar{padding:10px 12px;gap:10px;min-height:60px}
+  .logo-text{font-size:1.25rem}
+  .logo-mark{width:38px;height:38px}
+  .nav-toggle,.search-toggle{background:var(--panel);border:0}
+  .sidebar{background:var(--bg-soft);border-right:1px solid var(--line)}
+  .side-link{flex-direction:row;height:auto;font-size:.95rem;text-align:left}
+  .side-link.active{background:var(--accent)}
+  .bottomnav{background:var(--bg);border-top:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bottomnav a,.bottomnav button{color:var(--muted)}
+  .quickrow{display:none}
+  .stage{aspect-ratio:auto;height:62vh;max-height:none}
+  .stage-bar{width:100%;justify-content:space-between;border-radius:18px}
+  .sbtn span{font-size:.8rem}
+}
+@media (max-width:640px){
+  .grid{grid-template-columns:repeat(3,1fr);gap:9px}
+  .tile{border-radius:16px}
+  .tile-art{border-radius:16px}
+  .tile.big{grid-column:span 2;grid-row:span 2}
+  .section-head h2{font-size:1.2rem}
+  .chip{padding:10px 16px;font-size:.88rem}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .cat-card{padding:11px 12px;gap:10px}
+  .cat-art{width:48px;height:48px;border-radius:14px}
+  .cat-card b{font-size:.92rem}
+  .cat-emoji{font-size:1.4rem}
+  .stage{height:58vh}
+}

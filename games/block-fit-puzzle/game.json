@@ -1,0 +1,12 @@
+{
+  "name": "Block Fit Puzzle",
+  "cat": "puzzle",
+  "desc": "Drag chunky pieces onto the 8×8 board and blast full rows and columns clear — the game ends when no piece fits anywhere.",
+  "how": "Drag the chunky pieces onto the 8x8 board. Fill a full row or column to blast it clear — multi-line combos score big. The game ends when no piece fits anywhere!",
+  "controls": "Drag & drop · Touch",
+  "diff": "Normal",
+  "trending": true,
+  "pick": true,
+  "added": 34,
+  "credit": "Original — AwaisGames"
+}

@@ -6,7 +6,7 @@ const GAMES = [
   "slug": "block-fit-puzzle",
   "name": "Block Fit Puzzle",
   "cat": "puzzle",
-  "desc": "Drag chunky pieces onto the 8×8 board and blast full rows and columns clear — the game ends when no piece fits anywhere.",
+  "desc": "Drag chunky pieces onto the 8x8 board and blast full rows and columns — clear lines on consecutive moves to build a streak multiplier before no piece fits.",
   "how": "Drag the chunky pieces onto the 8x8 board. Fill a full row or column to blast it clear — multi-line combos score big. The game ends when no piece fits anywhere!",
   "controls": "Drag & drop · Touch",
   "diff": "Normal",
@@ -14,13 +14,13 @@ const GAMES = [
   "pick": true,
   "added": 34,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/block-fit-puzzle.jpg"
+  "thumb": "covers/block-fit-puzzle.svg"
  },
  {
   "slug": "block-stack",
   "name": "Block Stack",
   "cat": "puzzle",
-  "desc": "Drop the falling blocks, rotate them into place and clear full rows before the stack reaches the top.",
+  "desc": "Guide the falling blocks, fill a whole row to clear it, and chase the huge 4-row combo before the stack reaches the top.",
   "how": "Arrow keys to move and rotate, Down to drop faster. Fill a full row to clear it.",
   "controls": "Arrow keys",
   "diff": "Normal",
@@ -29,26 +29,26 @@ const GAMES = [
   "pop": 5,
   "added": 3,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/block-stack.jpg"
+  "thumb": "covers/block-stack.svg"
  },
  {
   "slug": "breakout",
   "name": "Breakout Smash",
   "cat": "arcade",
-  "desc": "Bounce the ball off your paddle and smash through every brick in this fast, colourful brick-breaker.",
+  "desc": "Bounce the ball off your paddle, smash every brick, and catch falling capsules for a wider paddle or a slower ball.",
   "how": "Move the paddle with mouse, touch or arrow keys. Bounce the ball and smash every brick.",
   "controls": "Mouse · Touch · Arrow keys",
   "diff": "Normal",
   "best": "breakout-best",
   "added": 5,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/breakout.jpg"
+  "thumb": "covers/breakout.svg"
  },
  {
   "slug": "color-rush",
   "name": "Color Rush",
   "cat": "puzzle",
-  "desc": "The word lies — trust the ink! A Stroop-effect sprint that tests how fast your brain can pick the real colour.",
+  "desc": "The word lies — trust the ink! A Stroop-effect sprint where streaks multiply your score as the timer drains.",
   "how": "The word lies — trust the INK colour! Tap the colour the word is written in before the timer drains. Streaks multiply your score.",
   "controls": "Mouse · Touch",
   "diff": "Hard",
@@ -57,38 +57,38 @@ const GAMES = [
   "best": "colorrush-best",
   "added": 17,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/color-rush.jpg"
+  "thumb": "covers/color-rush.svg"
  },
  {
   "slug": "color-territory",
   "name": "Color Territory",
   "cat": "puzzle",
-  "desc": "Leave your zone to draw a glowing trail, then loop back home to claim everything inside it. Biggest territory in 120 seconds wins.",
+  "desc": "Race out of your zone, draw a glowing loop and get back home to claim everything inside — cross a rival's trail to knock them out. Biggest territory in 120 seconds wins.",
   "how": "Steer with arrows, WASD or swipe. Leave your zone to draw a glowing trail, then return home to claim everything inside your loop — cross a rival's trail to knock them out. Biggest territory in 120 seconds wins!",
   "controls": "Arrow keys · WASD · Swipe",
   "diff": "Normal",
   "trending": true,
   "added": 33,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/color-territory.jpg"
+  "thumb": "covers/color-territory.svg"
  },
  {
   "slug": "connect-four",
-  "name": "Connect Four",
+  "name": "Four Discs Duel",
   "cat": "2player",
-  "desc": "Drop your discs and be the first to line up four in a row — play against a friend or the computer.",
+  "desc": "Drop your discs and line up four in a row before your rival — play a friend on one device or take on the computer at three difficulties.",
   "how": "Two players, one device. Take turns dropping discs — first to connect four in a line wins.",
   "controls": "Mouse · Touch",
   "diff": "Easy",
   "added": 15,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/connect-four.jpg"
+  "thumb": "covers/connect-four.svg"
  },
  {
   "slug": "desert-runner",
   "name": "Desert Runner",
   "cat": "arcade",
-  "desc": "Sprint across the desert, leap the cacti, and keep up as the run gets faster and faster.",
+  "desc": "Sprint as the desert fox: leap the cacti, duck under hawks and grab golden scarabs for +25 as the run keeps speeding up.",
   "how": "Space, tap or Arrow Up to jump the cacti. The longer you run, the faster it gets.",
   "controls": "Spacebar · Tap · Arrow Up",
   "diff": "Normal",
@@ -97,13 +97,13 @@ const GAMES = [
   "pop": 12,
   "added": 13,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/desert-runner.jpg"
+  "thumb": "covers/desert-runner.svg"
  },
  {
   "slug": "flappy-wing",
   "name": "Flappy Wing",
   "cat": "arcade",
-  "desc": "One tap, one flap. Thread your little bird through the pipe gaps and see how far your reflexes take you.",
+  "desc": "One tap, one flap — thread the little bird through the bamboo gates. Every gate is a point, and it gets faster and tighter as you fly.",
   "how": "Click, tap or press Space to flap. Thread the pipes and chase a high score.",
   "controls": "Click · Tap · Spacebar",
   "diff": "Hard",
@@ -112,13 +112,13 @@ const GAMES = [
   "pop": 4,
   "added": 4,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/flappy-wing.jpg"
+  "thumb": "covers/flappy-wing.svg"
  },
  {
   "slug": "grapple-bot",
   "name": "Grapple Bot",
   "cat": "arcade",
-  "desc": "Swing from anchor to anchor with a grappling hook, snatch the gold bolts and reach the flag across 4 levels.",
+  "desc": "Fire your hook at glowing anchors and swing through 4 levels, collecting bolts against the clock. An original AwaisGames swing-'em-up.",
   "how": "Hold mouse, touch or Space to fire the hook and swing — release to fly! Nudge with the arrow keys, snatch gold bolts and reach the flag in all 4 levels.",
   "controls": "Hold mouse, touch or Spacebar to swing · Arrow keys to nudge",
   "diff": "Hard",
@@ -126,38 +126,38 @@ const GAMES = [
   "pick": true,
   "added": 30,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/grapple-bot.jpg"
+  "thumb": "covers/grapple-bot.svg"
  },
  {
   "slug": "memory-match",
   "name": "Memory Match",
   "cat": "puzzle",
-  "desc": "Flip the cards two at a time and hunt down every matching pair in as few moves as you can.",
+  "desc": "Flip the cards and match all the pairs — chain matches to build a fire streak, with Easy, Normal and Hard boards.",
   "how": "Flip two cards at a time and find all the matching pairs in as few moves as you can.",
   "controls": "Mouse · Touch",
   "diff": "Easy",
   "best": "memory-best",
   "added": 7,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/memory-match.jpg"
+  "thumb": "covers/memory-match.svg"
  },
  {
   "slug": "minesweeper",
-  "name": "Mine Sweeper",
+  "name": "Minefield Logic",
   "cat": "puzzle",
-  "desc": "A grid of hidden mines and only logic to protect you. Read the numbers, flag the danger and clear the whole board.",
+  "desc": "Pure logic, no guessing needed: read the numbers, flag the mines and clear the board across Beginner, Tricky and Expert grids.",
   "how": "Click a square to reveal it. Numbers tell how many mines touch it — flag the mines, clear the board.",
   "controls": "Mouse · Touch",
   "diff": "Hard",
   "added": 6,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/minesweeper.jpg"
+  "thumb": "covers/minesweeper.svg"
  },
  {
   "slug": "neon-2048",
   "name": "Neon 2048",
   "cat": "puzzle",
-  "desc": "Slide the numbered tiles, merge matching pairs and chase the legendary 2048 tile in this slick neon take on the classic number puzzle.",
+  "desc": "Slide and merge matching tiles to build the legendary 2048 — with an undo button for the one move you regret.",
   "how": "Arrow keys or swipe to slide the tiles. Match two of a number to double it — reach 2048!",
   "controls": "Arrow keys · WASD · Swipe",
   "diff": "Normal",
@@ -168,13 +168,13 @@ const GAMES = [
   "pop": 1,
   "added": 1,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/neon-2048.jpg"
+  "thumb": "covers/neon-2048.svg"
  },
  {
   "slug": "neon-racer",
   "name": "Neon Racer",
   "cat": "racing",
-  "desc": "Weave through night traffic in a neon lane-dodger — near misses earn bonus points, but one crash ends the run.",
+  "desc": "Dodge the traffic in a neon lane-racer — near misses build your combo multiplier, crashes end the run.",
   "how": "Arrow keys or touch buttons to change lanes and dodge traffic. Near misses earn bonus points.",
   "controls": "Arrow keys · Touch buttons",
   "diff": "Normal",
@@ -183,64 +183,64 @@ const GAMES = [
   "pop": 8,
   "added": 14,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/neon-racer.jpg"
+  "thumb": "covers/neon-racer.svg"
  },
  {
   "slug": "pong-duel",
   "name": "Pong Duel",
   "cat": "2player",
-  "desc": "Paddle tennis, the original arcade duel. Face the computer or challenge a friend on one keyboard — first to 7 wins.",
+  "desc": "First to 7 wins the paddle duel — face the computer at Chill, Pro or Legend speed, or battle a friend on the same device.",
   "how": "Vs computer or 2 players on one keyboard: W/S and Arrow Up/Down. First to 7 wins.",
   "controls": "W/S and Arrow keys · Touch",
   "diff": "Normal",
   "added": 11,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/pong-duel.jpg"
+  "thumb": "covers/pong-duel.svg"
  },
  {
   "slug": "rapid-reflex",
   "name": "Rapid Reflex",
   "cat": "arcade",
-  "desc": "Thirty seconds, a screen full of targets and bombs hiding among them. How fast are your fingers, really?",
+  "desc": "A 30-second finger sprint: hit the targets as they light up and chain a combo multiplier. How fast are your fingers, really?",
   "how": "30 seconds! Tap gold targets and pink stars for points, chain combos for multipliers — but never tap a bomb.",
   "controls": "Mouse · Touch",
   "diff": "Normal",
   "best": "reflex-best",
   "added": 18,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/rapid-reflex.jpg"
+  "thumb": "covers/rapid-reflex.svg"
  },
  {
   "slug": "simon-glow",
-  "name": "Simon Glow",
+  "name": "Glow Sequence",
   "cat": "puzzle",
-  "desc": "Watch the colours light up, then repeat the sequence from memory as it grows one step longer every round.",
+  "desc": "Watch the colours light up, then repeat the sequence from memory — every round adds one more. Shapes and numbers back up the colours.",
   "how": "Watch the colours light up, then repeat the sequence. It gets one step longer every round.",
   "controls": "Mouse · Touch",
   "diff": "Normal",
   "best": "simon-best",
   "added": 8,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/simon-glow.jpg"
+  "thumb": "covers/simon-glow.svg"
  },
  {
   "slug": "sky-hopper",
   "name": "Sky Hopper",
   "cat": "arcade",
-  "desc": "Bounce from platform to platform and climb as high as you can in this cheerful vertical jumper.",
+  "desc": "Steer the bounce and climb through the sky zones, collecting stars — one missed platform and the long fall begins.",
   "how": "Arrow keys or tilt by dragging to bounce left and right. Land on platforms, climb as high as you can.",
   "controls": "Arrow keys · Drag",
   "diff": "Normal",
   "best": "skyhopper-best",
   "added": 12,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/sky-hopper.jpg"
+  "thumb": "covers/sky-hopper.svg"
  },
  {
   "slug": "snake",
   "name": "Snake",
   "cat": "arcade",
-  "desc": "The timeless arcade classic: steer the snake, eat the apples and grow longer and longer — just don't bite your own tail.",
+  "desc": "Steer the snake, eat the apples and grow longer — the speed creeps up with every bite, so don't bite your own tail.",
   "how": "Arrow keys, WASD or swipe to steer. Eat apples, grow long, don't bite yourself!",
   "controls": "Arrow keys · WASD · Swipe · On-screen pad",
   "diff": "Normal",
@@ -249,26 +249,26 @@ const GAMES = [
   "pop": 2,
   "added": 2,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/snake.jpg"
+  "thumb": "covers/snake.svg"
  },
  {
   "slug": "space-rocks",
   "name": "Space Rocks",
   "cat": "arcade",
-  "desc": "Pilot your ship through an asteroid field, blast the rocks apart and survive as long as you can.",
+  "desc": "Blast the asteroids apart — big rocks split into fast little ones. Chain hits without missing to raise your combo across sectors.",
   "how": "Arrow keys or on-screen buttons to fly and shoot. Blast the asteroids, don't get hit.",
   "controls": "Arrow keys · On-screen buttons",
   "diff": "Normal",
   "best": "rocks-best",
   "added": 10,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/space-rocks.jpg"
+  "thumb": "covers/space-rocks.svg"
  },
  {
   "slug": "stack-tower",
   "name": "Stack Tower",
   "cat": "arcade",
-  "desc": "A sliding block, a steady hand and perfect timing: drop each floor cleanly and build the tallest tower you can.",
+  "desc": "Tap to drop the sliding block — the overhang gets trimmed, perfect drops build your streak. How tall can your tower stand?",
   "how": "The block slides back and forth — tap, click or press Space to drop it. Overhang gets trimmed, perfect drops build your combo!",
   "controls": "Click · Tap · Spacebar",
   "diff": "Hard",
@@ -277,46 +277,46 @@ const GAMES = [
   "best": "stack-best",
   "added": 16,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/stack-tower.jpg"
+  "thumb": "covers/stack-tower.svg"
  },
  {
   "slug": "tic-tac-toe",
   "name": "Tic Tac Toe",
   "cat": "2player",
-  "desc": "The classic noughts-and-crosses duel — beat the computer or pass-and-play with a friend on the same device.",
+  "desc": "Three in a row wins — outsmart the computer on Easy, Medium or the unbeatable Hard, or duel a friend on one device.",
   "how": "Play vs the computer or pass-and-play with a friend. Get three in a row to win.",
   "controls": "Mouse · Touch",
   "diff": "Easy",
   "trending": true,
   "added": 9,
   "credit": "Original build · AwaisGames",
-  "thumb": "covers/tic-tac-toe.jpg"
+  "thumb": "covers/tic-tac-toe.svg"
  },
  {
   "slug": "trap-dash",
   "name": "Trap Dash",
   "cat": "arcade",
-  "desc": "A platformer that cheats: bridges vanish, spikes pop up and even the exit door runs away. Reach it through 5 castle halls.",
+  "desc": "This castle cheats: floors vanish, spikes pop out of nowhere and even the exit door moves. Survive all 5 trap-filled levels.",
   "how": "Run with the arrow keys and jump with Space through 5 castle halls — but the level cheats: bridges vanish, spikes pop up and even the exit door runs away. Reach the door!",
   "controls": "Arrow keys · Spacebar to jump",
   "diff": "Expert",
   "trending": true,
   "added": 32,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/trap-dash.jpg"
+  "thumb": "covers/trap-dash.svg"
  },
  {
   "slug": "wobble-wheels",
   "name": "Wobble Wheels",
   "cat": "racing",
-  "desc": "Balance a wobbly truck over endless hills — gas and brake tilt you in the air, so whatever you do, never land on the roof.",
+  "desc": "Drive your chunky little truck over endless bumpy hills — GAS to climb, BRAKE to stay upright, coins for the brave.",
   "how": "Right / D is gas, Left / A is brake — balance the truck over endless hills. Gas in the air tips the nose up, brake tips it down. Never land on the roof!",
   "controls": "D / Right arrow = gas · A / Left arrow = brake",
   "diff": "Hard",
   "trending": true,
   "added": 31,
   "credit": "Original — AwaisGames",
-  "thumb": "covers/wobble-wheels.jpg"
+  "thumb": "covers/wobble-wheels.svg"
  }
 ];
 const CATEGORIES = [{"id":"all","label":"All Games"},{"id":"puzzle","label":"Puzzle"},{"id":"racing","label":"Racing & Cars"},{"id":"arcade","label":"Classic Arcade"},{"id":"2player","label":"2 Player"}];

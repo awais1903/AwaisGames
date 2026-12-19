@@ -4,7 +4,7 @@
    HOW TO ADD A GAME
    1. Make a folder:  games/<your-slug>/
    2. Put your HTML5 game in it as  index.html  (any extra js/css/images next to it)
-   3. Put a thumbnail next to it:   thumb.jpg  (or thumb.webp / thumb.png) — square, ~512x512 is perfect
+   3. Put a cover at covers/<your-slug>.svg (preferred), or a thumbnail next to the game: thumb.jpg
    4. Add  game.json  (copy games/_template/game.json) with name, category, description…
    5. Run:  node build.js
    The game then appears with its thumbnail on the home page, library, search and
@@ -51,9 +51,12 @@ for (const slug of slugs){
   g.how = g.how || "Use your mouse, keyboard or touch screen to play.";
   g.controls = g.controls || "Mouse · Keyboard · Touch";
   g.credit = g.credit || "Original build · AwaisGames";
-  const thumb = THUMB_NAMES.find(n => fs.existsSync(path.join(dir, n)));
-  if (thumb) g.thumb = "games/" + slug + "/" + thumb;
-  else if (!g.art) g.art = [CAT_COLOR[g.cat], CAT_COLOR[g.cat], '<text x="76" y="94" font-size="64" text-anchor="middle">' + CAT_EMOJI[g.cat] + '</text>'];
+  if (fs.existsSync(path.join(ROOT, "covers", slug + ".svg"))) g.thumb = "covers/" + slug + ".svg";
+  else {
+    const thumb = THUMB_NAMES.find(n => fs.existsSync(path.join(dir, n)));
+    if (thumb) g.thumb = "games/" + slug + "/" + thumb;
+  }
+  if (!g.thumb && !g.art) g.art = [CAT_COLOR[g.cat], CAT_COLOR[g.cat], '<text x="76" y="94" font-size="64" text-anchor="middle">' + CAT_EMOJI[g.cat] + '</text>'];
   GAMES.push(g);
 }
 /* games without an explicit "added" number get the next free ones (newest last) */

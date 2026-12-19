@@ -1,0 +1,13 @@
+{
+  "name": "Snake",
+  "cat": "arcade",
+  "desc": "The timeless arcade classic: steer the snake, eat the apples and grow longer and longer — just don't bite your own tail.",
+  "how": "Arrow keys, WASD or swipe to steer. Eat apples, grow long, don't bite yourself!",
+  "controls": "Arrow keys · WASD · Swipe · On-screen pad",
+  "diff": "Normal",
+  "trending": true,
+  "best": "snake-best",
+  "pop": 2,
+  "added": 2,
+  "credit": "Original build · AwaisGames"
+}

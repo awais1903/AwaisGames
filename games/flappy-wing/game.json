@@ -1,0 +1,13 @@
+{
+  "name": "Flappy Wing",
+  "cat": "arcade",
+  "desc": "One tap, one flap. Thread your little bird through the pipe gaps and see how far your reflexes take you.",
+  "how": "Click, tap or press Space to flap. Thread the pipes and chase a high score.",
+  "controls": "Click · Tap · Spacebar",
+  "diff": "Hard",
+  "trending": true,
+  "best": "flappy-best",
+  "pop": 4,
+  "added": 4,
+  "credit": "Original build · AwaisGames"
+}

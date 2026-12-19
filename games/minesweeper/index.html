@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mine Sweeper — Play Free on AwaisGames</title>
+<meta name="description" content="Mine Sweeper: reveal safe squares, flag the mines, clear the board. An original AwaisGames build.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
+.top h1{font-size:1.25rem;flex:1;text-align:center}
+.btn{background:#0f766e;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.bar{display:flex;gap:10px;width:100%;max-width:440px;margin-bottom:10px;align-items:stretch}
+.box{flex:1;background:#241447;border-radius:12px;padding:8px;text-align:center}
+.box b{font-size:1.2rem}.box span{display:block;font-size:.7rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px}
+#flagMode.active{background:#dc2626}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;width:min(94vw,400px)}
+.sq{aspect-ratio:1;border:none;border-radius:7px;background:#3b2f6e;color:#fff;font-weight:900;font-size:clamp(.85rem,4vw,1.1rem);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.sq:hover{background:#4c3d8a}
+.sq.open{background:#1e1440;cursor:default}
+.sq.mine{background:#dc2626}
+.sq.flag{background:#7c3aed}
+#msg{margin-top:12px;font-weight:700;min-height:1.3em;text-align:center}
+.hint{color:#b9a8e8;font-size:.85rem;text-align:center;max-width:400px}
+.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Mine Sweeper</h1><button class="btn" id="restart">Restart</button></div>
+<div class="bar">
+  <div class="box"><span>Mines</span><b id="minesLeft">10</b></div>
+  <div class="box"><span>Time</span><b id="time">0</b></div>
+  <button class="btn" id="flagMode">🚩 Flag: Off</button>
+</div>
+<div id="grid"></div>
+<div id="msg">First click is always safe. Good luck!</div>
+<p class="hint">Tap a square to reveal it. Turn Flag mode on (or right-click) to mark a mine. Numbers = mines touching that square.</p>
+<p class="credit">Original build by AwaisGames · classic mine-sweeping mechanics.</p>
+<script>
+"use strict";
+const N=9,MINES=10,gridEl=document.getElementById("grid");
+let mines,open,flags,started,over,time,timerId,flagMode=false;
+function neighbours(i){const r=(i/N)|0,c=i%N,out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const nr=r+dr,nc=c+dc;if(nr>=0&&nr<N&&nc>=0&&nc<N)out.push(nr*N+nc);}return out;}
+function count(i){return neighbours(i).filter(j=>mines.has(j)).length;}
+function reset(){mines=new Set();open=new Set();flags=new Set();started=false;over=false;time=0;clearInterval(timerId);
+  document.getElementById("time").textContent=0;document.getElementById("minesLeft").textContent=MINES;
+  document.getElementById("msg").textContent="First click is always safe. Good luck!";build();}
+function build(){gridEl.innerHTML="";for(let i=0;i<N*N;i++){const b=document.createElement("button");b.className="sq";b.dataset.i=i;
+  b.addEventListener("click",()=>tap(i));b.addEventListener("contextmenu",e=>{e.preventDefault();toggleFlag(i);});gridEl.appendChild(b);}paint();}
+function plant(safe){while(mines.size<MINES){const i=(Math.random()*N*N)|0;if(i!==safe&&!neighbours(safe).includes(i))mines.add(i);}}
+function paint(){[...gridEl.children].forEach((el,i)=>{
+  el.className="sq";el.textContent="";
+  if(open.has(i)){el.classList.add("open");if(mines.has(i)){el.classList.add("mine");el.textContent="💣";}else{const n=count(i);if(n)el.textContent=n;}}
+  else if(flags.has(i)){el.classList.add("flag");el.textContent="🚩";}
+  else if(over&&mines.has(i)){el.textContent="💣";}});}
+function reveal(i){if(open.has(i)||flags.has(i))return;open.add(i);if(!mines.has(i)&&count(i)===0)neighbours(i).forEach(reveal);}
+function tap(i){if(over)return;
+  if(flagMode){toggleFlag(i);return;}
+  if(flags.has(i))return;
+  if(!started){started=true;plant(i);timerId=setInterval(()=>{time++;document.getElementById("time").textContent=time;},1000);}
+  if(mines.has(i)){open.add(i);over=true;clearInterval(timerId);paint();document.getElementById("msg").textContent="💥 Boom! That was a mine. Restart to try again.";return;}
+  reveal(i);paint();
+  if(open.size===N*N-MINES){over=true;clearInterval(timerId);document.getElementById("msg").textContent="🏆 You cleared the board in "+time+"s!";}}
+function toggleFlag(i){if(over||open.has(i))return;flags.has(i)?flags.delete(i):flags.add(i);document.getElementById("minesLeft").textContent=MINES-flags.size;paint();}
+const fm=document.getElementById("flagMode");
+fm.addEventListener("click",()=>{flagMode=!flagMode;fm.textContent=flagMode?"🚩 Flag: On":"🚩 Flag: Off";fm.classList.toggle("active",flagMode);});
+document.getElementById("restart").addEventListener("click",reset);
+reset();
+</script>
+</body>
+</html>

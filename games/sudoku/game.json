@@ -1,0 +1,11 @@
+{
+  "name": "Sudoku",
+  "cat": "puzzle",
+  "desc": "Solve the classic 9×9 number puzzle using logic, focus and careful deduction.",
+  "how": "Fill each row, column and 3×3 box with the numbers 1 to 9 without repeating a number.",
+  "controls": "Mouse · Touch · Keyboard",
+  "diff": "Hard",
+  "trending": false,
+  "pick": false,
+  "credit": "Based on sausi-7/games · MIT (see CREDITS.md)"
+}

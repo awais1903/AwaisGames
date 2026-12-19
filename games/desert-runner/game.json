@@ -1,0 +1,13 @@
+{
+  "name": "Desert Runner",
+  "cat": "arcade",
+  "desc": "Sprint across the desert, leap the cacti, and keep up as the run gets faster and faster.",
+  "how": "Space, tap or Arrow Up to jump the cacti. The longer you run, the faster it gets.",
+  "controls": "Spacebar · Tap · Arrow Up",
+  "diff": "Normal",
+  "trending": true,
+  "best": "desert-best",
+  "pop": 12,
+  "added": 13,
+  "credit": "Original build · AwaisGames"
+}

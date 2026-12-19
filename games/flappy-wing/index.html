@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Flappy Wing — Play Free on AwaisGames</title>
+<meta name="description" content="Flappy Wing: tap to flap and thread the pipes. An original AwaisGames build of the one-tap classic.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
+.top h1{font-size:1.25rem;flex:1;text-align:center}
+.btn{background:#0284c7;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+canvas{width:min(92vw,360px);height:auto;border-radius:14px;border:3px solid #38bdf8;touch-action:none;cursor:pointer}
+#msg{margin-top:10px;font-weight:700;text-align:center;min-height:1.3em}
+.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Flappy Wing</h1><button class="btn" id="restart">Restart</button></div>
+<canvas id="cv" width="360" height="520"></canvas>
+<div id="msg">Click, tap or press Space to flap</div>
+<p class="credit">Original build by AwaisGames · one-tap flap mechanics.</p>
+<script>
+"use strict";
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const W=360,H=520,GAP=140,PIPEW=64;
+let y,vy,pipes,score,state,best=+(localStorage.getItem("flappy-best")||0),frame;
+function reset(){y=H/2;vy=0;pipes=[];score=0;state="ready";frame=0;draw();}
+function flap(){if(state==="over"){reset();return;}state="play";vy=-8.2;}
+function tick(){
+  if(state==="play"){
+    frame++;vy+=0.45;y+=vy;
+    if(frame%88===0)pipes.push({x:W+10,top:60+Math.random()*(H-GAP-160),passed:false});
+    pipes.forEach(p=>{p.x-=2.6;
+      if(!p.passed&&p.x+PIPEW<88){p.passed=true;score++;if(score>best){best=score;localStorage.setItem("flappy-best",best);}}
+      if(88+16>p.x&&88-16<p.x+PIPEW&&(y-13<p.top||y+13>p.top+GAP))state="over";});
+    pipes=pipes.filter(p=>p.x>-PIPEW-10);
+    if(y>H-14||y<0)state="over";
+    if(state==="over")document.getElementById("msg").textContent="Game over — score "+score+" · Best "+best+". Tap to retry.";
+  }
+  draw();requestAnimationFrame(tick);
+}
+function draw(){
+  ctx.fillStyle="#38bdf8";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="rgba(255,255,255,.85)";[[40,70,34],[150,44,26],[270,86,30],[90,140,20]].forEach(c=>{ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,7);ctx.arc(c[0]+c[2],c[1]+4,c[2]*.7,0,7);ctx.fill();});
+  pipes.forEach(p=>{ctx.fillStyle="#22c55e";ctx.fillRect(p.x,0,PIPEW,p.top);ctx.fillRect(p.x, p.top+GAP,PIPEW,H-p.top-GAP);
+    ctx.fillStyle="#16a34a";ctx.fillRect(p.x-4,p.top-16,PIPEW+8,16);ctx.fillRect(p.x-4,p.top+GAP,PIPEW+8,16);});
+  ctx.fillStyle="#65a30d";ctx.fillRect(0,H-14,W,14);
+  // bird
+  ctx.save();ctx.translate(88,y);ctx.rotate(Math.max(-0.4,Math.min(0.7,vy*0.05)));
+  ctx.fillStyle="#facc15";ctx.beginPath();ctx.ellipse(0,0,19,14,0,0,7);ctx.fill();
+  ctx.fillStyle="#fde047";ctx.beginPath();ctx.arc(10,-6,9,0,7);ctx.fill();
+  ctx.fillStyle="#1f2937";ctx.beginPath();ctx.arc(13,-7,2.2,0,7);ctx.fill();
+  ctx.fillStyle="#f97316";ctx.beginPath();ctx.moveTo(18,-3);ctx.lineTo(28,0);ctx.lineTo(18,3);ctx.fill();
+  ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.ellipse(-6,2,9,5,-0.5,0,7);ctx.fill();
+  ctx.restore();
+  ctx.fillStyle="#fff";ctx.font="900 34px system-ui";ctx.textAlign="center";ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=5;
+  ctx.strokeText(score, W/2, 56);ctx.fillText(score, W/2, 56);
+  if(state==="ready"){ctx.font="700 19px system-ui";ctx.strokeText("Tap to start",W/2,H/2+70);ctx.fillText("Tap to start",W/2,H/2+70);}
+}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();flap();});
+document.addEventListener("keydown",e=>{if(e.code==="Space"||e.key==="ArrowUp"){e.preventDefault();flap();}});
+document.getElementById("restart").addEventListener("click",reset);
+reset();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

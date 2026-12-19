@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Memory Match — Play Free on AwaisGames</title>
+<meta name="description" content="Memory Match: flip the cards and find all 8 pairs in as few moves as possible. An original AwaisGames build.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
+.top h1{font-size:1.25rem;flex:1;text-align:center}
+.btn{background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.bar{display:flex;gap:10px;width:100%;max-width:440px;margin-bottom:12px}
+.box{flex:1;background:#241447;border-radius:12px;padding:8px;text-align:center}
+.box b{font-size:1.2rem}.box span{display:block;font-size:.7rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(94vw,400px)}
+.card{aspect-ratio:3/3.6;border:none;border-radius:14px;cursor:pointer;font-size:clamp(1.6rem,8vw,2.4rem);display:flex;align-items:center;justify-content:center;font-family:inherit;transition:transform .18s, background .18s;background:#7c3aed;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.card .back{font-weight:900;font-size:1.4rem;opacity:.85}
+.card.face{background:#241447;transform:rotateY(360deg)}
+.card.done{background:#14532d;cursor:default;box-shadow:0 0 0 2px #4ade80 inset}
+#msg{margin-top:14px;font-weight:700;min-height:1.3em;text-align:center}
+.credit{margin-top:auto;padding-top:14px;color:#8b7bb8;font-size:.75rem}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Memory Match</h1><button class="btn" id="restart">Restart</button></div>
+<div class="bar"><div class="box"><span>Moves</span><b id="moves">0</b></div><div class="box"><span>Pairs</span><b id="pairs">0 / 8</b></div><div class="box"><span>Best Moves</span><b id="best">–</b></div></div>
+<div id="grid"></div>
+<div id="msg">Flip two cards — find the matching pairs!</div>
+<p class="credit">Original build by AwaisGames · classic concentration mechanics.</p>
+<script>
+"use strict";
+const ICONS=["🚀","🎮","🍕","🐙","🎸","🏆","🦄","🍩"];
+const gridEl=document.getElementById("grid");
+let first=null,lock=false,moves,pairs,best=+(localStorage.getItem("memory-best")||0);
+if(best)document.getElementById("best").textContent=best;
+function reset(){moves=0;pairs=0;first=null;lock=false;
+  document.getElementById("moves").textContent=0;document.getElementById("pairs").textContent="0 / 8";
+  document.getElementById("msg").textContent="Flip two cards — find the matching pairs!";
+  const deck=[...ICONS,...ICONS].sort(()=>Math.random()-.5);
+  gridEl.innerHTML="";
+  deck.forEach(icon=>{const b=document.createElement("button");b.className="card";b.dataset.icon=icon;
+    b.innerHTML='<span class="back">?</span>';
+    b.addEventListener("click",()=>flip(b));gridEl.appendChild(b);});}
+function flip(b){if(lock||b.classList.contains("face"))return;
+  b.classList.add("face");b.textContent=b.dataset.icon;
+  if(!first){first=b;return;}
+  moves++;document.getElementById("moves").textContent=moves;
+  if(first.dataset.icon===b.dataset.icon){first.classList.add("done");b.classList.add("done");first=null;pairs++;
+    document.getElementById("pairs").textContent=pairs+" / 8";
+    if(pairs===8){document.getElementById("msg").textContent="🏆 All pairs found in "+moves+" moves!";
+      if(!best||moves<best){best=moves;localStorage.setItem("memory-best",best);document.getElementById("best").textContent=best;}}}
+  else{lock=true;const a=first;first=null;setTimeout(()=>{a.classList.remove("face");b.classList.remove("face");a.innerHTML='<span class="back">?</span>';b.innerHTML='<span class="back">?</span>';lock=false;},750);}}
+document.getElementById("restart").addEventListener("click",reset);
+reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Veggie Merge",
+  "cat": "puzzle",
+  "desc": "Drop vegetables into the play area and merge matching pieces to create larger vegetables.",
+  "how": "Choose where to drop each vegetable. Matching vegetables merge into a larger one; avoid filling the play area.",
+  "controls": "Mouse · Touch",
+  "diff": "Normal",
+  "trending": false,
+  "pick": false,
+  "credit": "Original build · AwaisGames"
+}

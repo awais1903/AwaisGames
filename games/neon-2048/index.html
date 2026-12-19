@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Neon 2048 — Play Free on AwaisGames</title>
+<meta name="description" content="Play Neon 2048 free: slide the tiles, match numbers, and chase the 2048 tile. An original AwaisGames build.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:#150a2e;color:#f5f0ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+.top{width:100%;max-width:440px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top a{color:#c4b5fd;text-decoration:none;font-weight:700;font-size:.9rem}
+.top h1{font-size:1.25rem;flex:1;text-align:center}
+.btn{background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.scores{display:flex;gap:10px;width:100%;max-width:440px;margin-bottom:12px}
+.score-box{flex:1;background:#241447;border-radius:12px;padding:8px;text-align:center}
+.score-box b{display:block;font-size:1.3rem}
+.score-box span{font-size:.72rem;color:#b9a8e8;text-transform:uppercase;letter-spacing:1px}
+#board{position:relative;width:min(92vw,440px);aspect-ratio:1;background:#241447;border-radius:14px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;touch-action:none}
+.cell{border-radius:10px;background:#2d1a58;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(1.2rem,6vw,1.9rem);color:#fff;transition:background .1s}
+.cell[data-v="2"]{background:#7dd3fc;color:#0c4a6e}.cell[data-v="4"]{background:#38bdf8;color:#0c4a6e}
+.cell[data-v="8"]{background:#fb923c}.cell[data-v="16"]{background:#f97316}
+.cell[data-v="32"]{background:#f87171}.cell[data-v="64"]{background:#ef4444}
+.cell[data-v="128"]{background:#facc15;color:#713f12;font-size:clamp(1rem,5vw,1.6rem)}
+.cell[data-v="256"]{background:#eab308;color:#713f12;font-size:clamp(1rem,5vw,1.6rem)}
+.cell[data-v="512"]{background:#a3e635;color:#365314;font-size:clamp(1rem,5vw,1.6rem)}
+.cell[data-v="1024"]{background:#4ade80;color:#14532d;font-size:clamp(.85rem,4.4vw,1.35rem)}
+.cell[data-v="2048"]{background:#ec4899;font-size:clamp(.85rem,4.4vw,1.35rem);box-shadow:0 0 22px #ec4899}
+#msg{margin-top:14px;font-size:1.05rem;font-weight:700;min-height:1.4em;text-align:center}
+.hint{color:#b9a8e8;font-size:.85rem;margin-top:6px;text-align:center;max-width:440px}
+.credit{margin-top:auto;padding-top:16px;color:#8b7bb8;font-size:.75rem}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../index.html" target="_top">← Games</a><h1>Neon 2048</h1><button class="btn" id="restart">Restart</button></div>
+<div class="scores"><div class="score-box"><span>Score</span><b id="score">0</b></div><div class="score-box"><span>Best</span><b id="best">0</b></div></div>
+<div id="board"></div>
+<div id="msg"></div>
+<p class="hint">Arrow keys, WASD or swipe to slide. Match two tiles of the same number to merge them.</p>
+<p class="credit">Original build by AwaisGames · MIT-style free play, no downloads.</p>
+<script>
+"use strict";
+const boardEl=document.getElementById("board"),scoreEl=document.getElementById("score"),bestEl=document.getElementById("best"),msgEl=document.getElementById("msg");
+let b,score,best=+(localStorage.getItem("neon2048-best")||0),over,won;
+bestEl.textContent=best;
+const cells=[];
+for(let i=0;i<16;i++){const d=document.createElement("div");d.className="cell";boardEl.appendChild(d);cells.push(d);}
+function spawn(){const empty=b.map((v,i)=>v?null:i).filter(v=>v!==null);if(!empty.length)return;const i=empty[Math.floor(Math.random()*empty.length)];b[i]=Math.random()<0.9?2:4;}
+function draw(){cells.forEach((c,i)=>{const v=b[i];c.textContent=v||"";c.dataset.v=v||"";});scoreEl.textContent=score;if(score>best){best=score;bestEl.textContent=best;localStorage.setItem("neon2048-best",best);}}
+function slide(row){let a=row.filter(v=>v);for(let i=0;i<a.length-1;i++){if(a[i]===a[i+1]){a[i]*=2;score+=a[i];if(a[i]===2048&&!won){won=true;msgEl.textContent="🎉 You made 2048! Keep going…";}a.splice(i+1,1);}}while(a.length<4)a.push(0);return a;}
+function move(dir){if(over)return;const old=b.join(",");const idx=(r,c)=>r*4+c;
+  for(let k=0;k<4;k++){let line=[];
+    for(let j=0;j<4;j++){ if(dir==="L")line.push(b[idx(k,j)]); else if(dir==="R")line.push(b[idx(k,3-j)]); else if(dir==="U")line.push(b[idx(j,k)]); else line.push(b[idx(3-j,k)]);}
+    line=slide(line);
+    for(let j=0;j<4;j++){ if(dir==="L")b[idx(k,j)]=line[j]; else if(dir==="R")b[idx(k,3-j)]=line[j]; else if(dir==="U")b[idx(j,k)]=line[j]; else b[idx(3-j,k)]=line[j];}}
+  if(b.join(",")!==old){spawn();draw();if(!canMove()){over=true;msgEl.textContent="Game over — final score "+score+". Tap Restart to play again.";}}}
+function canMove(){if(b.includes(0))return true;for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=b[r*4+c];if(c<3&&b[r*4+c+1]===v)return true;if(r<3&&b[(r+1)*4+c]===v)return true;}return false;}
+function reset(){b=Array(16).fill(0);score=0;over=false;won=false;msgEl.textContent="";spawn();spawn();draw();}
+document.addEventListener("keydown",e=>{const m={ArrowLeft:"L",ArrowRight:"R",ArrowUp:"U",ArrowDown:"D",a:"L",d:"R",w:"U",s:"D"}[e.key];if(m){e.preventDefault();move(m);}});
+let tx=0,ty=0;
+boardEl.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+boardEl.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?"R":"L"):(dy>0?"D":"U"));});
+document.getElementById("restart").addEventListener("click",reset);
+reset();
+</script>
+</body>
+</html>
